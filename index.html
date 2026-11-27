@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🏢 황도연 대표님 AI 오피스</title>
+<style>
+  :root{
+    --cream:        #f5ecdf;
+    --cream-deep:   #f0e5d4;
+    --paper:        #fffdf7;
+    --paper-soft:   #fdfaf2;
+    --line:         #e8dcc9;
+    --line-soft:    #f0e6d7;
+    --ink:          #4a3d2f;
+    --ink-2:        #6d5f4e;
+    --muted:        #a2947f;
+    --muted-2:      #b9ab96;
+    --brown:        #7d6142;
+    --tan:          #f2e4cf;
+    --green:        #6b8a52;
+    --green-bg:     #eaf0dc;
+    --shadow:       0 18px 50px rgba(120, 92, 55, .10);
+    --radius:       18px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    padding:20px;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+                "Noto Sans KR", "Noto Sans CJK KR", "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 50% -12%, #fffaef 0%, rgba(255,250,239,0) 62%),
+      radial-gradient(900px 700px at 100% 110%, #f7efe3 0%, rgba(247,239,227,0) 60%),
+      var(--cream);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    word-break:keep-all;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  h1,h2,h3,p,ul{margin:0}
+  ul{list-style:none;padding:0}
+
+  /* ── 앱 프레임 ───────────────────────────── */
+  .app{
+    max-width:1240px;
+    height:calc(100vh - 40px);
+    height:calc(100dvh - 40px);
+    min-height:560px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  /* ── 상단 헤더 ───────────────────────────── */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 22px;
+    background:linear-gradient(180deg, #f9f2e7 0%, var(--cream) 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .brand-icon{
+    width:44px;height:44px;
+    flex:0 0 44px;
+    display:grid;place-items:center;
+    font-size:23px;
+    background:linear-gradient(160deg,#fffdf8,#f6ecdc);
+    border:1px solid var(--line);
+    border-radius:13px;
+    box-shadow:0 1px 0 #fff inset;
+  }
+  .brand-text{min-width:0}
+  .brand-text h1{
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#463829;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .brand-text p{
+    margin-top:2px;
+    font-size:12px;
+    letter-spacing:-.01em;
+    color:var(--muted);
+  }
+  .topbar-right{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .status{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:var(--green-bg);
+    color:var(--green);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    border:1px solid #dfe8cc;
+  }
+  .status i{
+    width:7px;height:7px;border-radius:50%;
+    background:#7fa25e;
+    box-shadow:0 0 0 3px rgba(127,162,94,.16);
+  }
+  .ghost-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--brown);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:999px;
+    transition:.18s ease;
+  }
+  .ghost-btn:hover{background:#fff;border-color:#dbc9ad;transform:translateY(-1px)}
+  .text-btn{
+    padding:8px 6px;
+    font-size:12.5px;
+    color:var(--muted);
+    background:none;
+    border:0;
+    border-radius:8px;
+    transition:.18s ease;
+  }
+  .text-btn:hover{color:var(--ink-2)}
+
+  /* ── 탭 바 ───────────────────────────────── */
+  .tabbar{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    padding:10px 18px;
+    background:var(--cream);
+    border-bottom:1px solid var(--line);
+  }
+  .tab{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 15px;
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:-.015em;
+    color:var(--ink-2);
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:13px;
+    transition:.18s ease;
+  }
+  .tab .tab-ico{font-size:15px;line-height:1}
+  .tab:hover{background:rgba(255,253,247,.65);color:var(--brown)}
+  .tab.active{
+    color:#4b3a26;
+    background:var(--paper);
+    border-color:var(--line);
+    box-shadow:0 2px 8px rgba(140,110,70,.08);
+  }
+  .tab .count{
+    min-width:22px;
+    padding:1px 7px;
+    font-size:11px;
+    font-weight:700;
+    color:#8a6a44;
+    background:var(--tan);
+    border-radius:999px;
+    text-align:center;
+  }
+  .tab:not(.active) .count{
+    color:var(--muted);
+    background:#ebe1d1;
+  }
+  .owner-badge{
+    margin-left:auto;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#7b5c34;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:999px;
+    transition:.18s ease;
+  }
+  .owner-badge:hover{background:#fff;border-color:#dbc9ad}
+
+  /* ── 본문 ────────────────────────────────── */
+  .body{
+    flex:1;
+    display:flex;
+    min-height:0;
+  }
+  .chat{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    background:var(--paper-soft);
+  }
+  .chat-head{
+    position:relative;
+    z-index:3;
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    padding:16px 24px 14px;
+    border-bottom:1px solid var(--line-soft);
+    background:var(--paper-soft);
+  }
+  .chat-head::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-22px;
+    height:22px;
+    background:linear-gradient(to bottom, var(--paper-soft) 0%, rgba(253,250,242,.7) 45%, rgba(253,250,242,0) 100%);
+    pointer-events:none;
+  }
+  .chat-head h2{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#463829;
+  }
+  .chat-head h2 .ico{font-size:17px;line-height:1}
+  .chat-head .sub{
+    margin-top:3px;
+    font-size:12px;
+    letter-spacing:-.01em;
+    color:var(--muted);
+  }
+  .chat-head .msg-count{
+    margin-left:auto;
+    margin-bottom:2px;
+    font-size:12px;
+    color:var(--muted-2);
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+
+  /* ── 메시지 목록 ─────────────────────────── */
+  .messages{
+    flex:1;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:26px 24px 26px;
+    scroll-behavior:smooth;
+  }
+  .messages::-webkit-scrollbar{width:9px}
+  .messages::-webkit-scrollbar-thumb{
+    background:#e0d3bf;border-radius:999px;border:2px solid var(--paper-soft);
+  }
+  .messages::-webkit-scrollbar-track{background:transparent}
+
+  .msg{
+    display:flex;
+    gap:11px;
+    margin-bottom:20px;
+    animation:rise .26s ease both;
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(7px)}
+    to{opacity:1;transform:none}
+  }
+  .avatar{
+    flex:0 0 38px;
+    width:38px;height:38px;
+    display:grid;place-items:center;
+    font-size:18px;
+    line-height:1;
+    background:#fdf6e8;
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 1px 0 #fff inset;
+  }
+  .msg .body-col{min-width:0;max-width:min(660px, 88%)}
+  .msg .meta{
+    display:flex;
+    align-items:baseline;
+    gap:7px;
+    margin:1px 0 7px;
+  }
+  .msg .who{
+    font-size:14px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#4b3d2d;
+  }
+  .msg .role{
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--muted);
+  }
+  .bubble{
+    position:relative;
+    padding:12px 15px 13px;
+    background:var(--paper);
+    border:1px solid #ecdfcb;
+    border-radius:15px;
+    box-shadow:0 1px 2px rgba(140,110,70,.04);
+  }
+  .bubble .quote{
+    display:flex;
+    align-items:baseline;
+    gap:5px;
+    margin-bottom:9px;
+    padding:7px 10px 7px 11px;
+    background:#fbf6ec;
+    border-left:3px solid #dcc9aa;
+    border-radius:9px;
+    overflow:hidden;
+  }
+  .bubble .q-name{
+    flex:0 0 auto;
+    font-size:12px;
+    font-weight:700;
+    color:#8b7151;
+    letter-spacing:-.01em;
+  }
+  .bubble .q-dot{color:#c4b49c;font-size:11px}
+  .bubble .q-text{
+    min-width:0;
+    font-size:12px;
+    color:#a2947f;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .bubble .text{
+    font-size:14px;
+    line-height:1.78;
+    letter-spacing:-.015em;
+    color:#4a3d2f;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .bubble .text + .text{margin-top:6px}
+  .bubble .mention{
+    padding:1px 5px;
+    font-weight:700;
+    color:#8a5a2b;
+    background:#f4e7d4;
+    border-radius:6px;
+  }
+  .msg .time{
+    margin-top:7px;
+    margin-left:2px;
+    font-size:11px;
+    color:var(--muted-2);
+    letter-spacing:.01em;
+  }
+  .msg.is-ceo .who{color:#7a5726}
+  .msg.is-ceo .bubble{
+    background:#fdf7ea;
+    border-color:#e8d7b6;
+  }
+  .msg.is-ceo .bubble .quote{background:#f8efdd}
+  .msg.is-ceo .avatar{background:linear-gradient(160deg,#fdf1d6,#f8e7c4)}
+
+  /* ── 입력창 ──────────────────────────────── */
+  .composer{
+    border-top:1px solid var(--line);
+    background:linear-gradient(180deg,#fdfaf3,#fbf6ec);
+    padding:11px 22px 14px;
+  }
+  .composer-note{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:8px;
+    font-size:11px;
+    color:var(--muted-2);
+    letter-spacing:-.01em;
+  }
+  .composer-note b{color:#a08c72;font-weight:600}
+  .composer-row{
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .select-wrap{position:relative;flex:0 0 auto}
+  .select-wrap::after{
+    content:"▾";
+    position:absolute;
+    right:11px;top:50%;
+    transform:translateY(-50%);
+    font-size:10px;
+    color:var(--muted);
+    pointer-events:none;
+  }
+  .select-wrap select{
+    appearance:none;
+    -webkit-appearance:none;
+    height:42px;
+    max-width:170px;
+    padding:0 30px 0 13px;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--brown);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .select-wrap select:focus{outline:2px solid #e2d0b2;outline-offset:1px}
+  .composer input[type="text"]{
+    flex:1;
+    min-width:0;
+    height:42px;
+    padding:0 15px;
+    font:inherit;
+    font-size:13.5px;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    transition:.18s ease;
+  }
+  .composer input[type="text"]::placeholder{color:#bbae99}
+  .composer input[type="text"]:focus{
+    outline:none;
+    border-color:#d9c5a4;
+    box-shadow:0 0 0 3px rgba(217,197,164,.22);
+  }
+  .send-btn{
+    flex:0 0 auto;
+    height:42px;
+    padding:0 20px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#fffaf1;
+    background:linear-gradient(180deg,#8a6c4a,#775a3c);
+    border:1px solid #6d5133;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(110,82,50,.18);
+    transition:.18s ease;
+  }
+  .send-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .send-btn:active{transform:none;filter:brightness(.97)}
+
+  /* ── 참여 멤버 사이드바 ──────────────────── */
+  .members{
+    flex:0 0 296px;
+    width:296px;
+    display:flex;
+    flex-direction:column;
+    background:linear-gradient(180deg,#f8f1e5,#f4ebdc);
+    border-left:1px solid var(--line);
+    overflow-y:auto;
+  }
+  .members::-webkit-scrollbar{width:8px}
+  .members::-webkit-scrollbar-thumb{background:#e2d4bf;border-radius:999px}
+  .members-head{
+    padding:18px 20px 12px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .members-head h3{
+    font-size:14.5px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#463829;
+  }
+  .members-head h3 span{
+    font-weight:700;
+    color:var(--muted);
+    font-size:12.5px;
+    margin-left:2px;
+  }
+  .members ul{padding:6px 10px 4px}
+  .member{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:10px 10px;
+    text-align:left;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid #eee3d2;
+    border-radius:10px;
+    transition:.16s ease;
+  }
+  .member:last-child{border-bottom:0}
+  .member:hover{background:rgba(255,253,247,.85);border-bottom-color:transparent}
+  .member .av{
+    flex:0 0 38px;
+    width:38px;height:38px;
+    display:grid;place-items:center;
+    font-size:18px;
+    line-height:1;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 1px 0 #fff inset;
+  }
+  .member .info{min-width:0;flex:1}
+  .member .nm{
+    display:block;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:#483a2a;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .member .sub{
+    display:block;
+    margin-top:2px;
+    font-size:11px;
+    letter-spacing:-.01em;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .member .dot{
+    flex:0 0 8px;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:#cfc0a9;
+  }
+  .member .dot.online{
+    background:#8aab67;
+    box-shadow:0 0 0 3px rgba(138,171,103,.16);
+  }
+  .members-foot{
+    margin-top:auto;
+    padding:14px 20px 18px;
+    font-size:11px;
+    line-height:1.65;
+    word-break:keep-all;
+    letter-spacing:-.01em;
+    color:var(--muted-2);
+    border-top:1px solid var(--line-soft);
+  }
+  .members-foot b{color:#a08c72;font-weight:600}
+
+  /* ── 모달 ────────────────────────────────── */
+  .overlay{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(58,45,30,.34);
+    backdrop-filter:blur(3px);
+  }
+  .overlay.open{display:flex;animation:fade .18s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{
+    width:100%;
+    max-width:520px;
+    max-height:min(86dvh, 720px);
+    display:flex;
+    flex-direction:column;
+    background:var(--paper);
+    border:1px solid #e5d6c0;
+    border-radius:20px;
+    box-shadow:0 30px 70px rgba(90,68,40,.28);
+    animation:pop .22s cubic-bezier(.2,.8,.3,1) both;
+    overflow:hidden;
+  }
+  @keyframes pop{
+    from{opacity:0;transform:translateY(12px) scale(.985)}
+    to{opacity:1;transform:none}
+  }
+  .modal-head{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    padding:20px 20px 14px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .modal-head .m-ico{
+    width:38px;height:38px;
+    flex:0 0 38px;
+    display:grid;place-items:center;
+    font-size:18px;
+    background:#f8efdd;
+    border:1px solid var(--line);
+    border-radius:12px;
+  }
+  .modal-head h2{
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#463829;
+  }
+  .modal-head p{
+    margin-top:4px;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--muted);
+    letter-spacing:-.01em;
+  }
+  .icon-btn{
+    margin-left:auto;
+    width:30px;height:30px;
+    flex:0 0 30px;
+    display:grid;place-items:center;
+    font-size:13px;
+    color:var(--muted);
+    background:#f7f0e3;
+    border:1px solid var(--line-soft);
+    border-radius:9px;
+    transition:.16s ease;
+  }
+  .icon-btn:hover{color:var(--ink);background:#f3ead9}
+  .modal-body{
+    padding:8px 20px 6px;
+    overflow-y:auto;
+  }
+  .guide-row{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:12px 0;
+    border-bottom:1px solid #f1e8d9;
+  }
+  .guide-row:last-child{border-bottom:0}
+  .guide-row .av{
+    width:36px;height:36px;
+    flex:0 0 36px;
+    display:grid;place-items:center;
+    font-size:17px;
+    background:#fdf7ec;
+    border:1px solid var(--line);
+    border-radius:11px;
+  }
+  .guide-row .info{flex:1;min-width:0}
+  .guide-row .nm{
+    display:block;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:#483a2a;
+  }
+  .guide-row .dsc{
+    display:block;
+    margin-top:1px;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:-.01em;
+  }
+  .guide-row code{
+    display:inline-block;
+    padding:5px 9px;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:11.5px;
+    color:#7b5c34;
+    background:#f7efe2;
+    border:1px solid #ecdfcb;
+    border-radius:8px;
+    white-space:nowrap;
+  }
+  .copy-btn{
+    flex:0 0 auto;
+    padding:5px 9px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--muted);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    transition:.16s ease;
+  }
+  .copy-btn:hover{color:var(--brown);border-color:#dbc9ad;background:#fffdf8}
+  .modal-note{
+    margin:12px 20px 18px;
+    padding:12px 13px;
+    font-size:11.5px;
+    line-height:1.7;
+    word-break:keep-all;
+    letter-spacing:-.01em;
+    color:#8d7a61;
+    background:#fbf5e9;
+    border:1px dashed #e7d8c0;
+    border-radius:12px;
+  }
+  .modal-note b{color:#7b5c34}
+
+  /* ── 토스트 ──────────────────────────────── */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:34px;
+    z-index:60;
+    transform:translate(-50%,14px);
+    padding:11px 18px;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:#fffaf1;
+    background:rgba(72,58,40,.94);
+    border-radius:12px;
+    box-shadow:0 12px 30px rgba(70,52,32,.28);
+    opacity:0;
+    pointer-events:none;
+    transition:.24s ease;
+    max-width:min(90vw, 460px);
+    text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── 반응형 ──────────────────────────────── */
+  @media (max-width:1080px){
+    .members{flex-basis:262px;width:262px}
+    body{padding:14px}
+    .app{height:calc(100dvh - 28px)}
+  }
+  @media (max-width:900px){
+    body{padding:0}
+    .app{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+    .body{flex-direction:column}
+    .chat{min-height:0}
+    .members{
+      flex:0 0 auto;
+      width:100%;
+      max-height:236px;
+      border-left:0;
+      border-top:1px solid var(--line);
+    }
+    .members ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+    .member{border-bottom:0}
+    .members-foot{display:none}
+    .messages{padding:18px 16px 22px}
+    .msg .body-col{max-width:calc(100% - 49px)}
+    .topbar{padding:12px 16px;gap:10px}
+    .brand-icon{width:38px;height:38px;flex-basis:38px;font-size:20px}
+    .brand-text h1{font-size:16px}
+    .brand-text p{font-size:11px}
+    .status{padding:6px 10px;font-size:11px}
+    .tabbar{padding:9px 12px;gap:2px}
+    .tab{padding:8px 11px;font-size:13px}
+    .owner-badge{padding:7px 11px;font-size:11.5px}
+    .chat-head{padding:14px 16px 12px}
+    .composer{padding:10px 14px 12px}
+    .composer-row{flex-wrap:wrap}
+    .select-wrap select{max-width:100%;width:132px}
+    .composer input[type="text"]{flex:1 1 150px}
+  }
+  @media (max-width:680px){
+    .topbar{flex-wrap:wrap;row-gap:8px;padding:10px 14px}
+    .topbar-right{width:100%;margin-left:0;justify-content:flex-end;gap:6px}
+    .status{font-size:11px;padding:5px 9px}
+    .ghost-btn{font-size:11.5px;padding:6px 10px}
+    .text-btn{font-size:11.5px;padding:6px 4px}
+    .tabbar{flex-wrap:nowrap;gap:2px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
+    .tabbar::-webkit-scrollbar{display:none}
+    .tab{padding:8px;font-size:12px;gap:4px;white-space:nowrap}
+    .tab .tab-ico{font-size:12.5px}
+    .tab .count{font-size:10px;min-width:17px;padding:1px 5px}
+    .tab:not(.active) .count{display:none}
+    .owner-badge{margin-left:auto;padding:6px 9px;font-size:11px;white-space:nowrap;flex:0 0 auto}
+    .owner-badge .full{display:none}
+    .members ul{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2px;padding:6px 8px 8px}
+    .members li{min-width:0}
+    .member{min-width:0;padding:7px 8px;gap:8px;border-bottom-color:#eee3d2}
+    .member .av{width:31px;height:31px;flex-basis:31px;font-size:15px;border-radius:10px}
+    .member .nm{font-size:12.5px}
+    .member .sub{font-size:10px}
+    .member .sub .hd{display:none}
+    .members{max-height:none}
+    .chat-head{padding:12px 16px 10px}
+    .chat-head .msg-count{margin-bottom:0;font-size:11px}
+    .composer{padding:9px 12px 11px}
+    .composer-note{font-size:10.5px;margin-bottom:7px}
+    .composer-note .wide{display:none}
+    .composer-row{gap:7px;flex-wrap:wrap}
+    .select-wrap{flex:0 0 100%}
+    .select-wrap select{width:auto;max-width:100%;padding:0 26px 0 11px;font-size:12px;height:34px}
+    .select-wrap::after{right:10px}
+    .composer input[type="text"]{height:40px;font-size:13px;padding:0 12px}
+    .send-btn{height:40px;padding:0 14px;font-size:12.5px;flex:0 0 auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 상단 헤더 -->
+  <header class="topbar">
+    <div class="brand-icon" aria-hidden="true">🏢</div>
+    <div class="brand-text">
+      <h1>황도연 대표님 AI 오피스</h1>
+      <p>5비서실 연합 · 대표님 지휘 데스크</p>
+    </div>
+    <div class="topbar-right">
+      <span class="status"><i aria-hidden="true"></i>ON <span class="label">6명</span></span>
+      <button class="ghost-btn" id="guideBtn" type="button">
+        <span aria-hidden="true">🔑</span><span class="btn-label">멤버별 접속 안내</span>
+      </button>
+      <button class="text-btn" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 탭 바 -->
+  <nav class="tabbar" role="tablist" aria-label="오피스 채널">
+    <button class="tab active" type="button" role="tab" data-room="hall" aria-selected="true">
+      <span class="tab-ico" aria-hidden="true">🏛️</span>대회의실
+      <span class="count" data-count="hall">14</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-room="command" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">💙</span>지휘실
+      <span class="count" data-count="command">4</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-room="lounge" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">🧶</span>라운지
+      <span class="count" data-count="lounge">4</span>
+    </button>
+    <button class="owner-badge" id="ownerBtn" type="button">
+      <span aria-hidden="true">👑</span><span class="full">황도연 </span>대표님
+    </button>
+  </nav>
+
+  <!-- 본문 -->
+  <div class="body">
+
+    <!-- 채팅 -->
+    <section class="chat" aria-label="채팅">
+      <div class="chat-head">
+        <div>
+          <h2><span class="ico" id="chatIcon" aria-hidden="true">🏛️</span><span id="chatTitle">대회의실</span></h2>
+          <p class="sub" id="chatSub">전체 지시 · 보고</p>
+        </div>
+        <span class="msg-count" id="chatCount">14개 메시지</span>
+      </div>
+
+      <div class="messages" id="messages" role="log" aria-live="polite"></div>
+
+      <div class="composer">
+        <div class="composer-note">
+          <b>프로토타입</b><span class="wide"> · 보낸 메시지는 이 창을 새로 고치면 사라져요 · Enter 전송 / Shift+Enter 줄바꿈</span>
+        </div>
+        <div class="composer-row">
+          <div class="select-wrap">
+            <select id="sender" aria-label="발신자 선택">
+              <option value="ceo">👑 황도연 대표님</option>
+              <option value="chief" selected>🐱 노랭이 부장</option>
+              <option value="lime">🍏 라임 차장</option>
+              <option value="yuzu">🍋 유자 과장</option>
+              <option value="tangerine">🍊 감귤 대리</option>
+              <option value="orange">🧃 오렌지 주임</option>
+            </select>
+          </div>
+          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off">
+          <button class="send-btn" id="sendBtn" type="button">보내기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 참여 멤버 -->
+    <aside class="members" aria-label="참여 멤버">
+      <div class="members-head">
+        <h3>참여 멤버 <span>6명</span></h3>
+      </div>
+      <ul id="memberList"></ul>
+      <div class="members-foot">
+        <b>🔑 멤버별 접속 안내</b>에서 각 계정의 핸들을 확인할 수 있어요.
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- 멤버별 접속 안내 모달 -->
+<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="m-ico" aria-hidden="true">🔑</div>
+      <div>
+        <h2 id="guideTitle">멤버별 접속 안내</h2>
+        <p>대표님 명의의 피클 5계정이 한 팀으로 묶여 있어요. 각자 자기 계정으로 접속하면 이 오피스에 같은 멤버로 표시됩니다.</p>
+      </div>
+      <button class="icon-btn" id="guideClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="guideList"></div>
+    <div class="modal-note">
+      <b>참고</b> · 핸들은 프로토타입 표시용이며, 실제 접속은 각 계정의 피클 앱에서 이루어집니다. 대표님 계정 핸들은 보안상 이 화면에 적지 않았어요.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── 구성원 ─────────────────────────────── */
+  var MEMBERS = {
+    ceo:       { name: "황도연 대표님", role: "대표님", emoji: "👑", tint: "#fbf0d8", handle: null,               line: "대표님 · 온라인", online: true },
+    chief:     { name: "노랭이 부장",   role: "부장",   emoji: "🐱", tint: "#f4ead9", handle: "@hwangdoyeon1",     line: "@hwangdoyeon1 · 부장 · 온라인", online: true },
+    lime:      { name: "라임 차장",     role: "차장",   emoji: "🍏", tint: "#e9f0dc", handle: "@hwangdoyeonktm7",  line: "@hwangdoyeonktm7 · 차장 · 온라인", online: true },
+    yuzu:      { name: "유자 과장",     role: "과장",   emoji: "🍋", tint: "#fbf2cf", handle: "@hwangdoyeonskylif5", line: "@hwangdoyeonskylif5 · 과장 · 온라인", online: true },
+    tangerine: { name: "감귤 대리",     role: "대리",   emoji: "🍊", tint: "#fbe6d2", handle: "@hwangdoyeon7",     line: "@hwangdoyeon7 · 대리 · 온라인", online: true },
+    orange:    { name: "오렌지 주임",   role: "주임",   emoji: "🧃", tint: "#fbe3cf", handle: "@hwangdoyeon5",     line: "@hwangdoyeon5 · 주임 · 온라인", online: true }
+  };
+  var MEMBER_ORDER = ["ceo", "chief", "lime", "yuzu", "tangerine", "orange"];
+
+  var GUIDE = [
+    { key: "ceo",       desc: "대표 계정 · 지시와 결재" },
+    { key: "chief",     desc: "부장 · 지시 배분과 취합 보고" },
+    { key: "lime",      desc: "차장 · 조사 1" },
+    { key: "yuzu",      desc: "과장 · 조사 2" },
+    { key: "tangerine", desc: "대리 · 조사 3" },
+    { key: "orange",    desc: "주임 · 조사 4" }
+  ];
+
+  /* ── 채널별 대화 ────────────────────────── */
+  var ROOMS = {
+    hall: {
+      name: "대회의실",
+      icon: "🏛️",
+      sub: "전체 지시 · 보고",
+      messages: [
+        {
+          who: "ceo", time: "18:33",
+          text: "@노랭이 부장 서울 광진구에서 가까운 롯데백화점 유니클로 매장에 KIDS웜라인팬츠 재고 파악해 줘. 사이즈는 150~160이야. 팀원에게 지시하고 결과 취합해서 보고해."
+        },
+        {
+          who: "chief", time: "18:34",
+          quote: { name: "황도연 대표님", text: "@노랭이 부장 서울 광진구에서 가까운 롯데백화점 유니클로 매장에 KIDS웜라인팬츠 150·160 재고 파악해 줘" },
+          text: "@대표님 네! KIDS웜라인팬츠(09 BLACK · 32 BEIGE · 56 OLIVE) 150·160 기준으로 팀원 4명에게 매장 1곳씩 배분했습니다.\n· 라임 차장 → 롯데백화점 건대스타시티점\n· 유자 과장 → 잠실 롯데월드몰점\n· 감귤 대리 → 롯데백화점 청량리점\n· 오렌지 주임 → 롯데백화점 구리점\n결제·예약·전화 없이 유니클로 공식 사이트의 '매장 재고 확인'으로만 조회하도록 지시했어요."
+        },
+        {
+          who: "tangerine", time: "18:38",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 청량리점 KIDS웜라인팬츠 150·160 재고 확인" },
+          text: "청량리점 결과입니다. 09 BLACK · 32 BEIGE · 56 OLIVE 3종 모두 150·160 재고 있음이고 ORDER & PICK 당일픽업도 가능해요.\n기간한정가 29,900원(정가 39,900원 · ~12/3), 금·토·일은 20:30 마감입니다."
+        },
+        {
+          who: "lime", time: "18:43",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 건대스타시티점 KIDS웜라인팬츠 150·160 재고 확인" },
+          text: "건대스타시티점은 3종 컬러 150·160 모두 재고 없음입니다. 확인해 보니 이 매장은 KIDS 미취급 매장이에요. 가장 가깝긴 한데 이번 건에서는 빼는 게 좋겠습니다."
+        },
+        {
+          who: "orange", time: "18:47",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 구리점 KIDS웜라인팬츠 150·160 재고 확인" },
+          text: "구리점도 3종 모두 150·160 재고 있음입니다. 오늘 20:30 마감이고, 1만원 이상 구매하면 1시간 무료주차가 돼요.\n가격은 감사제 특설 목록이 아니라 '기간한정가격' 표기로 29,900원입니다."
+        },
+        {
+          who: "yuzu", time: "18:50",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 잠실 롯데월드몰점 KIDS웜라인팬츠 150·160 재고 확인" },
+          text: "'롯데백화점 잠실점'은 유니클로 매장 목록에 없어서 같은 잠실 블록의 롯데월드몰점으로 확인했습니다.\n3종 모두 150·160 재고 있음 · 당일픽업 가능, 22:00 마감이라 늦게 가도 여유 있어요. 다만 쇼핑몰 구매 무료주차는 없습니다."
+        },
+        {
+          who: "chief", time: "18:51",
+          quote: { name: "황도연 대표님", text: "팀원에게 지시하고 결과 취합해서 보고해" },
+          text: "1차 재고 조사 취합입니다.\n· 재고 있음 : 청량리점 · 롯데월드몰점 · 구리점\n· 재고 없음 : 건대스타시티점(KIDS 미취급)\n· 가격 : 전 매장 기간한정 29,900원(~12/3) 동일"
+        },
+        {
+          who: "ceo", time: "18:56",
+          text: "광진구 광장청구아파트에서 자차로 간다면 차량 이동시간 기준으로 다시 조사해서 추천해 줘."
+        },
+        {
+          who: "chief", time: "18:56",
+          quote: { name: "황도연 대표님", text: "광진구 광장청구아파트에서 자차로 간다면, 차량 이동시간 기준으로 조사해서 추천해줘" },
+          text: "@대표님 네, 재고 있는 매장 기준으로 재배분했습니다.\n· 감귤 대리 → 구리점\n· 라임 차장 → 롯데월드몰점\n· 유자 과장 → 청량리점\n· 오렌지 주임 → 강남점 · 미아점(재고까지 확인)\n출발지는 광장청구아파트(아차산로 503-23)로 통일했어요."
+        },
+        {
+          who: "tangerine", time: "18:57",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데백화점 구리점 자차 이동시간·주차 확인" },
+          text: "구리점까지 실시간 약 24~25분(9.3km)입니다. 아차산로 → 교문사거리 경유이고 퇴근시간대 정체는 크지 않아요.\n금요일 20:30 마감, 1만원 이상 구매 시 1시간 무료주차입니다."
+        },
+        {
+          who: "lime", time: "18:57",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데월드몰점 자차 이동시간·주차 확인" },
+          text: "롯데월드몰점은 약 24분(4.9km)입니다. 강변북로 → 잠실대교 → 잠실역 구간 2km에서만 15분쯤 걸려요.\n22:00 마감이라 늦게 가기 좋은데, 쇼핑몰 구매 무료주차는 없습니다."
+        },
+        {
+          who: "yuzu", time: "18:59",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데백화점 청량리점 자차 이동시간·주차 확인" },
+          text: "청량리점은 실시간 약 29분(8.0km), 19:00 출발 기준 33분입니다. 천호대로(군자교~신답) 4.7km가 가장 막혀요.\n20:30 마감 · 1만원 1시간 무료주차, 백화점 주차장(왕산로 214)으로 진입해야 합니다."
+        },
+        {
+          who: "orange", time: "19:06",
+          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 강남점·미아점 자차 이동시간과 재고 확인" },
+          text: "강남점 약 29분(10.2km) / 미아점 약 49분(11.4km)입니다. 두 매장 모두 유니클로 입점, 3종 150·160 재고 있음이고 20:30 마감이에요.\n19:06 출발 기준 미아점은 19:54 도착이라 쇼핑 시간이 36분뿐입니다."
+        },
+        {
+          who: "chief", time: "19:07",
+          quote: { name: "황도연 대표님", text: "차량 이동시간 기준으로 조사해서 롯데백화점 추천해줘" },
+          text: "@대표님 최종 취합입니다.\n· 구리점 24~25분(9.3km) · 1만원 1시간 무료주차 ⭐\n· 롯데월드몰점 24분(4.9km) · 22시 마감, 무료주차 없음\n· 청량리점 29~33분(8.0km) · 1만원 1시간 무료주차\n· 강남점 29분(10.2km) / 미아점 49분(11.4km)\n재고는 건대스타시티만 없습니다. 이동시간과 주차를 같이 보면 구리점을 1순위, 늦은 시간이면 롯데월드몰점을 추천드려요."
+        }
+      ]
+    },
+
+    command: {
+      name: "지휘실",
+      icon: "💙",
+      sub: "대표님 1:1 지휘 · 결재",
+      messages: [
+        {
+          who: "ceo", time: "21:40",
+          text: "@노랭이 부장 내일 아침 브리핑은 7시에 짧게. 퀴즈 응모 결과랑 보수교육 남은 차시만 정리해 줘."
+        },
+        {
+          who: "chief", time: "21:41",
+          quote: { name: "황도연 대표님", text: "내일 아침 브리핑은 7시에 짧게. 퀴즈 응모 결과랑 보수교육 남은 차시만 정리해 줘" },
+          text: "@대표님 네. 내일 07:00 브리핑에 ① 11/27 퀴즈 응모 결과 ② 보수교육 잔여 차시 ③ 광진구 날씨·미세먼지 순으로 올리겠습니다. 결재 필요 건은 없습니다."
+        },
+        {
+          who: "ceo", time: "21:42",
+          text: "유니클로 건은 내일 오전 일정 보고 정할게. 구리점 기준으로 다시 정리해 둬."
+        },
+        {
+          who: "chief", time: "21:42",
+          text: "확인했습니다. 구리점 10:30 오픈 · 1만원 이상 1시간 무료주차 · 기간한정 29,900원으로 정리해 두겠습니다."
+        }
+      ]
+    },
+
+    lounge: {
+      name: "라운지",
+      icon: "🧶",
+      sub: "팀 근황 · 잡담",
+      messages: [
+        {
+          who: "lime", time: "19:20",
+          text: "오늘 유니클로 건 같이 뛰어주신 분들 고생하셨어요 🍏 저는 건대스타시티가 KIDS 미취급인 것도 처음 알았네요."
+        },
+        {
+          who: "orange", time: "19:21",
+          quote: { name: "라임 차장", text: "저는 건대스타시티가 KIDS 미취급인 것도 처음 알았네요" },
+          text: "저도요! 미아점이 49분이라니… 광진구에서 강북은 역시 멀다고 느꼈습니다 🧃"
+        },
+        {
+          who: "tangerine", time: "19:23",
+          text: "구리점 주차장은 1만원만 사도 1시간 무료라 커피 한 잔 값이네요 ☕"
+        },
+        {
+          who: "chief", time: "19:24",
+          text: "다들 수고했어요. 내일 아침 브리핑 자료는 제가 정리해서 대회의실에 올릴게요."
+        }
+      ]
+    }
+  };
+
+  /* ── DOM ────────────────────────────────── */
+  var messagesEl = document.getElementById("messages");
+  var chatIcon   = document.getElementById("chatIcon");
+  var chatTitle  = document.getElementById("chatTitle");
+  var chatSub    = document.getElementById("chatSub");
+  var chatCount  = document.getElementById("chatCount");
+  var inputEl    = document.getElementById("msgInput");
+  var senderEl   = document.getElementById("sender");
+  var sendBtn    = document.getElementById("sendBtn");
+  var guideBtn   = document.getElementById("guideBtn");
+  var guideClose = document.getElementById("guideClose");
+  var guideOverlay = document.getElementById("guideOverlay");
+  var guideList  = document.getElementById("guideList");
+  var toastEl    = document.getElementById("toast");
+  var memberList = document.getElementById("memberList");
+
+  var currentRoom = "hall";
+  var toastTimer  = null;
+
+  /* ── 유틸 ───────────────────────────────── */
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatText(s) {
+    return esc(s)
+      .replace(/(@(?:대표님|노랭이|라임|유자|감귤|오렌지|all))/g, '<span class="mention">$1</span>')
+      .replace(/\n/g, "<br>");
+  }
+
+  function nowTime() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  /* ── 렌더 ───────────────────────────────── */
+  function messageHTML(m) {
+    var mb = MEMBERS[m.who];
+    var quote = m.quote
+      ? '<div class="quote"><span class="q-name">' + esc(m.quote.name) + '</span>' +
+        '<span class="q-dot">·</span><span class="q-text">' + esc(m.quote.text) + '</span></div>'
+      : "";
+    return '<article class="msg' + (m.who === "ceo" ? " is-ceo" : "") + '">' +
+      '<div class="avatar" style="background:' + mb.tint + '" aria-hidden="true">' + mb.emoji + '</div>' +
+      '<div class="body-col">' +
+        '<div class="meta"><span class="who">' + esc(mb.name) + '</span><span class="role">' + esc(mb.role) + '</span></div>' +
+        '<div class="bubble">' + quote + '<p class="text">' + formatText(m.text) + '</p></div>' +
+        '<div class="time">' + esc(m.time) + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function updateCounts() {
+    Object.keys(ROOMS).forEach(function (key) {
+      var n = ROOMS[key].messages.length;
+      var badge = document.querySelector('[data-count="' + key + '"]');
+      if (badge) badge.textContent = n;
+    });
+    chatCount.textContent = ROOMS[currentRoom].messages.length + "개 메시지";
+  }
+
+  function renderRoom(key, keepScroll) {
+    currentRoom = key;
+    var room = ROOMS[key];
+
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+      var on = tab.getAttribute("data-room") === key;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+
+    chatIcon.textContent = room.icon;
+    chatTitle.textContent = room.name;
+    chatSub.textContent = room.sub;
+
+    messagesEl.innerHTML = room.messages.map(messageHTML).join("");
+    updateCounts();
+    if (!keepScroll) {
+      // 레이아웃이 잡힌 뒤 맨 아래로
+      requestAnimationFrame(scrollToBottom);
+    }
+  }
+
+  /* ── 참여 멤버 ──────────────────────────── */
+  function renderMembers() {
+    memberList.innerHTML = MEMBER_ORDER.map(function (key) {
+      var mb = MEMBERS[key];
+      var line = (mb.handle ? '<span class="hd">' + esc(mb.handle) + ' · </span>' : '') +
+        esc(mb.role) + (mb.online ? ' · 온라인' : ' · 오프라인');
+      return '<li><button class="member" type="button" data-member="' + key + '">' +
+        '<span class="av" aria-hidden="true">' + mb.emoji + '</span>' +
+        '<span class="info"><span class="nm">' + esc(mb.name) + '</span>' +
+        '<span class="sub">' + line + '</span></span>' +
+        '<i class="dot ' + (mb.online ? "online" : "") + '" aria-label="' + (mb.online ? "온라인" : "오프라인") + '"></i>' +
+      '</button></li>';
+    }).join("");
+  }
+
+  /* ── 접속 안내 모달 ─────────────────────── */
+  function renderGuide() {
+    guideList.innerHTML = GUIDE.map(function (row) {
+      var mb = MEMBERS[row.key];
+      var handleHTML = mb.handle
+        ? '<code>' + esc(mb.handle) + '</code>' +
+          '<button class="copy-btn" type="button" data-copy="' + esc(mb.handle) + '">복사</button>'
+        : '<code>대표 계정</code>';
+      return '<div class="guide-row">' +
+        '<span class="av" aria-hidden="true">' + mb.emoji + '</span>' +
+        '<span class="info"><span class="nm">' + esc(mb.name) + '</span>' +
+        '<span class="dsc">' + esc(row.desc) + '</span></span>' +
+        handleHTML +
+      '</div>';
+    }).join("");
+  }
+
+  function openGuide() {
+    guideOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    guideClose.focus();
+  }
+
+  function closeGuide() {
+    guideOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    guideBtn.focus();
+  }
+
+  /* ── 이벤트 ─────────────────────────────── */
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      var key = tab.getAttribute("data-room");
+      if (key === currentRoom) return;
+      renderRoom(key);
+    });
+  });
+
+  function sendMessage() {
+    var text = inputEl.value.trim();
+    if (!text) { inputEl.focus(); return; }
+    var who = senderEl.value;
+    ROOMS[currentRoom].messages.push({ who: who, text: text, time: nowTime() });
+    renderRoom(currentRoom, true);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    inputEl.value = "";
+    inputEl.focus();
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  memberList.addEventListener("click", function (e) {
+    var btn = e.target.closest(".member");
+    if (!btn) return;
+    var key = btn.getAttribute("data-member");
+    senderEl.value = key;
+    inputEl.focus();
+    toast(MEMBERS[key].name + " 이름으로 보내요");
+  });
+
+  guideBtn.addEventListener("click", openGuide);
+  guideClose.addEventListener("click", closeGuide);
+  guideOverlay.addEventListener("click", function (e) {
+    if (e.target === guideOverlay) closeGuide();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && guideOverlay.classList.contains("open")) closeGuide();
+  });
+
+  guideList.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    var value = btn.getAttribute("data-copy");
+    function done() { toast("핸들을 복사했어요 · " + value); }
+    function fail() { toast("복사가 안 되면 핸들을 직접 선택해 주세요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done).catch(fail);
+    } else {
+      fail();
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    toast("프로토타입이라 실제 로그아웃은 동작하지 않아요");
+  });
+
+  document.getElementById("ownerBtn").addEventListener("click", function () {
+    toast("👑 황도연 대표님 계정으로 접속 중입니다");
+  });
+
+  /* ── 시작 ───────────────────────────────── */
+  renderMembers();
+  renderGuide();
+  renderRoom("hall");
+})();
+</script>
+</body>
+</html>
