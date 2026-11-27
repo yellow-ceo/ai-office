@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🏢 황도연 대표님 AI 오피스</title>
 <style>
   :root{
@@ -567,6 +567,13 @@
   }
   .members-foot b{color:#a08c72;font-weight:600}
 
+  /* ── 모바일 전용 요소 (데스크톱에서는 숨김) ── */
+  #membersToggle{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+    clip-path:inset(50%);overflow:hidden;white-space:nowrap;opacity:0;pointer-events:none;
+  }
+  .member-toggle,.members-backdrop,.sheet-close{display:none}
+
   /* ── 모달 ────────────────────────────────── */
   .overlay{
     position:fixed;
@@ -948,36 +955,99 @@
     body{padding:14px}
     .app{height:calc(100dvh - 28px)}
   }
+  /* ── 모바일: 채팅창이 화면을 가득 채우고, 참여 멤버는 접이식 시트 ── */
   @media (max-width:900px){
-    body{padding:0}
-    .app{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
-    .body{flex-direction:column}
-    .chat{min-height:0}
-    .members{
-      flex:0 0 auto;
-      width:100%;
-      max-height:236px;
-      border-left:0;
-      border-top:1px solid var(--line);
+    body{padding:0;overflow:hidden}
+    .app{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+    .body{flex-direction:column;min-height:0;overflow:hidden}
+    .chat{flex:1 1 auto;min-height:0}
+
+    /* 채팅창(메시지 영역): 화면 높이의 56% 이상을 항상 확보 */
+    .messages{
+      flex:1 1 auto;
+      /* 화면 높이의 56%를 기본 확보하되, 작은 화면에서도 입력창이 잘리지 않게 상한 */
+      min-height:min(56vh, calc(100dvh - 320px));
+      padding:14px 14px 18px;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
     }
-    .members ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+    .msg .body-col{max-width:calc(100% - 46px)}
+
+    /* 상단 헤더 · 탭 바 · 입력창 세로 여백 축소 */
+    .topbar{padding:9px 13px;gap:9px}
+    .brand-icon{width:32px;height:32px;flex-basis:32px;font-size:17px;border-radius:10px}
+    .brand-text h1{font-size:15px}
+    .brand-text p{margin-top:1px;font-size:10.5px}
+    .status{padding:4px 9px;font-size:10.5px;gap:5px}
+    .ghost-btn{padding:5px 10px;font-size:11px;gap:4px}
+    .text-btn{padding:5px 4px;font-size:11px}
+    .tabbar{padding:6px 10px;gap:3px}
+    .tab{padding:7px 11px;font-size:13px;gap:6px}
+    .tab .tab-ico{font-size:13.5px}
+    .tab .count{min-width:19px;padding:1px 6px;font-size:10.5px}
+    .owner-badge{padding:6px 11px;font-size:11.5px}
+    .chat-head{padding:9px 14px 8px;gap:9px}
+    .chat-head h2{font-size:15.5px}
+    .chat-head .sub{margin-top:1px;font-size:11px}
+    .chat-head .msg-count{margin-bottom:0;font-size:11px}
+    .composer{padding:8px 12px calc(9px + env(safe-area-inset-bottom, 0px))}
+    .composer-note{margin-bottom:6px;font-size:10.5px}
+    .composer-row{flex-wrap:wrap;gap:7px}
+    .select-wrap select{max-width:100%;width:132px;height:32px;font-size:12px;padding:0 26px 0 11px}
+    .select-wrap::after{right:10px}
+    .composer input[type="text"]{height:40px;flex:1 1 150px;font-size:13px;padding:0 12px}
+    .send-btn{height:40px;padding:0 15px;font-size:12.5px}
+
+    /* 참여 멤버 버튼 (채팅 헤더 오른쪽) */
+    .member-toggle{
+      display:inline-flex;align-items:center;gap:5px;
+      flex:0 0 auto;align-self:center;margin-left:8px;
+      padding:6px 11px;
+      font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+      color:#7b5c34;background:var(--paper);
+      border:1px solid var(--line);border-radius:999px;
+      cursor:pointer;
+    }
+    .member-toggle:active{background:#fff;border-color:#dbc9ad}
+
+    /* 참여 멤버: 하단 접이식 시트 (기본 접힘 → 채팅창 높이를 뺏지 않음) */
+    .members{
+      position:fixed;left:0;right:0;bottom:0;z-index:44;
+      width:100%;flex:0 0 auto;max-height:min(76dvh, 540px);
+      border-left:0;border-top:1px solid var(--line);
+      border-radius:18px 18px 0 0;
+      box-shadow:0 -16px 40px rgba(90,68,40,.18);
+      overflow-y:auto;overscroll-behavior:contain;
+      padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+      transform:translateY(calc(100% + 30px));
+      visibility:hidden;
+      transition:transform .28s cubic-bezier(.2,.8,.3,1), visibility 0s linear .28s;
+    }
+    .members-head{
+      position:sticky;top:0;z-index:2;
+      display:flex;align-items:center;gap:10px;
+      padding:12px 16px 10px;
+      background:#f8f1e5;
+      border-radius:18px 18px 0 0;
+    }
+    .members-head h3{font-size:14px}
+    .members ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;padding:6px 8px 10px}
     .member{border-bottom:0}
     .members-foot{display:none}
-    .messages{padding:18px 16px 22px}
-    .msg .body-col{max-width:calc(100% - 49px)}
-    .topbar{padding:12px 16px;gap:10px}
-    .brand-icon{width:38px;height:38px;flex-basis:38px;font-size:20px}
-    .brand-text h1{font-size:16px}
-    .brand-text p{font-size:11px}
-    .status{padding:6px 10px;font-size:11px}
-    .tabbar{padding:9px 12px;gap:2px}
-    .tab{padding:8px 11px;font-size:13px}
-    .owner-badge{padding:7px 11px;font-size:11.5px}
-    .chat-head{padding:14px 16px 12px}
-    .composer{padding:10px 14px 12px}
-    .composer-row{flex-wrap:wrap}
-    .select-wrap select{max-width:100%;width:132px}
-    .composer input[type="text"]{flex:1 1 150px}
+
+    .sheet-close{
+      display:grid;place-items:center;
+      margin-left:auto;width:28px;height:28px;flex:0 0 28px;
+      font-size:12px;color:var(--muted);
+      background:#fffdf7;border:1px solid var(--line);border-radius:9px;
+      cursor:pointer;
+    }
+    .members-backdrop{
+      position:fixed;inset:0;z-index:43;
+      background:rgba(58,45,30,.34);backdrop-filter:blur(2px);
+    }
+    #membersToggle:checked ~ .body .members{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+    #membersToggle:checked ~ .body .members-backdrop{display:block}
   }
   @media (max-width:680px){
     .topbar{flex-wrap:wrap;row-gap:8px;padding:10px 14px}
@@ -1000,24 +1070,36 @@
     .member .nm{font-size:12.5px}
     .member .sub{font-size:10px}
     .member .sub .hd{display:none}
-    .members{max-height:none}
-    .chat-head{padding:12px 16px 10px}
-    .chat-head .msg-count{margin-bottom:0;font-size:11px}
-    .composer{padding:9px 12px 11px}
-    .composer-note{font-size:10.5px;margin-bottom:7px}
+    .chat-head{padding:8px 13px 7px}
+    .chat-head .sub{display:none}
+    .chat-head .msg-count{margin-bottom:0;font-size:10.5px}
+    .composer{padding:7px 11px calc(8px + env(safe-area-inset-bottom, 0px))}
+    .composer-note{font-size:10px;margin-bottom:5px}
     .composer-note .wide{display:none}
-    .composer-row{gap:7px;flex-wrap:wrap}
+    .composer-row{gap:6px;flex-wrap:wrap}
     .select-wrap{flex:0 0 100%}
-    .select-wrap select{width:auto;max-width:100%;padding:0 26px 0 11px;font-size:12px;height:34px}
+    .select-wrap select{width:auto;max-width:100%;padding:0 26px 0 11px;font-size:12px;height:32px}
     .select-wrap::after{right:10px}
     .composer input[type="text"]{height:40px;font-size:13px;padding:0 12px}
-    .send-btn{height:40px;padding:0 14px;font-size:12.5px;flex:0 0 auto}
+    .send-btn{height:40px;padding:0 15px;font-size:12.5px;flex:0 0 auto}
+    .msg{gap:8px;margin-bottom:14px}
+    .avatar{flex-basis:32px;width:32px;height:32px;font-size:16px;border-radius:10px}
+    .msg .body-col{max-width:calc(100% - 40px)}
+    .msg .meta{margin-bottom:6px;gap:6px}
+    .msg .who{font-size:13.5px}
+    .bubble{padding:10px 12px 11px;border-radius:13px}
+    .bubble .text{font-size:14px;line-height:1.72}
+    .msg .time{font-size:10.5px}
+    .member-toggle{padding:5px 10px;font-size:11px;margin-left:6px}
   }
 </style>
 </head>
 <body>
 
 <div class="app">
+
+  <!-- 모바일: 참여 멤버 시트 접기/펼치기 (데스크톱에서는 숨김) -->
+  <input type="checkbox" id="membersToggle" aria-label="참여 멤버 목록 열고 닫기">
 
   <!-- 상단 헤더 -->
   <header class="topbar">
@@ -1065,6 +1147,7 @@
           <p class="sub" id="chatSub">전체 지시 · 보고</p>
         </div>
         <span class="msg-count" id="chatCount">20개 메시지</span>
+        <label class="member-toggle" for="membersToggle">👥 멤버 <b>6</b></label>
       </div>
 
       <div class="notice" id="notice" hidden></div>
@@ -1098,9 +1181,11 @@
     </section>
 
     <!-- 참여 멤버 -->
+    <label class="members-backdrop" for="membersToggle" aria-label="참여 멤버 닫기"></label>
     <aside class="members" aria-label="참여 멤버">
       <div class="members-head">
         <h3>참여 멤버 <span>6명</span></h3>
+        <label class="sheet-close" for="membersToggle" aria-label="참여 멤버 닫기">✕</label>
       </div>
       <ul id="memberList"></ul>
       <div class="members-foot">
@@ -1903,6 +1988,8 @@
     if (!btn) return;
     var key = btn.getAttribute("data-member");
     senderEl.value = key;
+    var mt = document.getElementById("membersToggle");
+    if (mt) mt.checked = false;   /* 모바일 시트는 멤버를 고르면 닫기 */
     inputEl.focus();
     toast(memberOf(key).name + " 이름으로 보내요");
   });
@@ -1920,7 +2007,10 @@
     if (e.target === guideOverlay) closeGuide();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && guideOverlay.classList.contains("open")) closeGuide();
+    if (e.key !== "Escape") return;
+    if (guideOverlay.classList.contains("open")) closeGuide();
+    var mt = document.getElementById("membersToggle");
+    if (mt && mt.checked) mt.checked = false;   /* 모바일 참여 멤버 시트 닫기 */
   });
 
   document.getElementById("ownerBtn").addEventListener("click", function () {
