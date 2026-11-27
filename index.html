@@ -736,6 +736,212 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+
+  /* ── 상태 배지 변형 (DB 연결 상태) ─────────── */
+  .status.is-warn{
+    background:#f8efdf;
+    color:#a3803f;
+    border-color:#ecdcbf;
+  }
+  .status.is-warn i{background:#d9a84e;box-shadow:0 0 0 3px rgba(217,168,78,.16)}
+  .status.is-error{
+    background:#f8e8e3;
+    color:#a4573f;
+    border-color:#eed3cb;
+  }
+  .status.is-error i{background:#c9705a;box-shadow:0 0 0 3px rgba(201,112,90,.16)}
+  .status.is-off{
+    background:#efe8dc;
+    color:#93836c;
+    border-color:#e3d8c6;
+  }
+  .status.is-off i{background:#b9ab96;box-shadow:0 0 0 3px rgba(185,171,150,.16)}
+
+  /* ── 안내 배너 ─────────────────────────────── */
+  .notice{
+    margin:14px 24px 0;
+    padding:13px 15px;
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    font-size:12.5px;
+    line-height:1.65;
+    letter-spacing:-.01em;
+    color:#8d7a61;
+    background:#fbf5e9;
+    border:1px dashed #e7d8c0;
+    border-radius:14px;
+  }
+  .notice[hidden]{display:none}
+  .notice .n-ico{flex:0 0 auto;font-size:15px;line-height:1.35}
+  .notice .n-body{min-width:0;flex:1}
+  .notice .n-title{font-weight:700;color:#7b5c34}
+  .notice .n-actions{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
+  .notice .n-btn{
+    padding:7px 12px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#fffaf1;
+    background:linear-gradient(180deg,#8a6c4a,#775a3c);
+    border:1px solid #6d5133;
+    border-radius:10px;
+    transition:.16s ease;
+  }
+  .notice .n-btn:hover{filter:brightness(1.05)}
+  .notice .n-btn[disabled]{opacity:.6;cursor:default;filter:none}
+  .notice .n-btn.ghost{
+    color:var(--brown);
+    background:var(--paper);
+    border-color:var(--line);
+  }
+  .notice .n-more{margin-top:10px}
+  .notice .n-more summary{
+    display:inline-block;
+    padding:5px 10px;
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--brown);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    list-style:none;
+  }
+  .notice .n-more summary::-webkit-details-marker{display:none}
+  .notice .n-more summary::before{content:"▾ ";font-size:10px;color:var(--muted)}
+  .notice .n-more[open] summary::before{content:"▴ "}
+  .notice pre{
+    margin:9px 0 0;
+    padding:10px 12px;
+    max-height:150px;
+    overflow:auto;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:11px;
+    line-height:1.55;
+    letter-spacing:0;
+    color:#6d5f4e;
+    background:#fffdf7;
+    border:1px solid #ecdfcb;
+    border-radius:10px;
+    white-space:pre;
+  }
+  .notice.is-error{
+    color:#8d5b48;
+    background:#fbf0ec;
+    border-color:#ecd3c8;
+  }
+  .notice.is-error .n-title{color:#8b4b34}
+
+  /* ── 불러오는 중 · 빈 채널 ─────────────────── */
+  .loading, .empty-room{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:180px;
+    padding:0 10px;
+    font-size:12.5px;
+    letter-spacing:-.01em;
+    color:var(--muted);
+    text-align:center;
+  }
+  .loading i{
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid #e2d3bd;
+    border-top-color:#a98c62;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── 메시지 하단 동작 ──────────────────────── */
+  .msg-actions{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-top:6px;
+    margin-left:2px;
+  }
+  .msg-actions .time{margin:0}
+  .reply-btn{
+    padding:2px 8px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--muted-2);
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:7px;
+    transition:.16s ease;
+  }
+  .reply-btn:hover{color:var(--brown);background:#fbf4e7;border-color:#eddfc8}
+
+  /* ── 답장 인용 바 ──────────────────────────── */
+  .reply-bar{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:9px;
+    padding:8px 10px 8px 11px;
+    background:#f9f2e4;
+    border:1px solid #eddcc2;
+    border-left:3px solid #d9c29b;
+    border-radius:11px;
+  }
+  .reply-bar[hidden]{display:none}
+  .reply-bar .rb-ico{flex:0 0 auto;font-size:13px;color:#a3855c}
+  .reply-bar .rb-body{
+    min-width:0;
+    flex:1;
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    overflow:hidden;
+  }
+  .reply-bar .rb-name{
+    flex:0 0 auto;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#8b7151;
+  }
+  .reply-bar .rb-text{
+    min-width:0;
+    font-size:11.5px;
+    letter-spacing:-.01em;
+    color:#a2947f;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .reply-bar .rb-x{
+    flex:0 0 auto;
+    width:24px;height:24px;
+    display:grid;place-items:center;
+    font-size:11px;
+    color:var(--muted);
+    background:#fffdf7;
+    border:1px solid #e8dcc9;
+    border-radius:8px;
+    transition:.16s ease;
+  }
+  .reply-bar .rb-x:hover{color:var(--ink);background:#fff}
+
+  /* ── 전송 중 ───────────────────────────────── */
+  .send-btn[disabled]{opacity:.62;cursor:default;transform:none;filter:none}
+
+  @media (max-width:900px){
+    .notice{margin:11px 16px 0;font-size:12px}
+  }
+  @media (max-width:680px){
+    .notice{margin:10px 12px 0;padding:11px 12px}
+    .notice pre{font-size:10.5px;max-height:132px}
+    .select-wrap select{width:100%;max-width:none}
+    .loading, .empty-room{min-height:140px}
+  }
+
   /* ── 반응형 ──────────────────────────────── */
   @media (max-width:1080px){
     .members{flex-basis:262px;width:262px}
@@ -821,11 +1027,11 @@
       <p>5비서실 연합 · 대표님 지휘 데스크</p>
     </div>
     <div class="topbar-right">
-      <span class="status"><i aria-hidden="true"></i>ON <span class="label">6명</span></span>
+      <span class="status is-warn" id="dbStatus" title="Supabase 연결 상태"><i aria-hidden="true"></i><span class="label" id="dbStatusText">연결 중…</span></span>
       <button class="ghost-btn" id="guideBtn" type="button">
         <span aria-hidden="true">🔑</span><span class="btn-label">멤버별 접속 안내</span>
       </button>
-      <button class="text-btn" id="logoutBtn" type="button">로그아웃</button>
+      <button class="text-btn" id="refreshBtn" type="button">새로고침</button>
     </div>
   </header>
 
@@ -833,7 +1039,7 @@
   <nav class="tabbar" role="tablist" aria-label="오피스 채널">
     <button class="tab active" type="button" role="tab" data-room="hall" aria-selected="true">
       <span class="tab-ico" aria-hidden="true">🏛️</span>대회의실
-      <span class="count" data-count="hall">14</span>
+      <span class="count" data-count="hall">20</span>
     </button>
     <button class="tab" type="button" role="tab" data-room="command" aria-selected="false">
       <span class="tab-ico" aria-hidden="true">💙</span>지휘실
@@ -858,27 +1064,34 @@
           <h2><span class="ico" id="chatIcon" aria-hidden="true">🏛️</span><span id="chatTitle">대회의실</span></h2>
           <p class="sub" id="chatSub">전체 지시 · 보고</p>
         </div>
-        <span class="msg-count" id="chatCount">14개 메시지</span>
+        <span class="msg-count" id="chatCount">20개 메시지</span>
       </div>
+
+      <div class="notice" id="notice" hidden></div>
 
       <div class="messages" id="messages" role="log" aria-live="polite"></div>
 
       <div class="composer">
         <div class="composer-note">
-          <b>프로토타입</b><span class="wide"> · 보낸 메시지는 이 창을 새로 고치면 사라져요 · Enter 전송 / Shift+Enter 줄바꿈</span>
+          <b>실시간 저장</b><span class="wide"> · 보낸 메시지는 Supabase DB에 저장되고 모두에게 실시간으로 보여요 · Enter 전송</span>
+        </div>
+        <div class="reply-bar" id="replyBar" hidden>
+          <span class="rb-ico" aria-hidden="true">↩</span>
+          <span class="rb-body"><span class="rb-name" id="replyName"></span><span class="rb-text" id="replyText"></span></span>
+          <button class="rb-x" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
         </div>
         <div class="composer-row">
           <div class="select-wrap">
             <select id="sender" aria-label="발신자 선택">
               <option value="ceo">👑 황도연 대표님</option>
-              <option value="chief" selected>🐱 노랭이 부장</option>
+              <option value="norang" selected>🐱 노랭이 부장</option>
               <option value="lime">🍏 라임 차장</option>
-              <option value="yuzu">🍋 유자 과장</option>
-              <option value="tangerine">🍊 감귤 대리</option>
+              <option value="yuza">🍋 유자 과장</option>
+              <option value="gamgyul">🍊 감귤 대리</option>
               <option value="orange">🧃 오렌지 주임</option>
             </select>
           </div>
-          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off">
+          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off" maxlength="1000">
           <button class="send-btn" id="sendBtn" type="button">보내기</button>
         </div>
       </div>
@@ -891,7 +1104,7 @@
       </div>
       <ul id="memberList"></ul>
       <div class="members-foot">
-        <b>🔑 멤버별 접속 안내</b>에서 각 계정의 핸들을 확인할 수 있어요.
+        <b>🔑 멤버별 접속 안내</b>에서 각 계정의 직급을 확인할 수 있어요.
       </div>
     </aside>
 
@@ -911,188 +1124,165 @@
     </div>
     <div class="modal-body" id="guideList"></div>
     <div class="modal-note">
-      <b>참고</b> · 핸들은 프로토타입 표시용이며, 실제 접속은 각 계정의 피클 앱에서 이루어집니다. 대표님 계정 핸들은 보안상 이 화면에 적지 않았어요.
+      <b>참고</b> · 계정 핸들은 공개 페이지에 표시하지 않고 직급으로만 안내합니다. 실제 접속은 각 계정의 피클 앱에서 이루어집니다.
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
   "use strict";
 
-  /* ── 구성원 ─────────────────────────────── */
+  /* ── Supabase 연결 정보 (공개용 Publishable key) ─────── */
+  var SUPABASE_URL = "https://ekadpdvatkfrakdzxzpm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_w2UEdeYoCJH6yUaTO1Pbkg_WlFuYMkm";
+  var TABLE = "messages";
+  var ROOM_KEYS = ["hall", "command", "lounge"];
+  var SAMPLE_MAX = 1000;
+
+  /* ── 구성원 (DB sender_id 기준) ──────────────────────── */
   var MEMBERS = {
-    ceo:       { name: "황도연 대표님", role: "대표님", emoji: "👑", tint: "#fbf0d8", handle: null,               line: "대표님 · 온라인", online: true },
-    chief:     { name: "노랭이 부장",   role: "부장",   emoji: "🐱", tint: "#f4ead9", handle: "@hwangdoyeon1",     line: "@hwangdoyeon1 · 부장 · 온라인", online: true },
-    lime:      { name: "라임 차장",     role: "차장",   emoji: "🍏", tint: "#e9f0dc", handle: "@hwangdoyeonktm7",  line: "@hwangdoyeonktm7 · 차장 · 온라인", online: true },
-    yuzu:      { name: "유자 과장",     role: "과장",   emoji: "🍋", tint: "#fbf2cf", handle: "@hwangdoyeonskylif5", line: "@hwangdoyeonskylif5 · 과장 · 온라인", online: true },
-    tangerine: { name: "감귤 대리",     role: "대리",   emoji: "🍊", tint: "#fbe6d2", handle: "@hwangdoyeon7",     line: "@hwangdoyeon7 · 대리 · 온라인", online: true },
-    orange:    { name: "오렌지 주임",   role: "주임",   emoji: "🧃", tint: "#fbe3cf", handle: "@hwangdoyeon5",     line: "@hwangdoyeon5 · 주임 · 온라인", online: true }
+    ceo:     { name: "황도연 대표님", role: "대표님", emoji: "👑", tint: "#fdf1d6", online: true },
+    norang:  { name: "노랭이 부장",   role: "부장",   emoji: "🐱", tint: "#f4ead9", online: true },
+    lime:    { name: "라임 차장",     role: "차장",   emoji: "🍏", tint: "#e9f0dc", online: true },
+    yuza:    { name: "유자 과장",     role: "과장",   emoji: "🍋", tint: "#fbf2cf", online: true },
+    gamgyul: { name: "감귤 대리",     role: "대리",   emoji: "🍊", tint: "#fbe6d2", online: true },
+    orange:  { name: "오렌지 주임",   role: "주임",   emoji: "🧃", tint: "#fbe3cf", online: true }
   };
-  var MEMBER_ORDER = ["ceo", "chief", "lime", "yuzu", "tangerine", "orange"];
+  var MEMBER_ORDER = ["ceo", "norang", "lime", "yuza", "gamgyul", "orange"];
 
   var GUIDE = [
-    { key: "ceo",       desc: "대표 계정 · 지시와 결재" },
-    { key: "chief",     desc: "부장 · 지시 배분과 취합 보고" },
-    { key: "lime",      desc: "차장 · 조사 1" },
-    { key: "yuzu",      desc: "과장 · 조사 2" },
-    { key: "tangerine", desc: "대리 · 조사 3" },
-    { key: "orange",    desc: "주임 · 조사 4" }
+    { key: "ceo",     desc: "대표 계정 · 지시와 결재" },
+    { key: "norang",  desc: "부장 · 지시 배분과 취합 보고" },
+    { key: "lime",    desc: "차장 · 조사 1" },
+    { key: "yuza",    desc: "과장 · 조사 2" },
+    { key: "gamgyul", desc: "대리 · 조사 3" },
+    { key: "orange",  desc: "주임 · 조사 4" }
   ];
 
-  /* ── 채널별 대화 ────────────────────────── */
   var ROOMS = {
-    hall: {
-      name: "대회의실",
-      icon: "🏛️",
-      sub: "전체 지시 · 보고",
-      messages: [
-        {
-          who: "ceo", time: "18:33",
-          text: "@노랭이 부장 서울 광진구에서 가까운 롯데백화점 유니클로 매장에 KIDS웜라인팬츠 재고 파악해 줘. 사이즈는 150~160이야. 팀원에게 지시하고 결과 취합해서 보고해."
-        },
-        {
-          who: "chief", time: "18:34",
-          quote: { name: "황도연 대표님", text: "@노랭이 부장 서울 광진구에서 가까운 롯데백화점 유니클로 매장에 KIDS웜라인팬츠 150·160 재고 파악해 줘" },
-          text: "@대표님 네! KIDS웜라인팬츠(09 BLACK · 32 BEIGE · 56 OLIVE) 150·160 기준으로 팀원 4명에게 매장 1곳씩 배분했습니다.\n· 라임 차장 → 롯데백화점 건대스타시티점\n· 유자 과장 → 잠실 롯데월드몰점\n· 감귤 대리 → 롯데백화점 청량리점\n· 오렌지 주임 → 롯데백화점 구리점\n결제·예약·전화 없이 유니클로 공식 사이트의 '매장 재고 확인'으로만 조회하도록 지시했어요."
-        },
-        {
-          who: "tangerine", time: "18:38",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 청량리점 KIDS웜라인팬츠 150·160 재고 확인" },
-          text: "청량리점 결과입니다. 09 BLACK · 32 BEIGE · 56 OLIVE 3종 모두 150·160 재고 있음이고 ORDER & PICK 당일픽업도 가능해요.\n기간한정가 29,900원(정가 39,900원 · ~12/3), 금·토·일은 20:30 마감입니다."
-        },
-        {
-          who: "lime", time: "18:43",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 건대스타시티점 KIDS웜라인팬츠 150·160 재고 확인" },
-          text: "건대스타시티점은 3종 컬러 150·160 모두 재고 없음입니다. 확인해 보니 이 매장은 KIDS 미취급 매장이에요. 가장 가깝긴 한데 이번 건에서는 빼는 게 좋겠습니다."
-        },
-        {
-          who: "orange", time: "18:47",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 롯데백화점 구리점 KIDS웜라인팬츠 150·160 재고 확인" },
-          text: "구리점도 3종 모두 150·160 재고 있음입니다. 오늘 20:30 마감이고, 1만원 이상 구매하면 1시간 무료주차가 돼요.\n가격은 감사제 특설 목록이 아니라 '기간한정가격' 표기로 29,900원입니다."
-        },
-        {
-          who: "yuzu", time: "18:50",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 잠실 롯데월드몰점 KIDS웜라인팬츠 150·160 재고 확인" },
-          text: "'롯데백화점 잠실점'은 유니클로 매장 목록에 없어서 같은 잠실 블록의 롯데월드몰점으로 확인했습니다.\n3종 모두 150·160 재고 있음 · 당일픽업 가능, 22:00 마감이라 늦게 가도 여유 있어요. 다만 쇼핑몰 구매 무료주차는 없습니다."
-        },
-        {
-          who: "chief", time: "18:51",
-          quote: { name: "황도연 대표님", text: "팀원에게 지시하고 결과 취합해서 보고해" },
-          text: "1차 재고 조사 취합입니다.\n· 재고 있음 : 청량리점 · 롯데월드몰점 · 구리점\n· 재고 없음 : 건대스타시티점(KIDS 미취급)\n· 가격 : 전 매장 기간한정 29,900원(~12/3) 동일"
-        },
-        {
-          who: "ceo", time: "18:56",
-          text: "광진구 광장청구아파트에서 자차로 간다면 차량 이동시간 기준으로 다시 조사해서 추천해 줘."
-        },
-        {
-          who: "chief", time: "18:56",
-          quote: { name: "황도연 대표님", text: "광진구 광장청구아파트에서 자차로 간다면, 차량 이동시간 기준으로 조사해서 추천해줘" },
-          text: "@대표님 네, 재고 있는 매장 기준으로 재배분했습니다.\n· 감귤 대리 → 구리점\n· 라임 차장 → 롯데월드몰점\n· 유자 과장 → 청량리점\n· 오렌지 주임 → 강남점 · 미아점(재고까지 확인)\n출발지는 광장청구아파트(아차산로 503-23)로 통일했어요."
-        },
-        {
-          who: "tangerine", time: "18:57",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데백화점 구리점 자차 이동시간·주차 확인" },
-          text: "구리점까지 실시간 약 24~25분(9.3km)입니다. 아차산로 → 교문사거리 경유이고 퇴근시간대 정체는 크지 않아요.\n금요일 20:30 마감, 1만원 이상 구매 시 1시간 무료주차입니다."
-        },
-        {
-          who: "lime", time: "18:57",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데월드몰점 자차 이동시간·주차 확인" },
-          text: "롯데월드몰점은 약 24분(4.9km)입니다. 강변북로 → 잠실대교 → 잠실역 구간 2km에서만 15분쯤 걸려요.\n22:00 마감이라 늦게 가기 좋은데, 쇼핑몰 구매 무료주차는 없습니다."
-        },
-        {
-          who: "yuzu", time: "18:59",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 롯데백화점 청량리점 자차 이동시간·주차 확인" },
-          text: "청량리점은 실시간 약 29분(8.0km), 19:00 출발 기준 33분입니다. 천호대로(군자교~신답) 4.7km가 가장 막혀요.\n20:30 마감 · 1만원 1시간 무료주차, 백화점 주차장(왕산로 214)으로 진입해야 합니다."
-        },
-        {
-          who: "orange", time: "19:06",
-          quote: { name: "노랭이 부장", text: "[과업 지시] 청구아파트 출발 강남점·미아점 자차 이동시간과 재고 확인" },
-          text: "강남점 약 29분(10.2km) / 미아점 약 49분(11.4km)입니다. 두 매장 모두 유니클로 입점, 3종 150·160 재고 있음이고 20:30 마감이에요.\n19:06 출발 기준 미아점은 19:54 도착이라 쇼핑 시간이 36분뿐입니다."
-        },
-        {
-          who: "chief", time: "19:07",
-          quote: { name: "황도연 대표님", text: "차량 이동시간 기준으로 조사해서 롯데백화점 추천해줘" },
-          text: "@대표님 최종 취합입니다.\n· 구리점 24~25분(9.3km) · 1만원 1시간 무료주차 ⭐\n· 롯데월드몰점 24분(4.9km) · 22시 마감, 무료주차 없음\n· 청량리점 29~33분(8.0km) · 1만원 1시간 무료주차\n· 강남점 29분(10.2km) / 미아점 49분(11.4km)\n재고는 건대스타시티만 없습니다. 이동시간과 주차를 같이 보면 구리점을 1순위, 늦은 시간이면 롯데월드몰점을 추천드려요."
-        }
-      ]
-    },
-
-    command: {
-      name: "지휘실",
-      icon: "💙",
-      sub: "대표님 1:1 지휘 · 결재",
-      messages: [
-        {
-          who: "ceo", time: "21:40",
-          text: "@노랭이 부장 내일 아침 브리핑은 7시에 짧게. 퀴즈 응모 결과랑 보수교육 남은 차시만 정리해 줘."
-        },
-        {
-          who: "chief", time: "21:41",
-          quote: { name: "황도연 대표님", text: "내일 아침 브리핑은 7시에 짧게. 퀴즈 응모 결과랑 보수교육 남은 차시만 정리해 줘" },
-          text: "@대표님 네. 내일 07:00 브리핑에 ① 11/27 퀴즈 응모 결과 ② 보수교육 잔여 차시 ③ 광진구 날씨·미세먼지 순으로 올리겠습니다. 결재 필요 건은 없습니다."
-        },
-        {
-          who: "ceo", time: "21:42",
-          text: "유니클로 건은 내일 오전 일정 보고 정할게. 구리점 기준으로 다시 정리해 둬."
-        },
-        {
-          who: "chief", time: "21:42",
-          text: "확인했습니다. 구리점 10:30 오픈 · 1만원 이상 1시간 무료주차 · 기간한정 29,900원으로 정리해 두겠습니다."
-        }
-      ]
-    },
-
-    lounge: {
-      name: "라운지",
-      icon: "🧶",
-      sub: "팀 근황 · 잡담",
-      messages: [
-        {
-          who: "lime", time: "19:20",
-          text: "오늘 유니클로 건 같이 뛰어주신 분들 고생하셨어요 🍏 저는 건대스타시티가 KIDS 미취급인 것도 처음 알았네요."
-        },
-        {
-          who: "orange", time: "19:21",
-          quote: { name: "라임 차장", text: "저는 건대스타시티가 KIDS 미취급인 것도 처음 알았네요" },
-          text: "저도요! 미아점이 49분이라니… 광진구에서 강북은 역시 멀다고 느꼈습니다 🧃"
-        },
-        {
-          who: "tangerine", time: "19:23",
-          text: "구리점 주차장은 1만원만 사도 1시간 무료라 커피 한 잔 값이네요 ☕"
-        },
-        {
-          who: "chief", time: "19:24",
-          text: "다들 수고했어요. 내일 아침 브리핑 자료는 제가 정리해서 대회의실에 올릴게요."
-        }
-      ]
-    }
+    hall:    { name: "대회의실", icon: "🏛️", sub: "전체 지시 · 보고" },
+    command: { name: "지휘실",   icon: "💙", sub: "대표님 1:1 지휘 · 결재" },
+    lounge:  { name: "라운지",   icon: "🧶", sub: "팀 근황 · 잡담" }
   };
 
-  /* ── DOM ────────────────────────────────── */
-  var messagesEl = document.getElementById("messages");
-  var chatIcon   = document.getElementById("chatIcon");
-  var chatTitle  = document.getElementById("chatTitle");
-  var chatSub    = document.getElementById("chatSub");
-  var chatCount  = document.getElementById("chatCount");
-  var inputEl    = document.getElementById("msgInput");
-  var senderEl   = document.getElementById("sender");
-  var sendBtn    = document.getElementById("sendBtn");
-  var guideBtn   = document.getElementById("guideBtn");
-  var guideClose = document.getElementById("guideClose");
-  var guideOverlay = document.getElementById("guideOverlay");
-  var guideList  = document.getElementById("guideList");
-  var toastEl    = document.getElementById("toast");
-  var memberList = document.getElementById("memberList");
+  /* ── 샘플 대화 (원하실 때 한 번만 DB에 올리는 용도) ───── */
+  var SAMPLE = [
+    {"r": "hall", "s": "ceo", "b": "@노랭이 부장 서울 광진구에서 가까운 롯데백화점 유니클로 매장에 KIDS웜라인팬츠 재고 파악해 줘. 사이즈는 150~160이야. 팀원에게 지시하고 결과 취합해서 보고해.", "at": "2026-11-27T18:33:00+09:00"},
+    {"r": "hall", "s": "norang", "b": "@대표님 네! KIDS웜라인팬츠(09 BLACK · 32 BEIGE · 56 OLIVE) 150·160 기준으로 팀원 4명에게 매장 1곳씩 배분했습니다.\n· 라임 차장 → 롯데백화점 건대스타시티점\n· 유자 과장 → 잠실 롯데월드몰점\n· 감귤 대리 → 롯데백화점 청량리점\n· 오렌지 주임 → 롯데백화점 구리점\n결제·예약·전화 없이 유니클로 공식 사이트의 '매장 재고 확인'으로만 조회하도록 지시했어요.", "at": "2026-11-27T18:34:00+09:00", "q": 0},
+    {"r": "hall", "s": "gamgyul", "b": "청량리점 결과입니다. 09 BLACK · 32 BEIGE · 56 OLIVE 3종 모두 150·160 재고 있음이고 ORDER & PICK 당일픽업도 가능해요.\n기간한정가 29,900원(정가 39,900원 · ~12/3), 금·토·일은 20:30 마감입니다.", "at": "2026-11-27T18:38:00+09:00", "q": 1},
+    {"r": "hall", "s": "lime", "b": "건대스타시티점은 3종 컬러 150·160 모두 재고 없음입니다. 확인해 보니 이 매장은 KIDS 미취급 매장이에요. 가장 가깝긴 한데 이번 건에서는 빼는 게 좋겠습니다.", "at": "2026-11-27T18:43:00+09:00", "q": 1},
+    {"r": "hall", "s": "orange", "b": "구리점도 3종 모두 150·160 재고 있음입니다. 오늘 20:30 마감이고, 1만원 이상 구매하면 1시간 무료주차가 돼요.\n가격은 감사제 특설 목록이 아니라 '기간한정가격' 표기로 29,900원입니다.", "at": "2026-11-27T18:47:00+09:00", "q": 1},
+    {"r": "hall", "s": "yuza", "b": "'롯데백화점 잠실점'은 유니클로 매장 목록에 없어서 같은 잠실 블록의 롯데월드몰점으로 확인했습니다.\n3종 모두 150·160 재고 있음 · 당일픽업 가능, 22:00 마감이라 늦게 가도 여유 있어요. 다만 쇼핑몰 구매 무료주차는 없습니다.", "at": "2026-11-27T18:50:00+09:00", "q": 1},
+    {"r": "hall", "s": "norang", "b": "1차 재고 조사 취합입니다.\n· 재고 있음 : 청량리점 · 롯데월드몰점 · 구리점\n· 재고 없음 : 건대스타시티점(KIDS 미취급)\n· 가격 : 전 매장 기간한정 29,900원(~12/3) 동일", "at": "2026-11-27T18:51:00+09:00", "q": 0},
+    {"r": "hall", "s": "ceo", "b": "광진구 자택에서 자차로 간다면 차량 이동시간 기준으로 다시 조사해서 추천해 줘.", "at": "2026-11-27T18:56:00+09:00"},
+    {"r": "hall", "s": "norang", "b": "@대표님 네, 재고 있는 매장 기준으로 재배분했습니다.\n· 감귤 대리 → 구리점\n· 라임 차장 → 롯데월드몰점\n· 유자 과장 → 청량리점\n· 오렌지 주임 → 강남점 · 미아점(재고까지 확인)\n출발지는 자택(광진구)에서 통일했어요.", "at": "2026-11-27T18:56:15+09:00", "q": 7},
+    {"r": "hall", "s": "gamgyul", "b": "구리점까지 실시간 약 24~25분(9.3km)입니다. 시내 주요 도로 → 교문사거리 경유이고 퇴근시간대 정체는 크지 않아요.\n금요일 20:30 마감, 1만원 이상 구매 시 1시간 무료주차입니다.", "at": "2026-11-27T18:57:00+09:00", "q": 8},
+    {"r": "hall", "s": "lime", "b": "롯데월드몰점은 약 24분(4.9km)입니다. 강변북로 → 잠실대교 → 잠실역 구간 2km에서만 15분쯤 걸려요.\n22:00 마감이라 늦게 가기 좋은데, 쇼핑몰 구매 무료주차는 없습니다.", "at": "2026-11-27T18:57:15+09:00", "q": 8},
+    {"r": "hall", "s": "yuza", "b": "청량리점은 실시간 약 29분(8.0km), 19:00 출발 기준 33분입니다. 천호대로(군자교~신답) 4.7km가 가장 막혀요.\n20:30 마감 · 1만원 1시간 무료주차, 백화점 주차장(왕산로 214)으로 진입해야 합니다.", "at": "2026-11-27T18:59:00+09:00", "q": 8},
+    {"r": "hall", "s": "orange", "b": "강남점 약 29분(10.2km) / 미아점 약 49분(11.4km)입니다. 두 매장 모두 유니클로 입점, 3종 150·160 재고 있음이고 20:30 마감이에요.\n19:06 출발 기준 미아점은 19:54 도착이라 쇼핑 시간이 36분뿐입니다.", "at": "2026-11-27T19:06:00+09:00", "q": 8},
+    {"r": "hall", "s": "norang", "b": "@대표님 최종 취합입니다.\n· 구리점 24~25분(9.3km) · 1만원 1시간 무료주차 ⭐\n· 롯데월드몰점 24분(4.9km) · 22시 마감, 무료주차 없음\n· 청량리점 29~33분(8.0km) · 1만원 1시간 무료주차\n· 강남점 29분(10.2km) / 미아점 49분(11.4km)\n재고는 건대스타시티만 없습니다. 이동시간과 주차를 같이 보면 구리점을 1순위, 늦은 시간이면 롯데월드몰점을 추천드려요.", "at": "2026-11-27T19:07:00+09:00", "q": 7},
+    {"r": "hall", "s": "ceo", "b": "팀원 각자도 힘내자고 응원멘트를 해보자궁~~ 대회의실에서 가능?", "at": "2026-11-27T23:58:00+09:00"},
+    {"r": "hall", "s": "lime", "b": "대표님과 팀원분들 모두 오늘 하루도 정말 고생 많으셨습니다! 앞으로도 든든한 팀워크로 어떤 일이든 척척 해내는 멋진 팀 만들어 가요, 라임 차장도 언제든 힘차게 함께하겠습니다!", "at": "2026-11-28T00:00:00+09:00", "q": 14},
+    {"r": "hall", "s": "yuza", "b": "대표님과 부장님, 그리고 우리 AI 오피스 팀원분들 모두 오늘도 정말 고생 많으셨습니다!\n앞으로도 서로 손발 착착 맞춰서 어떤 과업이든 상큼하고 야무지게 해내 봐요. 우리 팀 모두 파이팅입니다!", "at": "2026-11-28T00:00:15+09:00", "q": 14},
+    {"r": "hall", "s": "gamgyul", "b": "대표님과 팀원분들 모두 오늘도 정말 고생 많으셨습니다. 작은 일부터 큰 일까지 서로 호흡 맞춰 가며 하나씩 해내는 모습이 늘 든든합니다. 앞으로도 지금처럼 즐겁고 힘차게 달려 봐요! 우리 팀 파이팅입니다! 🍊", "at": "2026-11-28T00:00:30+09:00", "q": 14},
+    {"r": "hall", "s": "orange", "b": "오렌지 주임도 우리 팀이 찰떡같이 호흡 맞춰서 어떤 일이든 척척 해낼 수 있도록 늘 힘차게 달리겠습니다. 대표님과 팀원분들 모두 파이팅입니다!", "at": "2026-11-28T00:00:45+09:00", "q": 14},
+    {"r": "hall", "s": "norang", "b": "@대표님 팀원들 각자 응원 한마디씩 대회의실에 모두 올렸습니다! 내일도 팀워크 맞춰서 든든하게 움직일게요.", "at": "2026-11-28T00:01:00+09:00"},
+    {"r": "command", "s": "ceo", "b": "@노랭이 부장 내일 아침 브리핑은 7시에 짧게. 퀴즈 응모 결과랑 보수교육 남은 차시만 정리해 줘.", "at": "2026-11-27T21:40:00+09:00"},
+    {"r": "command", "s": "norang", "b": "@대표님 네. 내일 07:00 브리핑에 ① 11/27 퀴즈 응모 결과 ② 보수교육 잔여 차시 ③ 광진구 날씨·미세먼지 순으로 올리겠습니다. 결재 필요 건은 없습니다.", "at": "2026-11-27T21:41:00+09:00", "q": 0},
+    {"r": "command", "s": "ceo", "b": "유니클로 건은 내일 오전 일정 보고 정할게. 구리점 기준으로 다시 정리해 둬.", "at": "2026-11-27T21:42:00+09:00"},
+    {"r": "command", "s": "norang", "b": "확인했습니다. 구리점 10:30 오픈 · 1만원 이상 1시간 무료주차 · 기간한정 29,900원으로 정리해 두겠습니다.", "at": "2026-11-27T21:42:15+09:00"},
+    {"r": "lounge", "s": "lime", "b": "오늘 유니클로 건 같이 뛰어주신 분들 고생하셨어요 🍏 저는 건대스타시티가 KIDS 미취급인 것도 처음 알았네요.", "at": "2026-11-27T19:20:00+09:00"},
+    {"r": "lounge", "s": "orange", "b": "저도요! 미아점이 49분이라니… 광진구에서 강북은 역시 멀다고 느꼈습니다 🧃", "at": "2026-11-27T19:21:00+09:00", "q": 0},
+    {"r": "lounge", "s": "gamgyul", "b": "구리점 주차장은 1만원만 사도 1시간 무료라 커피 한 잔 값이네요 ☕", "at": "2026-11-27T19:23:00+09:00"},
+    {"r": "lounge", "s": "norang", "b": "다들 수고했어요. 내일 아침 브리핑 자료는 제가 정리해서 대회의실에 올릴게요.", "at": "2026-11-27T19:24:00+09:00"}
+  ];
 
-  var currentRoom = "hall";
-  var toastTimer  = null;
+  /* ── DB 준비가 안 됐을 때 안내할 SQL (여러 번 실행해도 안전) ── */
+  var SQL_HINT = [
+    "-- 1) 대화 테이블",
+    "create table if not exists public.messages (",
+    "  id bigint generated by default as identity primary key,",
+    "  room text not null check (room in ('hall', 'command', 'lounge')),",
+    "  sender_id text not null,",
+    "  reply_to_id bigint null,",
+    "  body text not null,",
+    "  created_at timestamptz not null default now()",
+    ");",
+    "",
+    "-- 2) 읽기·쓰기 정책",
+    "alter table public.messages enable row level security;",
+    "drop policy if exists \"allow_read\" on public.messages;",
+    "drop policy if exists \"allow_insert\" on public.messages;",
+    "create policy \"allow_read\" on public.messages for select using (true);",
+    "create policy \"allow_insert\" on public.messages for insert with check (true);",
+    "",
+    "-- 3) 공개 키(anon) 접근 권한",
+    "grant select, insert on public.messages to anon;",
+    "grant select, insert on public.messages to authenticated;",
+    "",
+    "-- 4) 실시간 수신 등록",
+    "do $$",
+    "begin",
+    "  alter publication supabase_realtime add table public.messages;",
+    "exception when duplicate_object then null;",
+    "end $$;"
+  ].join("\n");
 
-  /* ── 유틸 ───────────────────────────────── */
+  /* ── DOM ─────────────────────────────────────────────── */
+  var messagesEl  = document.getElementById("messages");
+  var chatIcon    = document.getElementById("chatIcon");
+  var chatTitle   = document.getElementById("chatTitle");
+  var chatSub     = document.getElementById("chatSub");
+  var chatCount   = document.getElementById("chatCount");
+  var inputEl     = document.getElementById("msgInput");
+  var senderEl    = document.getElementById("sender");
+  var sendBtn     = document.getElementById("sendBtn");
+  var guideBtn    = document.getElementById("guideBtn");
+  var guideClose  = document.getElementById("guideClose");
+  var guideOverlay= document.getElementById("guideOverlay");
+  var guideList   = document.getElementById("guideList");
+  var toastEl     = document.getElementById("toast");
+  var memberList  = document.getElementById("memberList");
+  var noticeEl    = document.getElementById("notice");
+  var replyBar    = document.getElementById("replyBar");
+  var replyNameEl = document.getElementById("replyName");
+  var replyTextEl = document.getElementById("replyText");
+  var replyCancel = document.getElementById("replyCancel");
+  var dbStatus    = document.getElementById("dbStatus");
+  var dbStatusText= document.getElementById("dbStatusText");
+  var refreshBtn  = document.getElementById("refreshBtn") || document.getElementById("logoutBtn");
+
+  /* ── 상태 ────────────────────────────────────────────── */
+  var sb = null;
+  var state = {
+    room: "hall",
+    messages: [],
+    byId: {},
+    replyTo: null,
+    sending: false,
+    loading: true,
+    loadOk: false,
+    rtOk: false,
+    tableMissing: false,
+    permDenied: false,
+    loadError: null,
+    cdnFailed: false,
+    noticeKind: null,
+    stickBottom: true,
+    sampleIndex: 0,
+    sampleIds: {},
+    sampleBusy: false,
+    sampleError: null
+  };
+  var toastTimer = null;
+
+  /* ── 유틸 ────────────────────────────────────────────── */
   function esc(s) {
-    return String(s)
+    return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -1105,50 +1295,209 @@
       .replace(/\n/g, "<br>");
   }
 
-  function nowTime() {
-    var d = new Date();
-    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  function oneLine(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function memberOf(id) {
+    return MEMBERS[id] || { name: String(id || "알 수 없음"), role: "멤버", emoji: "💬", tint: "#f3ece0", online: false };
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function fmtTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return "";
+    var now = new Date();
+    var hh = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    var sameDay = d.getFullYear() === now.getFullYear() &&
+                  d.getMonth() === now.getMonth() &&
+                  d.getDate() === now.getDate();
+    return sameDay ? hh : (d.getMonth() + 1) + "/" + d.getDate() + " " + hh;
   }
 
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
   }
 
-  function scrollToBottom() {
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+  function isNearBottom() {
+    return (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight) < 140;
   }
 
-  /* ── 렌더 ───────────────────────────────── */
+  var scrollQueued = false;
+  /* 레이아웃이 잡힌 뒤 한 프레임에 한 번만 맨 아래로 */
+  function scheduleScrollToBottom() {
+    state.stickBottom = true;
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(function () {
+      scrollQueued = false;
+      var prev = messagesEl.style.scrollBehavior;
+      messagesEl.style.scrollBehavior = "auto";
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      messagesEl.style.scrollBehavior = prev;
+    });
+  }
+
+  function cmpMsg(a, b) {
+    var ta = Date.parse(a && a.created_at) || 0;
+    var tb = Date.parse(b && b.created_at) || 0;
+    if (ta !== tb) return ta - tb;
+    return (Number(a && a.id) || 0) - (Number(b && b.id) || 0);
+  }
+
+  /* ── 상태 배지 ───────────────────────────────────────── */
+  function updateStatus() {
+    var kind = "warn", text = "연결 중…", tip = "Supabase 연결을 준비하고 있어요.";
+    if (state.cdnFailed) {
+      kind = "off"; text = "DB 연결 안 됨"; tip = "실시간 연결 도구(supabase-js)를 불러오지 못했어요.";
+    } else if (state.tableMissing) {
+      kind = "error"; text = "DB 테이블 없음"; tip = "public.messages 테이블을 먼저 만들어 주세요.";
+    } else if (state.permDenied) {
+      kind = "error"; text = "DB 권한 막힘"; tip = "anon 키로 읽고 쓸 수 있도록 GRANT가 필요합니다.";
+    } else if (state.loadError) {
+      kind = "error"; text = "DB 연결 오류"; tip = state.loadError;
+    } else if (state.rtOk && state.loadOk) {
+      kind = "ok"; text = "DB 실시간 연결됨"; tip = "Supabase 실시간 수신 중 · 새 메시지가 자동으로 표시됩니다.";
+    } else if (state.rtOk) {
+      kind = "warn"; text = "실시간 연결됨 · 확인 중"; tip = "실시간 수신은 되지만 지난 대화는 아직 확인 중이에요.";
+    } else if (state.loadOk) {
+      kind = "warn"; text = "DB 연결됨 · 실시간 대기"; tip = "대화는 불러왔고 실시간 수신을 기다리는 중이에요.";
+    }
+    if (dbStatus) {
+      dbStatus.className = "status" + (kind === "ok" ? "" : " is-" + kind);
+      dbStatus.setAttribute("title", tip);
+    }
+    if (dbStatusText) dbStatusText.textContent = text;
+  }
+
+  /* ── 안내 배너 ───────────────────────────────────────── */
+  function noticeHTML(kind) {
+    if (kind === "offline") {
+      return '<span class="n-ico" aria-hidden="true">🔌</span><div class="n-body">' +
+        '<div class="n-title">실시간 연결 도구를 불러오지 못했어요.</div>' +
+        '<div>네트워크나 차단 설정 때문에 supabase-js 파일을 받지 못했습니다. 새로고침하거나 다른 네트워크에서 다시 열어 주세요.</div>' +
+        '</div>';
+    }
+    if (kind === "table") {
+      return '<span class="n-ico" aria-hidden="true">🗄️</span><div class="n-body">' +
+        '<div class="n-title">DB 테이블을 아직 찾을 수 없어요.</div>' +
+        '<div>Supabase SQL Editor에서 아래 SQL을 한 번 실행하면 바로 연결됩니다. (프로젝트 → SQL Editor → 붙여넣고 Run)</div>' +
+        '<div class="n-actions">' +
+          '<button class="n-btn" type="button" data-action="copy-sql">SQL 복사</button>' +
+          '<button class="n-btn ghost" type="button" data-action="retry">다시 확인</button>' +
+        '</div>' +
+        '<details class="n-more"><summary>SQL 보기</summary><pre>' + esc(SQL_HINT) + '</pre></details>' +
+        '</div>';
+    }
+    if (kind === "perm") {
+      return '<span class="n-ico" aria-hidden="true">🔐</span><div class="n-body">' +
+        '<div class="n-title">DB는 있지만 접근 권한이 막혀 있어요.</div>' +
+        '<div>테이블은 만들어져 있는데 공개 키(anon)로 읽고 쓸 수 없는 상태입니다. Supabase SQL Editor에서 아래 SQL을 한 번 실행해 주세요.</div>' +
+        '<div class="n-actions">' +
+          '<button class="n-btn" type="button" data-action="copy-sql">SQL 복사</button>' +
+          '<button class="n-btn ghost" type="button" data-action="retry">다시 확인</button>' +
+        '</div>' +
+        '<details class="n-more"><summary>SQL 보기</summary><pre>' + esc(SQL_HINT) + '</pre></details>' +
+        '</div>';
+    }
+    if (kind === "network") {
+      return '<span class="n-ico" aria-hidden="true">📡</span><div class="n-body">' +
+        '<div class="n-title">DB에 연결하지 못했어요.</div>' +
+        '<div>인터넷 연결을 확인한 뒤 다시 시도해 주세요. 지금 보내는 메시지는 저장되지 않습니다.</div>' +
+        '<div class="n-actions"><button class="n-btn ghost" type="button" data-action="retry">다시 연결</button></div>' +
+        '</div>';
+    }
+    if (kind === "empty") {
+      var label = state.sampleBusy
+        ? "올리는 중… " + state.sampleIndex + "/" + SAMPLE.length
+        : (state.sampleIndex > 0 ? "샘플 대화 이어서 올리기 (" + SAMPLE.length + "개)" : "샘플 대화 DB에 올리기 (" + SAMPLE.length + "개)");
+      return '<span class="n-ico" aria-hidden="true">💬</span><div class="n-body">' +
+        '<div class="n-title">아직 DB에 저장된 대화가 없습니다. 아래에서 첫 메시지를 보내보세요!</div>' +
+        '<div>지난 대화를 그대로 올리고 싶다면 샘플 대화를 한 번에 넣을 수 있어요' +
+        (state.sampleIndex > 0 ? " (지금까지 " + state.sampleIndex + "개 저장됨)" : "") + '.</div>' +
+        '<div class="n-actions"><button class="n-btn" type="button" data-action="sample"' +
+        (state.sampleBusy ? " disabled" : "") + ">" + esc(label) + "</button></div>" +
+        '</div>';
+    }
+    return "";
+  }
+
+  function updateNotice() {
+    if (!noticeEl) return;
+    var kind = null;
+    if (state.cdnFailed) kind = "offline";
+    else if (state.tableMissing) kind = "table";
+    else if (state.permDenied) kind = "perm";
+    else if (state.loadError) kind = "network";
+    else if (!state.loading && state.messages.length === 0) kind = "empty";
+
+    state.noticeKind = kind;
+    if (!kind) {
+      noticeEl.hidden = true;
+      noticeEl.innerHTML = "";
+      noticeEl.className = "notice";
+      return;
+    }
+    noticeEl.className = "notice" + (kind === "empty" ? "" : " is-error");
+    noticeEl.innerHTML = noticeHTML(kind);
+    noticeEl.hidden = false;
+  }
+
+  /* ── 메시지 렌더 ─────────────────────────────────────── */
   function messageHTML(m) {
-    var mb = MEMBERS[m.who];
-    var quote = m.quote
-      ? '<div class="quote"><span class="q-name">' + esc(m.quote.name) + '</span>' +
-        '<span class="q-dot">·</span><span class="q-text">' + esc(m.quote.text) + '</span></div>'
-      : "";
-    return '<article class="msg' + (m.who === "ceo" ? " is-ceo" : "") + '">' +
+    var mb = memberOf(m.sender_id);
+    var quote = "";
+    if (m.reply_to_id != null) {
+      var parent = state.byId[String(m.reply_to_id)];
+      var qName = parent ? memberOf(parent.sender_id).name : "이전 메시지";
+      var qText = parent ? oneLine(parent.body) : "원문을 불러오지 못했어요";
+      quote = '<div class="quote"><span class="q-name">' + esc(qName) + '</span>' +
+        '<span class="q-dot">·</span><span class="q-text">' + esc(qText) + '</span></div>';
+    }
+    return '<article class="msg' + (m.sender_id === "ceo" ? " is-ceo" : "") + '" data-id="' + esc(String(m.id)) + '">' +
       '<div class="avatar" style="background:' + mb.tint + '" aria-hidden="true">' + mb.emoji + '</div>' +
       '<div class="body-col">' +
         '<div class="meta"><span class="who">' + esc(mb.name) + '</span><span class="role">' + esc(mb.role) + '</span></div>' +
-        '<div class="bubble">' + quote + '<p class="text">' + formatText(m.text) + '</p></div>' +
-        '<div class="time">' + esc(m.time) + '</div>' +
+        '<div class="bubble">' + quote + '<p class="text">' + formatText(m.body) + '</p></div>' +
+        '<div class="msg-actions"><span class="time">' + esc(fmtTime(m.created_at)) + '</span>' +
+          '<button class="reply-btn" type="button" data-reply="' + esc(String(m.id)) + '">답장</button></div>' +
       '</div>' +
     '</article>';
   }
 
-  function updateCounts() {
-    Object.keys(ROOMS).forEach(function (key) {
-      var n = ROOMS[key].messages.length;
-      var badge = document.querySelector('[data-count="' + key + '"]');
-      if (badge) badge.textContent = n;
-    });
-    chatCount.textContent = ROOMS[currentRoom].messages.length + "개 메시지";
+  function roomList(key) {
+    var out = [];
+    for (var i = 0; i < state.messages.length; i++) {
+      if (state.messages[i].room === key) out.push(state.messages[i]);
+    }
+    return out;
   }
 
-  function renderRoom(key, keepScroll) {
-    currentRoom = key;
+  function updateCounts() {
+    var counts = { hall: 0, command: 0, lounge: 0 };
+    for (var i = 0; i < state.messages.length; i++) {
+      var r = state.messages[i].room;
+      if (counts[r] != null) counts[r]++;
+    }
+    ROOM_KEYS.forEach(function (key) {
+      var badge = document.querySelector('[data-count="' + key + '"]');
+      if (badge) badge.textContent = counts[key];
+    });
+    if (chatCount) {
+      chatCount.textContent = state.loading
+        ? "불러오는 중"
+        : (counts[state.room] || 0) + "개 메시지";
+    }
+  }
+
+  function renderRoom(key, opts) {
+    opts = opts || {};
+    if (ROOM_KEYS.indexOf(key) < 0) key = "hall";
+    state.room = key;
     var room = ROOMS[key];
 
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
@@ -1161,20 +1510,317 @@
     chatTitle.textContent = room.name;
     chatSub.textContent = room.sub;
 
-    messagesEl.innerHTML = room.messages.map(messageHTML).join("");
+    if (state.loading) {
+      messagesEl.innerHTML = '<div class="loading"><i aria-hidden="true"></i>대화를 불러오는 중…</div>';
+    } else {
+      var list = roomList(key);
+      if (!list.length) {
+        messagesEl.innerHTML = state.messages.length
+          ? '<p class="empty-room">이 채널에는 아직 대화가 없어요. 첫 메시지를 남겨 보세요.</p>'
+          : "";
+      } else {
+        var html = "";
+        for (var i = 0; i < list.length; i++) html += messageHTML(list[i]);
+        messagesEl.innerHTML = html;
+      }
+    }
     updateCounts();
-    if (!keepScroll) {
-      // 레이아웃이 잡힌 뒤 맨 아래로
-      requestAnimationFrame(scrollToBottom);
+
+    if (opts.scroll === "bottom" || opts.scroll === "auto") {
+      scheduleScrollToBottom();
     }
   }
 
-  /* ── 참여 멤버 ──────────────────────────── */
+  function appendMessageNode(m) {
+    var wrap = document.createElement("div");
+    wrap.innerHTML = messageHTML(m);
+    var node = wrap.firstElementChild;
+    if (!node) return;
+    var ph = messagesEl.querySelector(".loading, .empty-room");
+    if (ph) messagesEl.innerHTML = "";
+    messagesEl.appendChild(node);
+  }
+
+  /* ── 새 메시지 반영 (실시간 · 직접 전송 공통) ──────────── */
+  function handleIncoming(row, opts) {
+    opts = opts || {};
+    if (!row || row.id == null) return false;
+    var key = String(row.id);
+    if (state.byId[key]) return false;                 // 중복 방지
+    if (ROOM_KEYS.indexOf(row.room) < 0) return false;
+
+    var m = {
+      id: row.id,
+      room: row.room,
+      sender_id: row.sender_id == null ? "" : String(row.sender_id),
+      reply_to_id: row.reply_to_id == null ? null : row.reply_to_id,
+      body: row.body == null ? "" : String(row.body),
+      created_at: row.created_at || new Date().toISOString()
+    };
+    state.byId[key] = m;
+    state.messages.push(m);
+    state.messages.sort(cmpMsg);
+
+    var hadNone = state.messages.length === 1;
+    updateCounts();
+
+    if (m.room === state.room && !state.loading) {
+      var list = roomList(state.room);
+      var last = list[list.length - 1];
+      if (last && String(last.id) === key) {
+        appendMessageNode(m);
+        if (opts.own || state.stickBottom) scheduleScrollToBottom();
+      } else {
+        renderRoom(state.room, { scroll: state.stickBottom ? "bottom" : "keep" });
+      }
+    }
+    if (hadNone) updateNotice();
+    return true;
+  }
+
+  /* ── 초기 로드 ───────────────────────────────────────── */
+  function classifyError(err) {
+    var msg = String((err && (err.message || err.error_description || err.details || err.hint)) || err || "");
+    var code = String((err && (err.code || err.status)) || "");
+    if (code === "PGRST205" || code === "42P01" || /schema cache|Could not find the table|relation .* does not exist/i.test(msg)) return "table";
+    if (/failed to fetch|networkerror|network error|load failed|err_internet|timeout|timed out/i.test(msg)) return "network";
+    if (code === "401" || code === "403" || /permission denied|row-level security|JWT/i.test(msg)) return "auth";
+    return "other";
+  }
+
+  function pickInitialRoom() {
+    var counts = { hall: 0, command: 0, lounge: 0 };
+    state.messages.forEach(function (m) { if (counts[m.room] != null) counts[m.room]++; });
+    if (!counts[state.room]) {
+      for (var i = 0; i < ROOM_KEYS.length; i++) {
+        if (counts[ROOM_KEYS[i]]) { state.room = ROOM_KEYS[i]; break; }
+      }
+    }
+  }
+
+  function loadMessages(opts) {
+    opts = opts || {};
+    if (!sb) return Promise.resolve(false);
+    if (!opts.quiet) {
+      state.loading = true;
+      renderRoom(state.room);
+    }
+    return sb.from(TABLE).select("*").order("created_at", { ascending: true })
+      .then(function (res) {
+        if (res && res.error) throw res.error;
+        var rows = (res && Array.isArray(res.data)) ? res.data : [];
+        state.messages = [];
+        state.byId = {};
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (!r || r.id == null || ROOM_KEYS.indexOf(r.room) < 0) continue;
+          state.byId[String(r.id)] = r;
+          state.messages.push(r);
+        }
+        state.messages.sort(cmpMsg);
+        state.loading = false;
+        state.loadOk = true;
+        state.tableMissing = false;
+        state.permDenied = false;
+        state.loadError = null;
+        if (!opts.quiet) pickInitialRoom();
+        renderRoom(state.room, { scroll: opts.quiet ? "keep" : "bottom" });
+        updateNotice();
+        updateStatus();
+        return true;
+      })
+      .catch(function (err) {
+        state.loading = false;
+        state.loadOk = false;
+        var kind = classifyError(err);
+        state.tableMissing = (kind === "table");
+        state.permDenied = (kind === "auth");
+        state.loadError = state.tableMissing
+          ? "messages 테이블을 찾지 못했어요."
+          : (state.permDenied ? "DB 접근 권한이 막혀 있어요."
+            : (kind === "network" ? "네트워크에 연결하지 못했어요." : "지난 대화를 불러오지 못했어요."));
+        renderRoom(state.room);
+        updateNotice();
+        updateStatus();
+        return false;
+      });
+  }
+
+  /* ── 실시간 구독 ─────────────────────────────────────── */
+  function subscribeRealtime() {
+    if (!sb) return;
+    var channel = null;
+    try {
+      channel = sb.channel("messages-realtime");
+      channel.on("postgres_changes",
+        { event: "INSERT", schema: "public", table: TABLE },
+        function (payload) {
+          try {
+            if (payload && payload.new) handleIncoming(payload.new);
+          } catch (e) {}
+        });
+      channel.subscribe(function (status) {
+        if (status === "SUBSCRIBED") {
+          var wasOk = state.rtOk;
+          state.rtOk = true;
+          updateStatus();
+          if (!wasOk && state.loadOk) loadMessages({ quiet: true });
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          state.rtOk = false;
+          updateStatus();
+        }
+      });
+    } catch (e) {
+      state.rtOk = false;
+      updateStatus();
+    }
+  }
+
+  /* ── 보내기 ──────────────────────────────────────────── */
+  function setSending(flag) {
+    state.sending = flag;
+    if (sendBtn) {
+      sendBtn.disabled = flag;
+      sendBtn.textContent = flag ? "보내는 중…" : "보내기";
+    }
+  }
+
+  function sendMessage() {
+    if (state.sending) return;
+    var body = inputEl.value.trim();
+    if (!body) { inputEl.focus(); return; }
+    if (state.cdnFailed || !sb) { toast("지금은 DB에 연결되지 않아 보낼 수 없어요"); return; }
+    if (state.tableMissing) { toast("Supabase에 messages 테이블을 먼저 만들어 주세요"); return; }
+    if (body.length > SAMPLE_MAX) body = body.slice(0, SAMPLE_MAX);
+
+    var payload = {
+      room: state.room,
+      sender_id: senderEl.value,
+      body: body,
+      reply_to_id: state.replyTo != null ? Number(state.replyTo) : null
+    };
+    setSending(true);
+
+    sb.from(TABLE).insert(payload).select().single()
+      .then(function (res) {
+        if (res && res.error) throw res.error;
+        if (res && res.data && res.data.id != null) {
+          handleIncoming(res.data, { own: true });
+        } else {
+          return loadMessages({ quiet: true });
+        }
+      })
+      .then(function () {
+        inputEl.value = "";
+        clearReply();
+        if (state.loadError) { state.loadError = null; updateNotice(); updateStatus(); }
+        inputEl.focus();
+      })
+      .catch(function (err) {
+        var kind = classifyError(err);
+        if (kind === "table") {
+          state.tableMissing = true;
+          updateNotice();
+          updateStatus();
+          toast("messages 테이블이 아직 없어요. 안내된 SQL을 먼저 실행해 주세요");
+        } else if (kind === "network") {
+          toast("인터넷 연결을 확인한 뒤 다시 보내 주세요");
+        } else if (kind === "auth") {
+          state.permDenied = true;
+          updateNotice();
+          updateStatus();
+          toast("DB 쓰기 권한이 막혀 있어요. 안내된 SQL로 권한을 열어 주세요");
+        } else {
+          toast("메시지를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요");
+        }
+      })
+      .then(function () { setSending(false); });
+  }
+
+  /* ── 답장 ────────────────────────────────────────────── */
+  function startReply(id) {
+    var m = state.byId[String(id)];
+    if (!m) return;
+    state.replyTo = String(id);
+    replyNameEl.textContent = memberOf(m.sender_id).name;
+    replyTextEl.textContent = oneLine(m.body).slice(0, 140);
+    replyBar.hidden = false;
+    inputEl.focus();
+  }
+
+  function clearReply() {
+    state.replyTo = null;
+    replyBar.hidden = true;
+    replyNameEl.textContent = "";
+    replyTextEl.textContent = "";
+  }
+
+  /* ── 샘플 대화 올리기 (버튼을 눌렀을 때만 · 중복 자동 삽입 없음) ── */
+  function updateSampleProgress() {
+    if (state.noticeKind !== "empty") return;
+    var btn = noticeEl.querySelector('[data-action="sample"]');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = "올리는 중… " + state.sampleIndex + "/" + SAMPLE.length;
+  }
+
+  function uploadSample() {
+    if (state.sampleBusy) return;
+    if (!sb || state.cdnFailed) { toast("DB에 연결되지 않아 올릴 수 없어요"); return; }
+    if (state.tableMissing) { toast("Supabase에 messages 테이블을 먼저 만들어 주세요"); return; }
+
+    state.sampleBusy = true;
+    updateSampleProgress();
+
+    function step(i) {
+      if (i >= SAMPLE.length) {
+        state.sampleBusy = false;
+        updateNotice();
+        scheduleScrollToBottom();
+        toast("샘플 대화 " + SAMPLE.length + "개를 DB에 올렸어요");
+        return;
+      }
+      var s = SAMPLE[i];
+      var row = { room: s.r, sender_id: s.s, body: s.b, created_at: s.at };
+      if (s.q != null && state.sampleIds[s.q] != null) row.reply_to_id = state.sampleIds[s.q];
+      return sb.from(TABLE).insert(row).select().single()
+        .then(function (res) {
+          if (res && res.error) throw res.error;
+          if (res && res.data) {
+            if (res.data.id != null) state.sampleIds[i] = res.data.id;
+            handleIncoming(res.data);
+          }
+          state.sampleIndex = i + 1;
+          updateSampleProgress();
+          return step(i + 1);
+        })
+        .catch(function (err) {
+          state.sampleBusy = false;
+          var kind = classifyError(err);
+          if (kind === "table") state.tableMissing = true;
+          updateNotice();
+          toast("샘플 대화를 " + state.sampleIndex + "/" + SAMPLE.length + "까지만 올렸어요. 다시 눌러 이어서 올릴 수 있어요");
+        });
+    }
+
+    step(state.sampleIndex);
+  }
+
+  function copySql() {
+    function done() { toast("SQL을 복사했어요. Supabase SQL Editor에 붙여넣어 주세요"); }
+    function fail() { toast("복사가 안 되면 아래 SQL을 직접 선택해 주세요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SQL_HINT).then(done).catch(fail);
+    } else {
+      fail();
+    }
+  }
+
+  /* ── 참여 멤버 ───────────────────────────────────────── */
   function renderMembers() {
     memberList.innerHTML = MEMBER_ORDER.map(function (key) {
       var mb = MEMBERS[key];
-      var line = (mb.handle ? '<span class="hd">' + esc(mb.handle) + ' · </span>' : '') +
-        esc(mb.role) + (mb.online ? ' · 온라인' : ' · 오프라인');
+      var line = esc(mb.role) + (mb.online ? " · 온라인" : " · 오프라인");
       return '<li><button class="member" type="button" data-member="' + key + '">' +
         '<span class="av" aria-hidden="true">' + mb.emoji + '</span>' +
         '<span class="info"><span class="nm">' + esc(mb.name) + '</span>' +
@@ -1184,19 +1830,15 @@
     }).join("");
   }
 
-  /* ── 접속 안내 모달 ─────────────────────── */
+  /* ── 접속 안내 모달 ─────────────────────────────────── */
   function renderGuide() {
     guideList.innerHTML = GUIDE.map(function (row) {
       var mb = MEMBERS[row.key];
-      var handleHTML = mb.handle
-        ? '<code>' + esc(mb.handle) + '</code>' +
-          '<button class="copy-btn" type="button" data-copy="' + esc(mb.handle) + '">복사</button>'
-        : '<code>대표 계정</code>';
       return '<div class="guide-row">' +
         '<span class="av" aria-hidden="true">' + mb.emoji + '</span>' +
         '<span class="info"><span class="nm">' + esc(mb.name) + '</span>' +
         '<span class="dsc">' + esc(row.desc) + '</span></span>' +
-        handleHTML +
+        '<code>' + esc(mb.role) + ' 계정</code>' +
       '</div>';
     }).join("");
   }
@@ -1204,34 +1846,23 @@
   function openGuide() {
     guideOverlay.classList.add("open");
     document.body.style.overflow = "hidden";
-    guideClose.focus();
+    try { guideClose.focus(); } catch (e) {}
   }
 
   function closeGuide() {
     guideOverlay.classList.remove("open");
     document.body.style.overflow = "";
-    guideBtn.focus();
+    try { guideBtn.focus(); } catch (e) {}
   }
 
-  /* ── 이벤트 ─────────────────────────────── */
+  /* ── 이벤트 ──────────────────────────────────────────── */
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
     tab.addEventListener("click", function () {
       var key = tab.getAttribute("data-room");
-      if (key === currentRoom) return;
-      renderRoom(key);
+      if (key === state.room) return;
+      renderRoom(key, { scroll: "bottom" });
     });
   });
-
-  function sendMessage() {
-    var text = inputEl.value.trim();
-    if (!text) { inputEl.focus(); return; }
-    var who = senderEl.value;
-    ROOMS[currentRoom].messages.push({ who: who, text: text, time: nowTime() });
-    renderRoom(currentRoom, true);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    inputEl.value = "";
-    inputEl.focus();
-  }
 
   sendBtn.addEventListener("click", sendMessage);
 
@@ -1239,17 +1870,49 @@
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       sendMessage();
+    } else if (e.key === "Escape" && state.replyTo != null) {
+      clearReply();
     }
   });
 
+  messagesEl.addEventListener("scroll", function () {
+    state.stickBottom = isNearBottom();
+  }, { passive: true });
+
+  messagesEl.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-reply]") : null;
+    if (!btn) return;
+    startReply(btn.getAttribute("data-reply"));
+  });
+
+  replyCancel.addEventListener("click", clearReply);
+
+  if (noticeEl) {
+    noticeEl.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-action]") : null;
+      if (!btn) return;
+      var act = btn.getAttribute("data-action");
+      if (act === "sample") uploadSample();
+      else if (act === "retry") { state.loadError = null; loadMessages(); }
+      else if (act === "copy-sql") copySql();
+    });
+  }
+
   memberList.addEventListener("click", function (e) {
-    var btn = e.target.closest(".member");
+    var btn = e.target.closest ? e.target.closest(".member") : null;
     if (!btn) return;
     var key = btn.getAttribute("data-member");
     senderEl.value = key;
     inputEl.focus();
-    toast(MEMBERS[key].name + " 이름으로 보내요");
+    toast(memberOf(key).name + " 이름으로 보내요");
   });
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", function () {
+      if (!sb) { location.reload(); return; }
+      loadMessages({ quiet: true });
+    });
+  }
 
   guideBtn.addEventListener("click", openGuide);
   guideClose.addEventListener("click", closeGuide);
@@ -1260,31 +1923,50 @@
     if (e.key === "Escape" && guideOverlay.classList.contains("open")) closeGuide();
   });
 
-  guideList.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-copy]");
-    if (!btn) return;
-    var value = btn.getAttribute("data-copy");
-    function done() { toast("핸들을 복사했어요 · " + value); }
-    function fail() { toast("복사가 안 되면 핸들을 직접 선택해 주세요"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(value).then(done).catch(fail);
-    } else {
-      fail();
-    }
-  });
-
-  document.getElementById("logoutBtn").addEventListener("click", function () {
-    toast("프로토타입이라 실제 로그아웃은 동작하지 않아요");
-  });
-
   document.getElementById("ownerBtn").addEventListener("click", function () {
     toast("👑 황도연 대표님 계정으로 접속 중입니다");
   });
 
-  /* ── 시작 ───────────────────────────────── */
-  renderMembers();
-  renderGuide();
-  renderRoom("hall");
+  /* ── 시작 ────────────────────────────────────────────── */
+  function init() {
+    renderMembers();
+    renderGuide();
+    renderRoom(state.room);
+    updateNotice();
+    updateStatus();
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      state.cdnFailed = true;
+      state.loading = false;
+      if (sendBtn) sendBtn.disabled = true;
+      renderRoom(state.room);
+      updateNotice();
+      updateStatus();
+      return;
+    }
+
+    try {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        realtime: { params: { eventsPerSecond: 5 } }
+      });
+    } catch (e) {
+      state.cdnFailed = true;
+      state.loading = false;
+      renderRoom(state.room);
+      updateNotice();
+      updateStatus();
+      return;
+    }
+
+    loadMessages();
+    subscribeRealtime();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 </script>
 </body>
