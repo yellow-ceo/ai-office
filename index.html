@@ -1092,9 +1092,439 @@
     .msg .time{font-size:10.5px}
     .member-toggle{padding:5px 10px;font-size:11px;margin-left:6px}
   }
+
+  /* ── 프론트 비밀번호 잠금 게이트 ─────────────── */
+  /* 잠금 중에는 뒤의 오피스 화면을 아예 그리지 않아 첫 페인트부터 가려집니다. */
+  html.lock-pending .app{visibility:hidden}
+  html.lock-pending{overflow:hidden}
+  .lock-screen{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    background:
+      radial-gradient(1100px 520px at 50% -12%, #fffaef 0%, rgba(255,250,239,0) 62%),
+      radial-gradient(900px 700px at 100% 110%, #f7efe3 0%, rgba(247,239,227,0) 60%),
+      var(--cream);
+  }
+  .lock-screen.is-unlocked{display:none}
+  .lock-card{
+    width:100%;
+    max-width:392px;
+    padding:30px 26px 22px;
+    text-align:center;
+    background:var(--paper);
+    border:1px solid #e5d6c0;
+    border-radius:20px;
+    box-shadow:0 26px 60px rgba(90,68,40,.18);
+  }
+  .lock-ico{
+    width:58px;height:58px;
+    margin:0 auto 14px;
+    display:grid;place-items:center;
+    font-size:26px;
+    background:linear-gradient(160deg,#fffdf8,#f6ecdc);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:0 1px 0 #fff inset;
+  }
+  .lock-card h2{
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#463829;
+  }
+  .lock-sub{
+    margin-top:7px;
+    font-size:12.5px;
+    line-height:1.65;
+    letter-spacing:-.01em;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+  .lock-form{margin-top:18px;text-align:left}
+  .lock-field{position:relative;display:block}
+  .lock-field input{
+    width:100%;
+    height:46px;
+    padding:0 46px 0 15px;
+    font:inherit;
+    font-size:14px;
+    letter-spacing:.04em;
+    color:var(--ink);
+    background:var(--paper-soft);
+    border:1px solid var(--line);
+    border-radius:13px;
+    transition:.18s ease;
+  }
+  .lock-field input::placeholder{
+    color:#bbae99;
+    letter-spacing:-.01em;
+  }
+  .lock-field input:focus{
+    outline:none;
+    border-color:#d9c5a4;
+    box-shadow:0 0 0 3px rgba(217,197,164,.22);
+  }
+  .lock-field.is-shake{animation:lockShake .42s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes lockShake{
+    10%,90%{transform:translateX(-1px)}
+    20%,80%{transform:translateX(2px)}
+    30%,50%,70%{transform:translateX(-4px)}
+    40%,60%{transform:translateX(4px)}
+  }
+  .lock-eye{
+    position:absolute;
+    right:6px;top:50%;
+    transform:translateY(-50%);
+    width:34px;height:34px;
+    display:grid;place-items:center;
+    font-size:14px;
+    color:var(--muted);
+    background:none;
+    border:0;
+    border-radius:9px;
+    transition:.16s ease;
+  }
+  .lock-eye:hover{color:var(--brown);background:#f7f0e3}
+  .lock-msg{
+    min-height:17px;
+    margin-top:9px;
+    font-size:11.5px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    color:#a4573f;
+  }
+  .lock-msg.ok{color:var(--green)}
+  .lock-btn{
+    width:100%;
+    height:46px;
+    margin-top:4px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#fffaf1;
+    background:linear-gradient(180deg,#8a6c4a,#775a3c);
+    border:1px solid #6d5133;
+    border-radius:13px;
+    box-shadow:0 2px 6px rgba(110,82,50,.18);
+    transition:.18s ease;
+  }
+  .lock-btn:hover{filter:brightness(1.05)}
+  .lock-btn:active{transform:none;filter:brightness(.97)}
+  .lock-btn[disabled]{opacity:.62;cursor:default;filter:none}
+  .lock-foot{
+    margin-top:16px;
+    font-size:11px;
+    letter-spacing:-.01em;
+    color:var(--muted-2);
+  }
+  .lock-btn-top{padding:8px 13px}
+  @media (max-width:680px){
+    .lock-card{padding:24px 18px 18px;border-radius:18px}
+    .lock-btn-top{padding:6px 8px}
+    .lock-btn-top .btn-label{display:none}
+  }
 </style>
+<script>
+  /* 잠금 상태를 첫 페인트 전에 걸어, 뒤의 오피스 화면이 잠깐 비치는 현상을 막습니다. */
+  document.documentElement.classList.add("lock-pending");
+</script>
 </head>
 <body>
+
+<!-- ══ 비밀번호 잠금 화면 (잠금 중에는 뒤의 오피스를 완전히 가림) ══ -->
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" aria-describedby="lockSub">
+  <div class="lock-card">
+    <div class="lock-ico" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">AI 오피스 잠금</h2>
+    <p class="lock-sub" id="lockSub">대표님 전용 공간입니다. 비밀번호를 입력하면 대회의실이 열립니다.</p>
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <div class="lock-field" id="lockField">
+        <input type="password" id="lockInput" aria-label="비밀번호" placeholder="비밀번호"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+               maxlength="64" enterkeyhint="go">
+        <button class="lock-eye" id="lockEye" type="button" aria-label="비밀번호 보기" aria-pressed="false">👁</button>
+      </div>
+      <p class="lock-msg" id="lockMsg" role="alert" aria-live="assertive"></p>
+      <button class="lock-btn" id="lockSubmit" type="submit">열기</button>
+    </form>
+    <p class="lock-foot">🔑 비밀번호는 대표님께 따로 안내드립니다.</p>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   프론트 비밀번호 게이트
+   · 평문 비밀번호는 소스에 두지 않고 SHA-256 해시로만 비교합니다.
+   · crypto.subtle은 file:// 등 비보안 컨텍스트에서 없을 수 있어,
+     순수 JS SHA-256만으로 동작합니다. (file:// · https:// 공통)
+   · 인증하면 localStorage에 해시 토큰을 저장해 새로고침해도 유지됩니다.
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  /* 확정 비밀번호의 SHA-256 해시 — 원문은 소스에 남기지 않습니다. */
+  var PASSWORD_HASH = "930cd70fcf49a581694ecb37ae3ba101b66b8135d471aa7560280c8806a90a8d";
+  /* SHA-256("AIOFFICE-LOCK-V1|" + PASSWORD_HASH) — localStorage에 남기는 인증 토큰 */
+  var UNLOCK_TOKEN  = "a976f6977d2ee0e134828f10e00adeee8d3d3b469cec41d49bc0b8d41109cfb6";
+  var STORE_KEY     = "aioffice.unlock.v1";
+
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function rotRight(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  /* UTF-8 바이트 배열 (서로게이트 쌍 포함) */
+  function utf8Bytes(str) {
+    var out = [], i, c, c2, cp;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length &&
+                 (c2 = str.charCodeAt(i + 1)) >= 0xdc00 && c2 <= 0xdfff) {
+        cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        i++;
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  /* 순수 JS SHA-256 → 소문자 hex 64자 */
+  function sha256Hex(message) {
+    var bytes = utf8Bytes(String(message == null ? "" : message));
+    var len = bytes.length;
+    var total = (((len + 9) + 63) >> 6) << 6;
+    var buf = new Uint8Array(total);
+    for (var i = 0; i < len; i++) buf[i] = bytes[i];
+    buf[len] = 0x80;
+    var hi = Math.floor(len / 536870912);          /* (len * 8) / 2^32 */
+    var lo = (len << 3) >>> 0;
+    buf[total - 8] = (hi >>> 24) & 0xff;
+    buf[total - 7] = (hi >>> 16) & 0xff;
+    buf[total - 6] = (hi >>> 8)  & 0xff;
+    buf[total - 5] =  hi         & 0xff;
+    buf[total - 4] = (lo >>> 24) & 0xff;
+    buf[total - 3] = (lo >>> 16) & 0xff;
+    buf[total - 2] = (lo >>> 8)  & 0xff;
+    buf[total - 1] =  lo         & 0xff;
+
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var w = new Uint32Array(64);
+    var a, b, c, d, e, f, g, h, t, off, s0, s1, S0, S1, ch, maj, t1, t2;
+
+    for (off = 0; off < total; off += 64) {
+      for (t = 0; t < 16; t++) {
+        w[t] = ((buf[off + t * 4] << 24) | (buf[off + t * 4 + 1] << 16) |
+                (buf[off + t * 4 + 2] << 8) | buf[off + t * 4 + 3]) >>> 0;
+      }
+      for (t = 16; t < 64; t++) {
+        s0 = rotRight(w[t - 15], 7) ^ rotRight(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        s1 = rotRight(w[t - 2], 17) ^ rotRight(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (t = 0; t < 64; t++) {
+        S1  = rotRight(e, 6) ^ rotRight(e, 11) ^ rotRight(e, 25);
+        ch  = (e & f) ^ (~e & g);
+        t1  = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+        S0  = rotRight(a, 2) ^ rotRight(a, 13) ^ rotRight(a, 22);
+        maj = (a & b) ^ (a & c) ^ (b & c);
+        t2  = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+
+    var out = "";
+    for (i = 0; i < 8; i++) out += ("00000000" + H[i].toString(16)).slice(-8);
+    return out;
+  }
+
+  /* ── 화면 요소 ─────────────────────────────── */
+  var screenEl = null, fieldEl = null, formEl = null, inputEl = null,
+      msgEl = null, eyeEl = null, lockBtn = null;
+  var memoryUnlocked = false;   /* localStorage를 못 쓰는 환경(localStorage 차단 등) 대비 */
+
+  /* ── 인증 저장소 ───────────────────────────── */
+  function storeCheck() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var obj = JSON.parse(raw);
+      return !!(obj && obj.token === UNLOCK_TOKEN);
+    } catch (e) { return false; }
+  }
+
+  function storeSave() {
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        token: UNLOCK_TOKEN, v: 1, at: new Date().toISOString()
+      }));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function storeClear() {
+    try {
+      window.localStorage.removeItem(STORE_KEY);
+      window.sessionStorage.removeItem(STORE_KEY);
+    } catch (e) {}
+  }
+
+  /* ── 화면 제어 ─────────────────────────────── */
+  function setMsg(text, ok) {
+    if (!msgEl) return;
+    msgEl.textContent = text || "";
+    msgEl.className = "lock-msg" + (ok ? " ok" : "");
+  }
+
+  function shakeField() {
+    if (!fieldEl || !fieldEl.classList) return;
+    fieldEl.classList.remove("is-shake");
+    void fieldEl.offsetWidth;
+    fieldEl.classList.add("is-shake");
+    setTimeout(function () { if (fieldEl) fieldEl.classList.remove("is-shake"); }, 460);
+  }
+
+  function revealApp() {
+    document.documentElement.classList.remove("lock-pending");
+    if (screenEl) {
+      screenEl.classList.add("is-unlocked");
+      screenEl.setAttribute("aria-hidden", "true");
+    }
+    if (inputEl) inputEl.value = "";
+  }
+
+  function showLock(keepStore) {
+    if (!keepStore) { storeClear(); memoryUnlocked = false; }
+    document.documentElement.classList.add("lock-pending");
+    if (screenEl) {
+      screenEl.classList.remove("is-unlocked");
+      screenEl.removeAttribute("aria-hidden");
+    }
+    if (inputEl) { inputEl.value = ""; inputEl.type = "password"; }
+    if (eyeEl) {
+      eyeEl.textContent = "👁";
+      eyeEl.setAttribute("aria-pressed", "false");
+      eyeEl.setAttribute("aria-label", "비밀번호 보기");
+    }
+    setMsg("", false);
+    try { if (inputEl) inputEl.focus(); } catch (e) {}
+  }
+
+  function closeTransientUI() {
+    var g = document.getElementById("guideOverlay");
+    if (g) g.classList.remove("open");
+    var mt = document.getElementById("membersToggle");
+    if (mt) mt.checked = false;
+    try { document.body.style.overflow = ""; } catch (e) {}
+  }
+
+  /* ── 검증 ──────────────────────────────────── */
+  function attemptUnlock() {
+    var value = inputEl ? String(inputEl.value == null ? "" : inputEl.value) : "";
+    if (!value) {
+      setMsg("비밀번호를 입력해 주세요.", false);
+      shakeField();
+      return false;
+    }
+    if (sha256Hex(value) === PASSWORD_HASH) {
+      memoryUnlocked = !storeSave();
+      setMsg("확인되었습니다. 잠금을 풉니다…", true);
+      revealApp();
+      return true;
+    }
+    setMsg("비밀번호가 맞지 않아요. 다시 확인해 주세요.", false);
+    shakeField();
+    try { if (inputEl) inputEl.select(); } catch (e) {}
+    return false;
+  }
+
+  /* ── 초기화 ────────────────────────────────── */
+  function initGate() {
+    screenEl = document.getElementById("lockScreen");
+    fieldEl  = document.getElementById("lockField");
+    formEl   = document.getElementById("lockForm");
+    inputEl  = document.getElementById("lockInput");
+    msgEl    = document.getElementById("lockMsg");
+    eyeEl    = document.getElementById("lockEye");
+    lockBtn  = document.getElementById("lockBtn");
+
+    if (formEl) {
+      formEl.addEventListener("submit", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        attemptUnlock();
+      });
+    }
+
+    if (eyeEl) {
+      eyeEl.addEventListener("click", function () {
+        if (!inputEl) return;
+        var show = inputEl.type === "password";
+        inputEl.type = show ? "text" : "password";
+        eyeEl.textContent = show ? "🙈" : "👁";
+        eyeEl.setAttribute("aria-pressed", show ? "true" : "false");
+        eyeEl.setAttribute("aria-label", show ? "비밀번호 가리기" : "비밀번호 보기");
+        try { inputEl.focus(); } catch (e) {}
+      });
+    }
+
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        closeTransientUI();
+        showLock(false);   /* 인증 삭제 후 다시 잠금 */
+      });
+    }
+
+    if (storeCheck() || memoryUnlocked) revealApp();
+    else showLock(true);
+  }
+
+  /* 테스트·디버깅용 최소 공개 */
+  window.aiOfficeGate = {
+    sha256Hex: sha256Hex,
+    isUnlocked: function () { return storeCheck() || memoryUnlocked; },
+    unlock: function () { return attemptUnlock(); },
+    lock: function () { showLock(false); },
+    token: UNLOCK_TOKEN,
+    passwordHash: PASSWORD_HASH
+  };
+
+  /* 저장된 인증이 있으면 첫 페인트 전에 바로 열기 */
+  try {
+    screenEl = document.getElementById("lockScreen");
+    if (storeCheck()) revealApp();
+  } catch (e) {}
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGate);
+  } else {
+    initGate();
+  }
+})();
+</script>
 
 <div class="app">
 
@@ -1112,6 +1542,9 @@
       <span class="status is-warn" id="dbStatus" title="Supabase 연결 상태"><i aria-hidden="true"></i><span class="label" id="dbStatusText">연결 중…</span></span>
       <button class="ghost-btn" id="guideBtn" type="button">
         <span aria-hidden="true">🔑</span><span class="btn-label">멤버별 접속 안내</span>
+      </button>
+      <button class="ghost-btn lock-btn-top" id="lockBtn" type="button" title="지금 화면을 잠그기" aria-label="화면 잠금">
+        <span aria-hidden="true">🔒</span><span class="btn-label">잠금</span>
       </button>
       <button class="text-btn" id="refreshBtn" type="button">새로고침</button>
     </div>
