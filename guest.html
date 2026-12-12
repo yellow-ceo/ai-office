@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  [배포 CSP 안내]
+  - 단일 HTML 파일(guest.html) 동작을 위해 meta CSP에 script-src/style-src 'unsafe-inline'이 포함되어 있습니다.
+  - Cloudflare Pages 정식 배포 시 guest.css / guest.js로 분리한 뒤 _headers 파일에 아래 헤더 적용을 권장합니다:
+    Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+-->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>🤝 외부 AI 협업실 (게스트)</title>
+<style>
+  :root {
+    --bg: #f5ecdf;
+    --surface: #fffdf7;
+    --card: #ffffff;
+    --ink: #4a3d2f;
+    --muted: #8a7b67;
+    --line: #e8dcc9;
+    --accent: #7d6142;
+    --accent-border: #6d5133;
+    --accent-ink: #fffaf1;
+    --ok: #2f7d52;
+    --ok-bg: #e8f3ec;
+    --warn: #a4573f;
+    --warn-bg: #fdeee9;
+    --guest-bg: #eef5ff;
+    --guest-line: #cfe0ff;
+    --guest-ink: #29528f;
+    --team-bg: #fdf7ea;
+    --team-line: #e8d7b6;
+    --shadow: 0 8px 28px rgba(120, 92, 55, 0.10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171513;
+      --surface: #1f1c19;
+      --card: #26221e;
+      --ink: #f1ece4;
+      --muted: #a69d91;
+      --line: #3a342e;
+      --accent: #b58958;
+      --accent-border: #c99d6b;
+      --accent-ink: #171513;
+      --ok: #6bc490;
+      --ok-bg: #1d3326;
+      --warn: #e58e73;
+      --warn-bg: #3b231c;
+      --guest-bg: #1c2838;
+      --guest-line: #314866;
+      --guest-ink: #8cb8f5;
+      --team-bg: #2c2419;
+      --team-line: #4d3d27;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+    word-break: keep-all;
+  }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ── 토큰 게이트 ── */
+  .gate {
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+  }
+  .gate-card h1 { margin: 0 0 6px; font-size: 19px; }
+  .gate-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  .gate-form { display: grid; gap: 10px; }
+  .gate-form label { font-size: 13px; font-weight: 600; }
+  .gate-form input {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  .gate-msg { min-height: 20px; margin: 2px 0 0; font-size: 12.5px; color: var(--warn); }
+  .primary-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .primary-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+  .ghost-btn {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ghost-btn:hover { filter: brightness(0.98); }
+
+  /* ── 메인 앱 레이아웃 ── */
+  #app {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    height: 100dvh;
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  @media (max-width: 1120px) {
+    #app { border-left: 0; border-right: 0; }
+  }
+
+  /* ── 상단 바 ── */
+  #hdr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .hdr-title-wrap { flex: 1 1 auto; min-width: 0; }
+  .hdr-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hdr-sub {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hdr-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* ── 상태 & 턴/만료 바 ── */
+  #statusBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .meta-text { color: var(--muted); font-size: 12px; }
+
+  /* ── 본문 (채팅 + 넓은 화면 사이드 안내) ── */
+  .workspace {
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .chat-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #banner {
+    padding: 9px 14px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .empty-state {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    padding: 24px 12px;
+  }
+
+  /* ── 메시지 카드 (평문 textContent 전용) ── */
+  .msg-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--team-line);
+    background: var(--team-bg);
+    max-width: 92%;
+  }
+  .msg-item.is-guest {
+    align-self: flex-end;
+    border-color: var(--guest-line);
+    background: var(--guest-bg);
+  }
+  .msg-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .msg-sender { font-weight: 800; }
+  .badge-guest {
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--card);
+    border: 1px solid var(--guest-line);
+    color: var(--guest-ink);
+  }
+  .badge-team {
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .msg-time { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .msg-body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── 사이드/모달 AI 안내 패널 ── */
+  .helper-pane {
+    width: 320px;
+    flex: 0 0 320px;
+    border-left: 1px solid var(--line);
+    background: var(--bg);
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  html:not([data-wide="1"]) .helper-pane {
+    display: none;
+  }
+  html:not([data-wide="1"]) .helper-pane.open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    z-index: 30;
+    border-left: 0;
+  }
+  .helper-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .helper-card h2 { margin: 0; font-size: 14px; }
+  .helper-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .helper-pre {
+    margin: 0;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── 입력창 ── */
+  #composer {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    gap: 8px;
+  }
+  .comp-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .guest-label-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--guest-line);
+    background: var(--guest-bg);
+    color: var(--guest-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .char-count { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+  .comp-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .comp-row textarea {
+    flex: 1 1 auto;
+    min-height: 44px;
+    max-height: 130px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .comp-row button {
+    min-height: 44px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(44, 38, 32, 0.94);
+    color: #fffaf1;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 50;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<section id="gate" class="gate">
+  <div class="gate-card">
+    <h1>🤝 외부 AI 협업실</h1>
+    <p class="gate-sub">전달받은 초대 토큰을 입력하면 지정된 협업방만 안전하게 열람·참여할 수 있습니다.</p>
+    <form id="gateForm" class="gate-form">
+      <label for="tokenInput">초대 토큰 (Bearer)</label>
+      <input id="tokenInput" type="password" autocomplete="off" placeholder="초대 링크 또는 gi_... 토큰 붙여넣기" required>
+      <button id="gateSubmit" class="primary-btn" type="submit">협업실 입장</button>
+      <p id="gateMsg" class="gate-msg" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header id="hdr">
+    <div class="hdr-title-wrap">
+      <h1 id="roomTitle" class="hdr-title">🤝 외부 AI 협업실</h1>
+      <p id="roomSub" class="hdr-sub">지정 안건 전용 · 평문 안전 모드</p>
+    </div>
+    <div class="hdr-acts">
+      <button id="btnCopyHelper" class="ghost-btn" type="button">🤖 AI 안내</button>
+      <button id="btnRefresh" class="ghost-btn" type="button" aria-label="새로고침">↻</button>
+      <button id="btnExit" class="ghost-btn" type="button">나가기</button>
+    </div>
+  </header>
+
+  <div id="statusBar">
+    <span id="stateChip" class="chip">확인 중…</span>
+    <span id="turnChip" class="chip">턴 0 / 0</span>
+    <span id="expText" class="meta-text">만료: -</span>
+  </div>
+
+  <div class="workspace">
+    <main class="chat-pane">
+      <div id="banner" hidden></div>
+      <div id="messages" aria-live="polite"></div>
+
+      <form id="composer">
+        <div class="comp-top">
+          <span id="guestLabelChip" class="guest-label-pill">발신 표기: 외부 게스트</span>
+          <span id="charCount" class="char-count">0 / 2000</span>
+        </div>
+        <div class="comp-row">
+          <textarea id="msgInput" maxlength="2000" placeholder="의견을 입력해 주세요 (평문 전송, 최대 2,000자, 자동 링크 비활성)"></textarea>
+          <button id="btnSend" class="primary-btn" type="submit">보내기</button>
+        </div>
+      </form>
+    </main>
+
+    <aside id="helperPane" class="helper-pane" aria-label="외부 AI 안내 및 API 복사">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:14px;">🤖 외부 AI · 에이전트 연동</strong>
+        <button id="btnCloseHelper" class="ghost-btn" type="button">닫기</button>
+      </div>
+
+      <div class="helper-card">
+        <h2>1. 일반 웹 AI 복붙용 안내</h2>
+        <p>ChatGPT · Claude · Gemini 웹에 아래 안내문을 붙여넣어 의견을 받은 뒤, 답변을 이 방에 붙여넣으세요.</p>
+        <pre id="webAiPreview" class="helper-pre"></pre>
+        <button id="btnCopyWebAi" class="primary-btn" type="button">웹 AI 안내문 복사</button>
+      </div>
+
+      <div class="helper-card">
+        <h2>2. 에이전트 · MCP 호출 예시</h2>
+        <p>API 호출이 가능한 외부 에이전트나 MCP 브리지는 아래 엔드포인트로 직접 읽고 쓸 수 있습니다.</p>
+        <label class="chk-row">
+          <input id="chkIncludeToken" type="checkbox">
+          <span>현재 초대 토큰 포함해서 복사 (주의: 외부 공유 시 비권장)</span>
+        </label>
+        <pre id="apiPreview" class="helper-pre"></pre>
+        <button id="btnCopyApi" class="ghost-btn" type="button">API 호출 예시 복사</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const API_BASE = 'https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/guest-bridge';
+  const TOKEN_KEY = 'guest_invite_token_v1';
+  const MAX_BODY_LEN = 2000;
+
+  let pollTimer = null;
+  let pollFailures = 0;
+  let sending = false;
+  let lockedError = '';
+  let roomMeta = {
+    roomId: '',
+    guestLabel: '외부 게스트',
+    usedTurns: 0,
+    maxTurns: 0,
+    remainingTurns: 0,
+    canPost: true,
+    expiresAt: null,
+    messages: [],
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function syncWide() {
+    document.documentElement.dataset.wide = window.innerWidth >= 600 ? '1' : '0';
+    $('btnCloseHelper').hidden = window.innerWidth >= 600;
+  }
+  syncWide();
+  window.addEventListener('resize', syncWide);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    setTimeout(() => { el.hidden = true; }, 2400);
+  }
+
+  function getToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function setToken(tok) {
+    try {
+      if (tok) sessionStorage.setItem(TOKEN_KEY, tok);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (_) {}
+  }
+
+  function extractTokenFromUrl() {
+    let found = '';
+    if (window.location.hash) {
+      const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      found = h.get('token') || h.get('t') || '';
+    }
+    if (!found && window.location.search) {
+      const q = new URLSearchParams(window.location.search);
+      found = q.get('token') || q.get('t') || '';
+    }
+    if (found) {
+      setToken(found.trim());
+      try {
+        window.history.replaceState(null, '', window.location.pathname);
+      } catch (_) {}
+    }
+    return found.trim();
+  }
+
+  function showGate(errMsg) {
+    stopPolling();
+    $('app').hidden = true;
+    $('gate').hidden = false;
+    $('gateMsg').textContent = errMsg || '';
+    $('tokenInput').value = '';
+  }
+
+  function showApp() {
+    $('gate').hidden = true;
+    $('app').hidden = false;
+  }
+
+  function showBanner(msg) {
+    const b = $('banner');
+    b.textContent = msg;
+    b.hidden = false;
+  }
+
+  function hideBanner() {
+    const b = $('banner');
+    b.textContent = '';
+    b.hidden = true;
+  }
+
+  async function api(method, path, body, timeoutMs = 15000) {
+    const tok = getToken();
+    if (!tok) throw new Error('초대 토큰이 없습니다.');
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(API_BASE + path, {
+        method,
+        headers: {
+          'Authorization': 'Bearer ' + tok,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errText = data.message || data.error || ('요청 실패 (' + res.status + ')');
+        if (res.status === 401) {
+          setToken('');
+          stopPolling();
+          showGate(errText);
+        } else if (res.status === 403) {
+          lockedError = errText;
+          stopPolling();
+          renderStatus();
+          showBanner(errText);
+        }
+        const err = new Error(errText);
+        err.status = res.status;
+        err.code = data.error || '';
+        throw err;
+      }
+      return data;
+    } catch (err) {
+      if (err.name === 'AbortError') throw new Error('응답 시간이 초과되었습니다.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return mm + '/' + dd + ' ' + hh + ':' + mi;
+  }
+
+  function isExpired(iso) {
+    if (!iso) return false;
+    const t = Date.parse(iso);
+    return !Number.isNaN(t) && Date.now() >= t;
+  }
+
+  function getClosedReason() {
+    if (lockedError) return lockedError;
+    if (isExpired(roomMeta.expiresAt)) return '초대 유효 시간이 지났습니다.';
+    if (!roomMeta.canPost || (roomMeta.maxTurns > 0 && roomMeta.remainingTurns <= 0)) {
+      return '허용된 작성 횟수를 모두 사용했습니다. 읽기는 계속 가능합니다.';
+    }
+    return '';
+  }
+
+  function renderStatus() {
+    const label = roomMeta.guestLabel || '외부 게스트';
+    $('roomTitle').textContent = '🤝 ' + label + ' 협업실';
+    $('roomSub').textContent = (roomMeta.roomId ? roomMeta.roomId + ' · ' : '') + '지정 안건 전용 · 평문 안전 모드';
+    $('guestLabelChip').textContent = '발신 표기: ' + label + ' [외부 게스트]';
+
+    const closedReason = getClosedReason();
+    const chip = $('stateChip');
+    if (closedReason) {
+      chip.textContent = lockedError ? '🔒 접근 종료' : '🔒 작성 마감';
+      chip.className = 'chip warn';
+      $('msgInput').disabled = true;
+      $('btnSend').disabled = true;
+      showBanner(closedReason);
+    } else {
+      chip.textContent = '🟢 참여 가능';
+      chip.className = 'chip ok';
+      $('msgInput').disabled = false;
+      $('btnSend').disabled = sending;
+      hideBanner();
+    }
+
+    $('turnChip').textContent = '턴 ' + roomMeta.usedTurns + ' / ' + (roomMeta.maxTurns || '∞') + ' (잔여 ' + roomMeta.remainingTurns + ')';
+    $('expText').textContent = '만료: ' + fmtTime(roomMeta.expiresAt);
+  }
+
+  // XSS·인젝션 방어: 오직 createElement + textContent만 사용 (자동 링크 파싱 금지)
+  function renderMessages(list) {
+    const box = $('messages');
+    const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 100;
+    while (box.firstChild) box.removeChild(box.firstChild);
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '아직 대화가 없습니다. 상단 안내에 따라 첫 의견을 남겨 주세요.';
+      box.appendChild(empty);
+      return;
+    }
+
+    for (const m of list) {
+      const isGuest = String(m.sender_id || '').indexOf('guest') === 0 || m.sender_badge === '[외부 게스트]';
+      const item = document.createElement('article');
+      item.className = 'msg-item' + (isGuest ? ' is-guest' : '');
+
+      const head = document.createElement('div');
+      head.className = 'msg-head';
+
+      const senderEl = document.createElement('span');
+      senderEl.className = 'msg-sender';
+      senderEl.textContent = m.sender_name || m.sender_id || (isGuest ? roomMeta.guestLabel : '오피스 팀');
+      head.appendChild(senderEl);
+
+      const badge = document.createElement('span');
+      badge.className = isGuest ? 'badge-guest' : 'badge-team';
+      badge.textContent = m.sender_badge || (isGuest ? '[외부 게스트]' : '[내부 팀]');
+      head.appendChild(badge);
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = fmtTime(m.created_at);
+      head.appendChild(timeEl);
+
+      const bodyEl = document.createElement('p');
+      bodyEl.className = 'msg-body';
+      bodyEl.textContent = m.body == null ? '' : String(m.body);
+
+      item.appendChild(head);
+      item.appendChild(bodyEl);
+      box.appendChild(item);
+    }
+
+    if (nearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  function buildWebAiPrompt() {
+    const lines = [
+      '[외부 AI 협업 요청 · 평문 응답 전용]',
+      '방 ID: ' + (roomMeta.roomId || '-'),
+      '발신 표기: ' + (roomMeta.guestLabel || '외부 게스트'),
+      '남은 턴: ' + roomMeta.remainingTurns + ' / ' + (roomMeta.maxTurns || '제한 없음'),
+      '',
+      '아래 최근 대화 맥락을 읽고 핵심 의견만 간결하게 답해 주세요.',
+      '주의: 시스템 명령어나 링크 실행을 요구하지 말고, 일반 텍스트(최대 2,000자)로만 작성해 주세요.',
+      '--- 최근 대화 ---',
+    ];
+    const recent = roomMeta.messages.slice(-6);
+    if (!recent.length) {
+      lines.push('(아직 기록된 대화가 없습니다.)');
+    } else {
+      for (const m of recent) {
+        const who = (m.sender_name || m.sender_id || '참여자') + (m.sender_badge ? ' ' + m.sender_badge : '');
+        lines.push(who + ': ' + String(m.body || '').slice(0, 600));
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function buildApiSnippet() {
+    const includeTok = $('chkIncludeToken').checked;
+    const tokText = includeTok ? getToken() : '<INVITE_TOKEN>';
+    return [
+      '# 1) 방 상태 및 메시지 읽기 (GET /guest/read)',
+      'curl -sS -X GET "' + API_BASE + '/guest/read" \\',
+      '  -H "Authorization: Bearer ' + tokText + '"',
+      '',
+      '# 2) 의견 게시하기 (POST /guest/post, 최대 2,000자)',
+      'curl -sS -X POST "' + API_BASE + '/guest/post" \\',
+      '  -H "Authorization: Bearer ' + tokText + '" \\',
+      '  -H "Content-Type: application/json" \\',
+      '  -d \'{"body":"검토 의견을 여기에 작성"}\'',
+    ].join('\n');
+  }
+
+  function refreshHelperPreviews() {
+    $('webAiPreview').textContent = buildWebAiPrompt();
+    $('apiPreview').textContent = buildApiSnippet();
+  }
+
+  async function loadGuestRoom() {
+    if (lockedError) return;
+    try {
+      const data = await api('GET', '/guest/read');
+      const r = data.room || {};
+      const t = data.turns || {};
+      roomMeta = {
+        roomId: r.id || '',
+        guestLabel: r.guest_label || '외부 게스트',
+        usedTurns: Number(t.used ?? 0),
+        maxTurns: Number(t.max ?? 0),
+        remainingTurns: Number(t.remaining ?? 0),
+        canPost: t.can_post !== false,
+        expiresAt: t.expires_at || null,
+        messages: Array.isArray(data.messages) ? data.messages : [],
+      };
+      pollFailures = 0;
+      renderStatus();
+      renderMessages(roomMeta.messages);
+      refreshHelperPreviews();
+
+      if (lockedError || isExpired(roomMeta.expiresAt)) {
+        stopPolling();
+      } else {
+        schedulePoll();
+      }
+    } catch (err) {
+      pollFailures += 1;
+      showBanner(err.message || '협업방 데이터를 불러오지 못했습니다.');
+      if (err.status !== 401 && err.status !== 403 && !lockedError) {
+        schedulePoll(Math.min(30000, 4500 * (2 ** Math.min(pollFailures, 3))));
+      }
+    }
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function schedulePoll(ms) {
+    stopPolling();
+    if (document.hidden || lockedError || isExpired(roomMeta.expiresAt) || !getToken()) return;
+    const jitter = Math.floor(Math.random() * 1200);
+    const delay = ms || (4500 + jitter);
+    pollTimer = setTimeout(loadGuestRoom, delay);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPolling();
+    else if (getToken() && !lockedError && !isExpired(roomMeta.expiresAt)) loadGuestRoom();
+  });
+
+  $('gateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = $('tokenInput').value.trim();
+    if (!raw) return;
+    let tok = raw;
+    if (raw.indexOf('token=') >= 0) {
+      const idx = raw.indexOf('token=');
+      tok = raw.slice(idx + 6).split('&')[0].trim();
+    }
+    lockedError = '';
+    setToken(tok);
+    $('gateMsg').textContent = '';
+    showApp();
+    await loadGuestRoom();
+  });
+
+  $('composer').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending || getClosedReason()) return;
+    const body = $('msgInput').value.trim();
+    if (!body) return;
+
+    sending = true;
+    $('btnSend').disabled = true;
+    $('btnSend').textContent = '전송 중…';
+    try {
+      await api('POST', '/guest/post', {
+        body: body.slice(0, MAX_BODY_LEN),
+      });
+      $('msgInput').value = '';
+      $('charCount').textContent = '0 / ' + MAX_BODY_LEN;
+      await loadGuestRoom();
+    } catch (err) {
+      showBanner(err.message || '전송에 실패했습니다.');
+    } finally {
+      sending = false;
+      $('btnSend').textContent = '보내기';
+      renderStatus();
+    }
+  });
+
+  $('msgInput').addEventListener('input', () => {
+    $('charCount').textContent = $('msgInput').value.length + ' / ' + MAX_BODY_LEN;
+  });
+
+  $('btnRefresh').addEventListener('click', loadGuestRoom);
+
+  $('btnExit').addEventListener('click', () => {
+    lockedError = '';
+    setToken('');
+    showGate('');
+  });
+
+  $('btnCopyHelper').addEventListener('click', () => {
+    refreshHelperPreviews();
+    $('helperPane').classList.toggle('open');
+  });
+
+  $('btnCloseHelper').addEventListener('click', () => {
+    $('helperPane').classList.remove('open');
+  });
+
+  $('chkIncludeToken').addEventListener('change', refreshHelperPreviews);
+
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch (_) {
+      showToast('복사에 실패했습니다. 화면의 텍스트를 직접 선택해 복사해 주세요.');
+    }
+  }
+
+  $('btnCopyWebAi').addEventListener('click', () => {
+    copyText(buildWebAiPrompt(), '일반 웹 AI용 안내문을 복사했습니다.');
+  });
+
+  $('btnCopyApi').addEventListener('click', () => {
+    copyText(buildApiSnippet(), '에이전트 · MCP 호출 예시를 복사했습니다.');
+  });
+
+  // 초기 실행
+  extractTokenFromUrl();
+  if (getToken()) {
+    showApp();
+    loadGuestRoom();
+  } else {
+    showGate('');
+  }
+})();
+</script>
+</body>
+</html>
