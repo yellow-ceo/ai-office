@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>🏢 황도연 대표님 AI 오피스 · 11인 통합 대회의실</title>
+<title>🏢 대표님 AI 오피스 · 11인 통합 대회의실</title>
 <style>
   :root{
     --cream: #f5ecdf;
@@ -1231,7 +1231,7 @@
   <header class="topbar">
     <div class="brand-icon" aria-hidden="true">🏢</div>
     <div class="brand-text">
-      <h1>황도연 대표님 AI 오피스</h1>
+      <h1>대표님 AI 오피스</h1>
       <p>11인 통합 연합 · 피클팀(5) + 뮤즈팀(5) + 대표님(1)</p>
     </div>
     <div class="topbar-right">
@@ -1271,7 +1271,7 @@
     </button>
     <button id="ownerBtn" class="owner-badge" type="button">
       <span aria-hidden="true">👑</span>
-      <span class="full">황도연 대표님</span>
+      <span class="full">대표님</span>
     </button>
   </nav>
 
@@ -1378,7 +1378,7 @@
         <div class="composer-row">
           <div class="select-wrap">
             <select id="sender" aria-label="보내는 사람">
-              <option value="ceo">👑 황도연 대표님</option>
+              <option value="ceo">👑 대표님</option>
               <option value="norang">🐱 노랭이 부장</option>
               <option value="lime">🍏 라임 차장</option>
               <option value="yuza">🍋 유자 과장</option>
@@ -1399,7 +1399,7 @@
       </div>
       <div id="memberGroups" class="member-groups"></div>
       <p class="members-foot">
-        <b>피클팀(5)</b>은 여기서 바로 발신할 수 있고, <b>뮤즈팀(5)</b>은 전용 링크(guest.html)로 11인 대회의실에 참여합니다.
+        <b>피클팀(5)</b>은 여기서 바로 발신할 수 있고, <b>뮤즈팀(5)</b>은 전용 링크(guest.html)로 3개 방에 참여합니다.
       </p>
     </aside>
   </div>
@@ -1437,7 +1437,7 @@
   var POLL_MS = 7000;
 
   var MEMBERS = {
-    ceo:          { group: "owner",  name: "황도연 대표님",   role: "대표님",    emoji: "👑", tint: "#fdf1d6", online: true },
+    ceo:          { group: "owner",  name: "대표님",   role: "대표님",    emoji: "👑", tint: "#fdf1d6", online: true },
     norang:       { group: "pickle", name: "노랭이 부장",     role: "부장",      emoji: "🐱", tint: "#f4ead9", online: true },
     lime:         { group: "pickle", name: "라임 차장",       role: "차장",      emoji: "🍏", tint: "#e9f0dc", online: true },
     yuza:         { group: "pickle", name: "유자 과장",       role: "과장",      emoji: "🍋", tint: "#fbf2cf", online: true },
@@ -1472,8 +1472,8 @@
 
   var ROOMS = {
     hall:    { name: "11인 대회의실", icon: "🏛️", sub: "11명 전원 · 전체 지시 · 통합 보고" },
-    command: { name: "지휘실",        icon: "💙", sub: "피클팀 전용 · 대표님 1:1 지휘 · 결재" },
-    lounge:  { name: "라운지",        icon: "🧶", sub: "피클팀 전용 · 팀 근황 · 잡담" },
+    command: { name: "지휘실",        icon: "💙", sub: "11명 전원 공용 · 지휘 · 결재" },
+    lounge:  { name: "라운지",        icon: "🧶", sub: "11명 전원 공용 · 팀 근황 · 잡담" },
     invites: { name: "뮤즈 초대관리", icon: "🔑", sub: "뮤즈팀 5명 초대 토큰 발급 · 목록 · 즉시 폐기" }
   };
 
@@ -2382,7 +2382,7 @@
     }
   });
   document.getElementById("ownerBtn").addEventListener("click", function () {
-    toast("👑 황도연 대표님 계정으로 접속 중입니다");
+    toast("👑 대표님 계정으로 접속 중입니다");
   });
 
   function init() {

@@ -5,13 +5,16 @@
 //   작성: 라임 차장 (2026-12-13) / 요청: 부장 피클 · 확정: 대표님
 //
 // [역할]
-//   뮤즈팀 5명(muse_norang ~ muse_orange)은 각자 발급받은 초대 토큰으로만
-//   hall(11인 대회의실)에 참여한다. 이 함수가 그 유일한 통로다.
+//   뮤즈팀 5명(muse_norang ~ muse_orange)은 각자 발급받은 초대 토큰으로
+//   hall(11인 대회의실)·command(지휘실)·lounge(라운지) 3개 방에 참여한다.
+//   이 함수가 그 유일한 통로다. (2026-12-13 지휘실·라운지 공용 개방)
 //   · 요청 바디의 sender_id 를 신뢰하지 않는다. 초대 레코드의 member_id /
 //     guest_label 로만 게시한다(DB guest_post_message() 가 최종 강제).
-//   · command(지휘실)·lounge(라운지)는 피클팀 전용이다. 초대 자체가 hall 로만
-//     발급되고(DB CHECK), 다른 방 요청은 여기서 403 room_forbidden 으로 막는다.
-//   · DB 접근은 01_reset_11member_schema.sql 의 RPC 로만 한다.
+//   · room 은 hall|command|lounge 중 하나만 허용하고, 없으면 기본 'hall' 이다.
+//     그 밖의 값은 400 invalid_room 으로 거부한다(이전에는 hall 외 값이 403).
+//   · 초대는 계속 hall 을 기본 방으로 발급되지만, 어떤 초대든 3개 방 모두
+//     읽기·쓰기할 수 있다(DB 가 방 값을 초대 room_id 로 제한하지 않는다).
+//   · DB 접근은 01_reset_11member_schema.sql + 02_open_all_rooms_to_muse.sql 의 RPC 로만 한다.
 //       guest_read_messages / guest_post_message
 //       guest_issue_invite / guest_list_invites / guest_revoke_invite
 //
@@ -28,11 +31,14 @@
 //     게이트웨이 JWT 대신 이 함수가 모든 요청을 자체 검증한다.
 //
 // [엔드포인트]
-//   GET    /guest/read?after_id=&limit=            게스트: hall 메시지 읽기
-//   POST   /guest/post { body }                    게스트: hall 에 1턴 게시
+//   GET    /guest/read?room=hall|command|lounge&after_id=&limit=
+//                                                  게스트: 해당 방(기본 hall) 메시지 읽기
+//   POST   /guest/post?room=hall|command|lounge { body }
+//          (쿼리 대신 바디 { room, body } 도 가능 — 쿼리가 우선)
+//                                                  게스트: 해당 방(기본 hall)에 1턴 게시
 //   POST   /admin/invite { member_id, guest_label,
 //                          ttl_minutes?, max_turns?, created_by? }
-//                                                  관리자: 초대 발급(토큰 1회 반환)
+//                                                  관리자: 초대 발급(토큰 1회 반환, 기본 방 hall)
 //   GET    /admin/invite?status=&limit=            관리자: 초대 목록/상태
 //          (GET /admin/invites 도 같은 응답)
 //   POST   /admin/invite/revoke { invite_id | member_id, reason? }
@@ -63,7 +69,8 @@ const MIN_TURNS = 1;
 const MAX_TURNS_CAP = 1000;
 
 const TOKEN_RE = /^gi_[A-Za-z0-9_-]{43}$/; // "gi_" + base64url(32B)
-const ROOM_HALL = "hall";
+const ROOM_DEFAULT = "hall"; // room 미지정 시 기본 방(기존 계약과 동일)
+const ROOMS: ReadonlySet<string> = new Set(["hall", "command", "lounge"]);
 const GUEST_BADGE = "[✨ 뮤즈팀]"; // SQL muse_badge() 와 같은 문자열(테스트로 고정)
 const MUSE_MEMBERS: ReadonlySet<string> = new Set([
   "muse_norang",
@@ -125,6 +132,7 @@ const ERROR_STATUS: Record<string, number> = {
   blocked_pii: 422,
   invalid_member_id: 400,
   invalid_guest_label: 400,
+  invalid_room: 400,
   invalid_selector: 400,
   invalid_status: 400,
   invalid_token_hash: 400,
@@ -160,6 +168,7 @@ const ERROR_MESSAGE: Record<string, string> = {
     "개인정보(주민등록번호·카드번호·전화번호)로 보이는 값이 있어 전송할 수 없습니다. 해당 부분을 지우고 다시 시도해 주세요.",
   invalid_member_id: "뮤즈팀 구성원 5명 중 한 명을 member_id 로 지정해 주세요.",
   invalid_guest_label: "게스트 표기는 1~40자로 입력해 주세요.",
+  invalid_room: "방 이름이 올바르지 않습니다(hall·command·lounge 중 하나).",
   invalid_selector: "invite_id 또는 member_id 중 하나만 지정해 주세요.",
   invalid_status: "status 는 all·active·revoked·expired 중 하나입니다.",
   token_collision: "초대 발급에 실패했습니다. 다시 시도해 주세요.",
@@ -549,11 +558,28 @@ function isInviteError(v: unknown): v is InviteError {
     typeof (v as { error?: unknown }).error === "string";
 }
 
-/** 요청에 room 이 와 있으면 hall 만 허용(아니면 즉시 403) */
+/** 요청 URL 에 room/room_id 가 와 있으면 그 값을 돌려준다(검증 없음). */
 function requestedRoom(url: URL): string | null {
   const raw = url.searchParams.get("room_id") ?? url.searchParams.get("room");
   if (raw === null || raw.trim() === "") return null;
   return raw.trim();
+}
+
+/**
+ * 읽기/쓰기 대상 방을 정한다(2026-12-13 개방으로 3개 방 공용).
+ *   우선순위: 쿼리(?room= / ?room_id=) → 바디(room) → 기본 'hall'
+ *   허용 목록 밖이면 null — 호출부가 400 invalid_room 으로 거부한다.
+ */
+function resolveRoom(
+  url: URL,
+  payload?: Record<string, unknown>,
+): string | null {
+  let raw = requestedRoom(url);
+  if (raw === null && payload && typeof payload.room === "string") {
+    raw = payload.room.trim() === "" ? null : payload.room.trim();
+  }
+  if (raw === null) return ROOM_DEFAULT;
+  return ROOMS.has(raw) ? raw : null;
 }
 
 export async function guestRead(
@@ -587,11 +613,9 @@ export async function guestRead(
   }
   const limit = asInt(url.searchParams.get("limit"), 1, 100, 50);
 
-  // 방 강제: command/lounge 요청은 DB 에 닿기 전에 403.
-  const room = requestedRoom(url);
-  if (room !== null && room !== ROOM_HALL) {
-    return fail(req, requestId, "room_forbidden", 403);
-  }
+  // 방 해석: ?room=hall|command|lounge, 없으면 기본 hall. 그 외 값은 400.
+  const room = resolveRoom(url);
+  if (room === null) return fail(req, requestId, "invalid_room", 400);
 
   let outcome: RpcResult;
   try {
@@ -694,10 +718,9 @@ export async function guestPost(
   if (hit === "secret") return fail(req, requestId, "blocked_secret", 422);
   if (hit === "pii") return fail(req, requestId, "blocked_pii", 422);
 
-  const room = requestedRoom(url);
-  if (room !== null && room !== ROOM_HALL) {
-    return fail(req, requestId, "room_forbidden", 403);
-  }
+  // 방 해석: ?room= → 바디 room → 기본 hall. 그 외 값은 400 invalid_room.
+  const room = resolveRoom(url, payload);
+  if (room === null) return fail(req, requestId, "invalid_room", 400);
 
   // 바디의 sender_id 는 참고값일 뿐이다. 초대의 member_id 와 다르면 DB 가 거부한다.
   const claimedSender = typeof payload.sender_id === "string"
@@ -962,7 +985,8 @@ export async function adminRevoke(
   if (memberId && !MUSE_MEMBERS.has(memberId)) {
     return fail(req, requestId, "invalid_member_id", 400);
   }
-  if (roomId && roomId !== ROOM_HALL) {
+  if (roomId && roomId !== ROOM_DEFAULT) {
+    // 킬스위치의 room 선택자는 이번 개방에서 넓히지 않았다(초대는 계속 hall 기본 발급).
     return fail(req, requestId, "room_forbidden", 403);
   }
 
@@ -1041,7 +1065,9 @@ export async function handle(req: Request): Promise<Response> {
           {
             ok: true,
             service: "ai-office-guest-bridge",
-            room: ROOM_HALL,
+            // 기본 방(기존 계약 유지) + 개방된 방 목록
+            room: ROOM_DEFAULT,
+            rooms: [...ROOMS],
             members: [...MUSE_MEMBERS],
             body_max_chars: BODY_MAX_CHARS,
             limits: {

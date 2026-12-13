@@ -5,10 +5,11 @@
  * 런타임          : Deno (Supabase Edge Functions)
  * 대상 프로젝트   : ekadpdvatkfrakdzxzpm (틀 유지)
  *
- * 역할 (11명 통합 대회의실)
+ * 역할 (11명 통합 대회의실 · 지휘실·라운지 공용 개방 반영)
  *   - 프론트(대회의실)와 check.sh 가 DB 를 직접 만지지 않게 하고,
  *     모든 읽기/쓰기를 service_role 키를 쥔 이 함수가 대신 수행한다.
- *   - DB 접근은 01_reset_11member_schema.sql 이 만든 RPC 3개로만 한다.
+ *   - DB 접근은 01_reset_11member_schema.sql + 02_open_all_rooms_to_muse.sql 이
+ *     정의한 RPC 3개로만 한다.
  *       office_list_messages / office_post_message / office_watch_messages
  *     (테이블 직접 insert/select 를 하지 않으므로 권한·검증이 DB 한 곳에 모인다.)
  *   - 비밀번호(평문)·토큰 서명키·service_role 키는 서버 시크릿으로만 존재한다.
@@ -54,7 +55,8 @@
  *          "body": "...", "reply_to_id": null | <n> }
  *        → { "message": { ... } }   201 Created
  *          11명 sender_id 전부 허용(대표님·피클팀 5·뮤즈팀 5).
- *          단 뮤즈팀(muse_*)은 hall 전용 — command/lounge 는 403 room_forbidden.
+ *          3개 방 모두 공용(2026-12-13 개방) — 뮤즈팀(muse_*)도 command/lounge 에 쓸 수 있다.
+ *          없는 방은 400 invalid_room. DB 트리거가 같은 규칙을 한 번 더 강제한다.
  *          reply_to_id 는 같은 방의 글만 가리킬 수 있다.
  *
  * 응답 메시지 행(기존 컬럼 이름 유지)
@@ -97,6 +99,7 @@ const VALID_SENDERS: ReadonlySet<string> = new Set([
 ]);
 
 const ROOMS: ReadonlySet<string> = new Set(["hall", "command", "lounge"]);
+// 2026-12-13 개방: 3개 방 모두 11명 공용. 방별 발신 제한(뮤즈팀 hall 전용)은 제거됐다.
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60; // 12시간
 const LIST_LIMIT = 200;
@@ -510,10 +513,9 @@ async function handleSend(
   if (!VALID_SENDERS.has(senderId)) {
     return json({ error: "invalid_sender_id" }, 400, origin);
   }
-  // 뮤즈팀은 hall 전용(외부 토큰 인원이 지휘실·라운지에 들어올 수 없다). DB 도 재검증한다.
-  if (room !== "hall" && MUSE_SENDERS.has(senderId)) {
-    return json({ error: "room_forbidden" }, 403, origin);
-  }
+  // (개방) 예전에는 여기서 뮤즈팀의 command/lounge 발신을 403 room_forbidden 으로 막았다.
+  //  이제 3개 방이 모두 11명 공용이므로 방 단위 발신 제한을 두지 않는다.
+  //  방 접근 규칙이 다시 필요해지면 이 자리에서 MUSE_SENDERS 와 room 을 비교한다.
   if (body.length === 0) return json({ error: "empty_body" }, 400, origin);
   if (charLength(body) > bodyMax()) {
     return json({ error: "body_too_long", max_chars: bodyMax() }, 400, origin);
@@ -561,6 +563,8 @@ async function handleSend(
 
 /** DB RPC 가 돌려준 코드 → HTTP 상태·응답 */
 function jsonErrorCode(code: string, origin: string | null): Response {
+  // room_forbidden 은 개방 후 office_post_message 가 더 이상 돌려주지 않는다.
+  // (구버전 DB 와의 호환을 위해 매핑만 남겨 둔다.)
   const status: Record<string, number> = {
     invalid_room: 400,
     invalid_sender_id: 400,

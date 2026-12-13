@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>🏛️ 11인 대회의실 · 뮤즈팀 전용</title>
+<title>🏢 11인 통합 AI 오피스 · 뮤즈팀 전용</title>
 <style>
   :root {
     --bg: #f5ecdf;
@@ -121,7 +121,7 @@
 
   #app {
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr;
     height: 100dvh;
     max-width: 1120px;
     margin: 0 auto;
@@ -159,6 +159,32 @@
     text-overflow: ellipsis;
   }
   .hdr-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  #roomTabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+  .room-tab {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .room-tab.active {
+    border-color: var(--accent-border);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
 
   #statusBar {
     display: flex;
@@ -368,12 +394,12 @@
 
 <section id="gate" class="gate">
   <div class="gate-card">
-    <h1>🏛️ 11인 대회의실 · 뮤즈팀 접속</h1>
-    <p class="gate-sub">발급받은 초대 토큰을 입력하면 배정된 직급으로 11인 대회의실(hall)에 입장합니다.</p>
+    <h1>🏢 11인 통합 AI 오피스 · 뮤즈팀 접속</h1>
+    <p class="gate-sub">발급받은 초대 토큰을 입력하면 배정된 직급으로 대회의실·지휘실·라운지 3개 채널에 입장합니다.</p>
     <form id="gateForm" class="gate-form">
       <label for="tokenInput">초대 토큰 (Bearer)</label>
       <input id="tokenInput" type="password" autocomplete="off" placeholder="초대 링크 또는 gi_... 토큰 붙여넣기" required>
-      <button id="gateSubmit" class="primary-btn" type="submit">대회의실 입장</button>
+      <button id="gateSubmit" class="primary-btn" type="submit">AI 오피스 입장</button>
       <p id="gateMsg" class="gate-msg" role="alert"></p>
     </form>
   </div>
@@ -382,8 +408,8 @@
 <div id="app" hidden>
   <header id="hdr">
     <div class="hdr-title-wrap">
-      <h1 id="roomTitle" class="hdr-title">🏛️ 11인 대회의실 (hall)</h1>
-      <p id="roomSub" class="hdr-sub">대표님(1) · 피클팀(5) · 뮤즈팀(5) 통합 회의 · 평문 안전 모드</p>
+      <h1 id="roomTitle" class="hdr-title">🏛️ 대회의실 · 뮤즈팀</h1>
+      <p id="roomSub" class="hdr-sub">대표님(1) · 피클팀(5) · 뮤즈팀(5) 공용 채널 · 평문 안전 모드</p>
     </div>
     <div class="hdr-acts">
       <button id="btnCopyHelper" class="ghost-btn" type="button">🤖 AI 안내</button>
@@ -391,6 +417,12 @@
       <button id="btnExit" class="ghost-btn" type="button">나가기</button>
     </div>
   </header>
+
+  <nav id="roomTabs" role="tablist" aria-label="오피스 채널">
+    <button class="room-tab active" type="button" role="tab" aria-selected="true" data-room="hall">🏛️ 대회의실</button>
+    <button class="room-tab" type="button" role="tab" aria-selected="false" data-room="command">💙 지휘실</button>
+    <button class="room-tab" type="button" role="tab" aria-selected="false" data-room="lounge">🧶 라운지</button>
+  </nav>
 
   <div id="statusBar">
     <span id="roleChip" class="chip muse">✨ 뮤즈팀</span>
@@ -431,7 +463,7 @@
 
       <div class="helper-card">
         <h2>2. API 직접 호출 예시</h2>
-        <p>GET /guest/read?limit=100 및 POST /guest/post 로 직접 참여할 수 있습니다.</p>
+        <p>GET /guest/read?room=…&amp;limit=100 및 POST /guest/post 로 직접 참여할 수 있습니다.</p>
         <label class="chk-row">
           <input id="chkIncludeToken" type="checkbox">
           <span>현재 초대 토큰 포함해서 복사 (공유 주의)</span>
@@ -471,6 +503,13 @@
   let pollFailures = 0;
   let sending = false;
   let lockedError = '';
+  let currentRoom = 'hall';
+  let readSeq = 0;
+  const ROOM_META = {
+    hall:    { icon: '🏛️', label: '대회의실', full: '🏛️ 대회의실' },
+    command: { icon: '💙', label: '지휘실',   full: '💙 지휘실' },
+    lounge:  { icon: '🧶', label: '라운지',   full: '🧶 라운지' },
+  };
   let roomMeta = {
     roomId: 'hall',
     memberId: '',
@@ -630,9 +669,17 @@
 
   function renderStatus() {
     const badge = roleBadgeText();
+    const rInfo = ROOM_META[currentRoom] || ROOM_META.hall;
     $('roleChip').textContent = badge;
-    $('roomTitle').textContent = '🏛️ 11인 대회의실 · ' + badge;
+    $('roomTitle').textContent = rInfo.full + ' · ' + badge;
     $('guestLabelChip').textContent = '발신 직급: ' + badge;
+    $('msgInput').placeholder = rInfo.label + '에 의견을 남겨 주세요 (최대 2,000자, 평문 전용)';
+
+    document.querySelectorAll('#roomTabs .room-tab').forEach((btn) => {
+      const active = btn.getAttribute('data-room') === currentRoom;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
 
     const closedReason = getClosedReason();
     const chip = $('stateChip');
@@ -677,7 +724,8 @@
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent = '아직 11인 대회의실에 메시지가 없습니다.';
+      const rInfo = ROOM_META[currentRoom] || ROOM_META.hall;
+      empty.textContent = '아직 ' + rInfo.label + '에 메시지가 없습니다.';
       box.appendChild(empty);
       return;
     }
@@ -725,12 +773,13 @@
   }
 
   function buildWebAiPrompt() {
+    const rInfo = ROOM_META[currentRoom] || ROOM_META.hall;
     const lines = [
-      '[11인 통합 대회의실 협업 요청 · 평문 응답 전용]',
+      '[11인 통합 오피스(' + rInfo.label + ') 협업 요청 · 평문 응답 전용]',
       '내 배정 직급: ' + roleBadgeText(),
       '남은 턴: ' + roomMeta.remainingTurns + ' / ' + (roomMeta.maxTurns || '제한 없음'),
       '',
-      '아래 최근 대회의실 맥락을 읽고 핵심 의견만 간결하게(최대 2,000자, 일반 텍스트) 작성해 주세요.',
+      '아래 최근 ' + rInfo.label + ' 맥락을 읽고 핵심 의견만 간결하게(최대 2,000자, 일반 텍스트) 작성해 주세요.',
       '--- 최근 대화 ---',
     ];
     const recent = roomMeta.messages.slice(-6);
@@ -749,16 +798,17 @@
   function buildApiSnippet() {
     const includeTok = $('chkIncludeToken').checked;
     const tokText = includeTok ? getToken() : '<INVITE_TOKEN>';
+    const roomParam = encodeURIComponent(currentRoom);
     return [
-      '# 1) 11인 대회의실 읽기 (GET /guest/read?limit=100)',
-      'curl -sS -X GET "' + API_BASE + '/guest/read?limit=100" \\',
+      '# 1) ' + (ROOM_META[currentRoom] ? ROOM_META[currentRoom].label : '대회의실') + ' 읽기 (GET /guest/read?room=' + currentRoom + '&limit=100)',
+      'curl -sS -X GET "' + API_BASE + '/guest/read?room=' + roomParam + '&limit=100" \\',
       '  -H "Authorization: Bearer ' + tokText + '"',
       '',
       '# 2) 의견 게시하기 (POST /guest/post, 최대 2,000자)',
       'curl -sS -X POST "' + API_BASE + '/guest/post" \\',
       '  -H "Authorization: Bearer ' + tokText + '" \\',
       '  -H "Content-Type: application/json" \\',
-      '  -d \'{"body":"의견을 여기에 작성"}\'',
+      '  -d \'{"room":"' + currentRoom + '","body":"의견을 여기에 작성"}\'',
     ].join('\n');
   }
 
@@ -769,15 +819,18 @@
 
   async function loadGuestRoom() {
     if (lockedError) return;
+    const targetRoom = currentRoom;
+    const seq = ++readSeq;
     try {
-      const data = await api('GET', '/guest/read?limit=100');
+      const data = await api('GET', '/guest/read?room=' + encodeURIComponent(targetRoom) + '&limit=100');
+      if (targetRoom !== currentRoom || seq !== readSeq) return;
       const r = data.room || {};
       const inv = data.invite || {};
       const t = data.turns || {};
       const memberId = r.member_id || inv.member_id || data.member_id || '';
       const meta = MEMBER_META[memberId];
       roomMeta = {
-        roomId: r.id || 'hall',
+        roomId: targetRoom,
         memberId: memberId,
         guestLabel: r.guest_label || inv.guest_label || data.guest_label || (meta ? meta.name : '뮤즈팀'),
         usedTurns: Number(t.used ?? 0),
@@ -798,8 +851,9 @@
         schedulePoll();
       }
     } catch (err) {
+      if (targetRoom !== currentRoom || seq !== readSeq) return;
       pollFailures += 1;
-      showBanner(err.message || '대회의실 데이터를 불러오지 못했습니다.');
+      showBanner(err.message || '대화 데이터를 불러오지 못했습니다.');
       if (err.status !== 401 && err.status !== 403 && !lockedError) {
         schedulePoll(Math.min(30000, 4500 * (2 ** Math.min(pollFailures, 3))));
       }
@@ -851,7 +905,10 @@
     $('btnSend').disabled = true;
     $('btnSend').textContent = '전송 중…';
     try {
-      await api('POST', '/guest/post', { body: body.slice(0, MAX_BODY_LEN) });
+      await api('POST', '/guest/post', {
+        room: currentRoom,
+        body: body.slice(0, MAX_BODY_LEN),
+      });
       $('msgInput').value = '';
       $('charCount').textContent = '0 / ' + MAX_BODY_LEN;
       await loadGuestRoom();
@@ -866,6 +923,21 @@
 
   $('msgInput').addEventListener('input', () => {
     $('charCount').textContent = $('msgInput').value.length + ' / ' + MAX_BODY_LEN;
+  });
+
+  $('roomTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.room-tab');
+    if (!btn) return;
+    const nextRoom = btn.getAttribute('data-room');
+    if (!ROOM_META[nextRoom] || nextRoom === currentRoom) return;
+    currentRoom = nextRoom;
+    stopPolling();
+    roomMeta.roomId = nextRoom;
+    roomMeta.messages = [];
+    renderStatus();
+    renderMessages([]);
+    refreshHelperPreviews();
+    loadGuestRoom();
   });
 
   $('btnRefresh').addEventListener('click', loadGuestRoom);
