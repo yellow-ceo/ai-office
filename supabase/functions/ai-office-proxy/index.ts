@@ -1,84 +1,80 @@
 /**
- * AI 오피스 중계 프록시 — Supabase Edge Function 완제품
+ * AI 오피스 중계 프록시 — Supabase Edge Function 완제품 (2/3)
  * ─────────────────────────────────────────────────────────────
- * 파일 위치: supabase/functions/ai-office-proxy/index.ts
- * 런타임   : Deno (Supabase Edge Functions) / jsr:@supabase/supabase-js@2
+ * 파일 위치(배포): supabase/functions/ai-office-proxy/index.ts
+ * 런타임          : Deno (Supabase Edge Functions)
+ * 대상 프로젝트   : ekadpdvatkfrakdzxzpm (틀 유지)
  *
- * 역할
+ * 역할 (11명 통합 대회의실)
  *   - 프론트(대회의실)와 check.sh 가 DB 를 직접 만지지 않게 하고,
  *     모든 읽기/쓰기를 service_role 키를 쥔 이 함수가 대신 수행한다.
+ *   - DB 접근은 01_reset_11member_schema.sql 이 만든 RPC 3개로만 한다.
+ *       office_list_messages / office_post_message / office_watch_messages
+ *     (테이블 직접 insert/select 를 하지 않으므로 권한·검증이 DB 한 곳에 모인다.)
  *   - 비밀번호(평문)·토큰 서명키·service_role 키는 서버 시크릿으로만 존재한다.
+ *
+ * 관리자(초대 발급·목록·차단)의 역할 분담
+ *   - 초대 관리는 이 프록시가 아니라 guest-bridge 의 /admin/* 이 단독 담당한다.
+ *     (기존 private-bundle/index.html 이 이미 guest-bridge 의 /admin/invite,
+ *      /admin/invite/revoke 를 직접 호출하므로 그 호환을 그대로 유지한다.)
+ *   - 이 프록시는 "대화(읽기/쓰기)"만 담당하고 초대 토큰을 만들지 않는다.
+ *     → 비밀값이 두 함수에 중복 저장되지 않고, 감사 로그도 한 곳(guest_invite_audit)에만 남는다.
  *
  * 배포
  *   1) Supabase 대시보드 → Edge Functions → Deploy a new function → Via Editor
  *      이름: ai-office-proxy / 아래 코드 전체 붙여넣기 → Deploy
  *   2) 같은 함수 Details → "Enforce JWT Verification" 을 OFF 로 저장
- *      (Authorization 헤더 없이 x-office-token / x-watch-secret 로만 인증하기 때문)
- *   3) Edge Functions → Secrets 에 아래 값 등록
+ *      (Authorization 없이 x-office-token / x-watch-secret 로만 인증하기 때문)
+ *   3) Edge Functions → Secrets
  *        OFFICE_PASSCODE   대회의실 입장 비밀번호 (평문, 서버에만 보관)
- *        TOKEN_SECRET      발급 토큰 HMAC-SHA256 서명 키 (32자 이상 난수 권장)
- *        WATCH_SECRET      check.sh 전용 시크릿 (32자 이상 난수 권장)
- *        ALLOWED_ORIGIN    프론트 배포 주소 (미설정 시 https://yellow-ceo.github.io)
- *                          여러 개면 쉼표로 구분, "*" 는 전체 허용(테스트 전용)
+ *        TOKEN_SECRET      발급 토큰 HMAC-SHA256 서명 키 (32자 이상 난수)
+ *        WATCH_SECRET      check.sh 전용 시크릿 (32자 이상 난수)
+ *        ALLOWED_ORIGINS   프론트 배포 주소, 쉼표 구분
+ *                          (미설정 시 ALLOWED_ORIGIN → 그것도 없으면 https://yellow-ceo.github.io)
+ *        OFFICE_BODY_MAX   (선택) 본문 상한 200~2000, 기본 2000
  *      SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 는 런타임이 자동 주입한다.
  *
- * API
+ * API (기존 private-bundle/index.html 과 동일한 계약)
  *   GET  /functions/v1/ai-office-proxy?last_id=<n>        헤더 x-watch-secret
  *        → { "messages": [ ... ] }
  *          sender_id='ceo' 이면서 id > last_id 인 행을 id 오름차순 최대 50건
- *          (last_id 미지정·비정수는 0으로 처리, 시크릿 불일치·미설정은 401)
+ *          (기존 3개 방 hall/command/lounge 대상, last_id 미지정·비정수는 0)
  *
  *   POST /functions/v1/ai-office-proxy  { "action": "auth", "passcode": "..." }
- *        → { "token": "v1.<exp>.<sig>", "expires_at": "<ISO8601 UTC>", "expires_in": 43200 }
+ *        → { "token": "v1.<exp>.<sig>", "expires_at": "...", "expires_in": 43200 }
  *          실패 시 400ms 지연 후 401 (브루트포스 완화)
  *
  *   POST /functions/v1/ai-office-proxy  헤더 x-office-token
  *        { "action": "list", "after_id": <n> }
  *        → { "messages": [ ... ] }  항상 id 오름차순, 최대 200건
- *          after_id 가 없거나 0(초기 로드)이면 가장 최신 200건을 골라 오름차순으로 반환,
- *          after_id > 0(증분 폴링)이면 id > after_id 인 행을 오름차순으로 최대 200건 반환
- *        { "action": "send", "room": "...", "sender_id": "...", "body": "...", "reply_to_id": null | <n> }
- *        → { "message": { ... } }
+ *          after_id 0/생략(초기 로드)이면 최신 200건을 골라 오름차순으로,
+ *          after_id > 0(증분 폴링)이면 id > after_id 인 행을 최대 200건.
  *
- * 방(room) 화이트리스트
- *   - 기존 3개 방: hall / command / lounge
- *   - 외부 협업방: collab_[a-z0-9]{8,32}  (guest-bridge 가 발급하는 게스트 전용 방)
- *     · 대표님·팀원은 collab_ 방에 초기 안건과 후속 답글을 쓸 수 있다.
- *     · sender_id='guest' 는 이 프록시로 절대 쓸 수 없다(게스트 글은 guest-bridge 의
- *       guest_post_message() RPC 로만 들어간다).
+ *        { "action": "send", "room": "hall|command|lounge", "sender_id": "...",
+ *          "body": "...", "reply_to_id": null | <n> }
+ *        → { "message": { ... } }   201 Created
+ *          11명 sender_id 전부 허용(대표님·피클팀 5·뮤즈팀 5).
+ *          단 뮤즈팀(muse_*)은 hall 전용 — command/lounge 는 403 room_forbidden.
+ *          reply_to_id 는 같은 방의 글만 가리킬 수 있다.
  *
- * 응답 행(sender_name / sender_badge / guest_invite_id)
- *   - 게스트 글은 sender_name=guest_label, sender_badge='[외부 게스트]', guest_invite_id=<uuid>
- *   - 팀원 글은 세 컬럼이 모두 null (DB CHECK 로 고정) → 프론트가 MEMBERS 표기를 쓴다.
- *   - 이 프록시는 쓰기 시 위 세 컬럼을 **payload 에서 읽지 않는다**(배지·이름 위조 불가).
- *     게스트 행은 DB 트리거가 RPC 외 INSERT 를 거부하므로 service_role 로도 우회할 수 없다.
+ * 응답 메시지 행(기존 컬럼 이름 유지)
+ *   id, room, sender_id, sender_name, sender_badge, guest_invite_id,
+ *   reply_to_id, body, created_at
+ *   · 팀원 글: sender_name/sender_badge/guest_invite_id = null (프론트가 members 표기)
+ *   · 뮤즈팀 초대 글: sender_name=guest_label, sender_badge='[✨ 뮤즈팀]', guest_invite_id=<uuid>
+ *   · 이 프록시는 sender_name/sender_badge 를 payload 에서 읽지 않는다(위조 불가).
  *
- * 오류 응답은 모두 { "error": "<code>" } 형태이며, DB 내부 메시지는 서버 로그로만 남긴다.
+ * 오류 응답은 모두 { "error": "<code>" } 이며 DB 내부 메시지는 서버 로그로만 남긴다.
  */
 
-// 배포 환경이 jsr: 임포트를 읽지 못하면 아래 줄을
-//   import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-// 로 바꾸면 동일하게 동작한다.
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 /* ── 상수 ─────────────────────────────────────────────────── */
 
 const DEFAULT_ALLOWED_ORIGIN = "https://yellow-ceo.github.io";
 
-const TABLE = "messages";
-
-// sender_name / sender_badge / guest_invite_id 는 01_guest_invite_schema.sql 이 추가한
-// 게스트 표기 컬럼이다. 기존 배포본은 세 컬럼을 무시하므로 함께 내려도 호환이 깨지지 않는다.
-const MESSAGE_COLUMNS =
-  "id, room, sender_id, sender_name, sender_badge, guest_invite_id, reply_to_id, body, created_at";
-
-/** 기존 3개 방 (check.sh·구버전 화면과 약속된 방) */
-const BASE_ROOMS: ReadonlySet<string> = new Set(["hall", "command", "lounge"]);
-/** guest-bridge / 01_guest_invite_schema.sql 과 같은 형식의 외부 협업방 */
-const COLLAB_ROOM_RE = /^collab_[a-z0-9]{8,32}$/;
-
-const VALID_SENDERS: ReadonlySet<string> = new Set([
-  "ceo",
+/** 11명 sender_id (DB members 와 동일해야 한다 — SQL 테스트가 고정) */
+const PICKLE_SENDERS: ReadonlySet<string> = new Set([
   "norang",
   "lime",
   "yuza",
@@ -86,55 +82,77 @@ const VALID_SENDERS: ReadonlySet<string> = new Set([
   "orange",
 ]);
 
-/** hall·command·lounge 또는 collab_<8~32자 소문자/숫자> 만 통과 */
-function isAllowedRoom(room: string): boolean {
-  return BASE_ROOMS.has(room) || COLLAB_ROOM_RE.test(room);
-}
+const MUSE_SENDERS: ReadonlySet<string> = new Set([
+  "muse_norang",
+  "muse_lime",
+  "muse_yuza",
+  "muse_gamgyul",
+  "muse_orange",
+]);
+
+const VALID_SENDERS: ReadonlySet<string> = new Set([
+  "ceo",
+  ...PICKLE_SENDERS,
+  ...MUSE_SENDERS,
+]);
+
+const ROOMS: ReadonlySet<string> = new Set(["hall", "command", "lounge"]);
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60; // 12시간
-const WATCH_LIMIT = 50;
 const LIST_LIMIT = 200;
-const BODY_MAX_LENGTH = 1000;
+const WATCH_LIMIT = 50;
+const BODY_MAX_DEFAULT = 2000;
 const AUTH_FAILURE_DELAY_MS = 400;
-const WATCH_SENDER = "ceo";
+const MAX_REQUEST_BYTES = 16 * 1024;
 
 /* ── 환경값 ───────────────────────────────────────────────── */
 
 function env(name: string): string {
-  return (Deno.env.get(name) ?? "").trim();
+  try {
+    return (Deno.env.get(name) ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function bodyMax(): number {
+  const n = Number(env("OFFICE_BODY_MAX"));
+  if (!Number.isFinite(n)) return BODY_MAX_DEFAULT;
+  const i = Math.floor(n);
+  return i >= 200 && i <= 2000 ? i : BODY_MAX_DEFAULT;
 }
 
 function allowedOrigins(): string[] {
-  const raw = env("ALLOWED_ORIGIN") || DEFAULT_ALLOWED_ORIGIN;
+  const raw = env("ALLOWED_ORIGINS") || env("ALLOWED_ORIGIN");
+  if (!raw) return [DEFAULT_ALLOWED_ORIGIN];
   const list = raw
     .split(",")
     .map((v) => v.trim())
-    .filter((v) => v.length > 0);
+    .filter((v) => /^https?:\/\/[a-z0-9.:-]+$/i.test(v) || v === "*");
   return list.length > 0 ? list : [DEFAULT_ALLOWED_ORIGIN];
 }
 
 /* ── CORS ─────────────────────────────────────────────────── */
 
+/**
+ * 허용 목록에 정확히 일치하는 Origin 에만 ACAO 를 붙인다.
+ * 그 외에는 헤더를 생략해 브라우저가 응답을 읽지 못하게 한다(fail-closed).
+ */
 function corsHeaders(requestOrigin: string | null): Record<string, string> {
   const list = allowedOrigins();
-  let allowOrigin: string;
-
-  if (list.includes("*")) {
-    allowOrigin = "*";
-  } else if (requestOrigin && list.includes(requestOrigin)) {
-    allowOrigin = requestOrigin;
-  } else {
-    allowOrigin = list[0];
-  }
-
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type, x-office-token, x-watch-secret",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
+  if (list.includes("*")) {
+    headers["Access-Control-Allow-Origin"] = "*";
+  } else if (requestOrigin && list.includes(requestOrigin)) {
+    headers["Access-Control-Allow-Origin"] = requestOrigin;
+  }
+  return headers;
 }
 
 function json(
@@ -178,9 +196,8 @@ async function sha256(input: string): Promise<Uint8Array> {
 }
 
 /**
- * 길이에 따른 조기 반환(early return)이 없는 상수시간 비교.
- * 두 값을 먼저 SHA-256 으로 접어 같은 길이(32바이트)로 만든 뒤 비교하므로
- * 입력 길이 차이도 응답 시간으로 새지 않는다.
+ * 길이 차이로 응답 시간이 새지 않는 비교.
+ * 두 값을 SHA-256 으로 접어 같은 길이(32바이트)로 만든 뒤 XOR 누적한다.
  */
 async function timingSafeEqual(a: string, b: string): Promise<boolean> {
   const [ha, hb] = await Promise.all([sha256(a), sha256(b)]);
@@ -270,15 +287,75 @@ function toPositiveIntOrNull(value: unknown): number | null {
   return parsed > 0 ? parsed : null;
 }
 
+/** Unicode 코드 포인트 수 (= PostgreSQL char_length 와 같은 척도) */
+function charLength(s: string): number {
+  return Array.from(s).length;
+}
+
+/** 줄바꿈/탭/CR 만 허용. 다른 제어문자가 있으면 true */
+function hasBadControls(s: string): boolean {
+  // deno-lint-ignore no-control-regex
+  return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(s);
+}
+
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/* ── DB 클라이언트 ────────────────────────────────────────── */
+/** 클라이언트 IP 추정 — 플랫폼이 붙인 헤더 우선, XFF 는 마지막 값만. */
+function clientIp(req: Request): string {
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf) return cf;
+  const real = (req.headers.get("x-real-ip") ?? "").trim();
+  if (real) return real;
+  const parts = (req.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "unknown";
+}
+
+/** 인증 실패율 제한(인스턴스 메모리, 보조 방어선) */
+const authFailures = new Map<string, number[]>();
+function tooManyAuthFailures(ip: string, now = Date.now()): boolean {
+  const from = now - 5 * 60_000;
+  const arr = (authFailures.get(ip) ?? []).filter((t) => t > from);
+  authFailures.set(ip, arr);
+  return arr.length >= 20;
+}
+function noteAuthFailure(ip: string, now = Date.now()): void {
+  const arr = authFailures.get(ip) ?? [];
+  arr.push(now);
+  authFailures.set(ip, arr);
+  if (authFailures.size > 5000) {
+    const from = now - 5 * 60_000;
+    for (const [k, v] of authFailures) {
+      const kept = v.filter((t) => t > from);
+      if (kept.length === 0) authFailures.delete(k);
+      else authFailures.set(k, kept);
+    }
+  }
+}
+
+/* ── DB 접근 (RPC 전용) ───────────────────────────────────── */
+
+type RpcError = { message?: string; code?: string } | null;
+type RpcResult = { data: unknown; error: RpcError };
+
+interface Db {
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<RpcResult>;
+}
 
 let cachedClient: SupabaseClient | null = null;
+let dbOverride: Db | null = null;
 
-function db(): SupabaseClient | null {
+/** 검증 전용 주입 지점(프로덕션 경로에서는 호출되지 않는다) */
+export function __setDbForTest(db: Db | null): void {
+  dbOverride = db;
+  cachedClient = null;
+}
+
+function db(): Db | null {
   if (dbOverride) return dbOverride;
   const url = env("SUPABASE_URL");
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
@@ -286,10 +363,10 @@ function db(): SupabaseClient | null {
   if (!cachedClient) {
     cachedClient = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { "X-Client-Info": "ai-office-proxy" } },
+      global: { headers: { "X-Client-Info": "ai-office-proxy-11" } },
     });
   }
-  return cachedClient;
+  return cachedClient as unknown as Db;
 }
 
 /* ── 핸들러: check.sh 전용 조회 (GET) ─────────────────────── */
@@ -299,8 +376,8 @@ async function handleWatch(
   url: URL,
   origin: string | null,
 ): Promise<Response> {
-  const provided = req.headers.get("x-watch-secret") ?? "";
-  if (!(await safeCompare(provided.trim(), env("WATCH_SECRET")))) {
+  const provided = (req.headers.get("x-watch-secret") ?? "").trim();
+  if (!(await safeCompare(provided, env("WATCH_SECRET")))) {
     return json({ error: "unauthorized" }, 401, origin);
   }
 
@@ -309,22 +386,31 @@ async function handleWatch(
 
   const lastId = toNonNegativeInt(url.searchParams.get("last_id"), 0);
 
-  // check.sh 는 기존 3개 방의 대표님 지시·보고만 감시한다.
-  // collab_ 방 발언이 섞이면 기존 자동화의 판정이 흔들리므로 방을 명시적으로 고정한다.
-  const { data, error } = await client
-    .from(TABLE)
-    .select(MESSAGE_COLUMNS)
-    .gt("id", lastId)
-    .eq("sender_id", WATCH_SENDER)
-    .in("room", [...BASE_ROOMS])
-    .order("id", { ascending: true })
-    .limit(WATCH_LIMIT);
-
-  if (error) {
-    console.error("ai-office-proxy: watch query failed", error.message);
+  let outcome: RpcResult;
+  try {
+    outcome = await client.rpc("office_watch_messages", {
+      p_last_id: lastId,
+      p_limit: WATCH_LIMIT,
+    });
+  } catch (err) {
+    logError("watch", err);
     return json({ error: "db_error" }, 500, origin);
   }
-  return json({ messages: data ?? [] }, 200, origin);
+  if (outcome.error) {
+    logError("watch", outcome.error);
+    return json({ error: "db_error" }, 500, origin);
+  }
+
+  const data = outcome.data as { ok?: boolean; messages?: unknown };
+  if (!data || data.ok !== true) {
+    logError("watch", "unexpected_payload");
+    return json({ error: "db_error" }, 500, origin);
+  }
+  return json(
+    { messages: Array.isArray(data.messages) ? data.messages : [] },
+    200,
+    origin,
+  );
 }
 
 /* ── 핸들러: 프론트 (POST) ────────────────────────────────── */
@@ -377,26 +463,29 @@ async function handleList(
   if (!client) return json({ error: "server_misconfigured" }, 500, origin);
 
   const afterId = toNonNegativeInt(payload.after_id, 0);
-  const initialLoad = afterId === 0;
 
-  // 초기 로드: id ASC + LIMIT 200 으로는 전체가 200건을 넘을 때 "가장 오래된" 200건만
-  // 오므로 최근 대화가 잘린다. 그래서 DESC 로 최신 200건을 받은 뒤 오름차순으로 뒤집는다.
-  // 증분 폴링: id > afterId 를 오름차순으로 200건씩 따라가야 빠진 구간 없이 이어진다.
-  const base = client.from(TABLE).select(MESSAGE_COLUMNS);
-  const { data, error } = initialLoad
-    ? await base.order("id", { ascending: false }).limit(LIST_LIMIT)
-    : await base.gt("id", afterId).order("id", { ascending: true }).limit(
-      LIST_LIMIT,
-    );
-
-  if (error) {
-    console.error("ai-office-proxy: list failed", error.message);
+  let outcome: RpcResult;
+  try {
+    outcome = await client.rpc("office_list_messages", {
+      p_after_id: afterId,
+      p_limit: LIST_LIMIT,
+    });
+  } catch (err) {
+    logError("list", err);
+    return json({ error: "db_error" }, 500, origin);
+  }
+  if (outcome.error) {
+    logError("list", outcome.error);
     return json({ error: "db_error" }, 500, origin);
   }
 
-  const messages = data ?? [];
+  const data = outcome.data as { ok?: boolean; messages?: unknown };
+  if (!data || data.ok !== true) {
+    logError("list", "unexpected_payload");
+    return json({ error: "db_error" }, 500, origin);
+  }
   return json(
-    { messages: initialLoad ? [...messages].reverse() : messages },
+    { messages: Array.isArray(data.messages) ? data.messages : [] },
     200,
     origin,
   );
@@ -415,15 +504,22 @@ async function handleSend(
     : "";
   const body = typeof payload.body === "string" ? payload.body.trim() : "";
 
-  if (!isAllowedRoom(room)) {
+  if (!ROOMS.has(room)) {
     return json({ error: "invalid_room" }, 400, origin);
   }
   if (!VALID_SENDERS.has(senderId)) {
     return json({ error: "invalid_sender_id" }, 400, origin);
   }
+  // 뮤즈팀은 hall 전용(외부 토큰 인원이 지휘실·라운지에 들어올 수 없다). DB 도 재검증한다.
+  if (room !== "hall" && MUSE_SENDERS.has(senderId)) {
+    return json({ error: "room_forbidden" }, 403, origin);
+  }
   if (body.length === 0) return json({ error: "empty_body" }, 400, origin);
-  if (body.length > BODY_MAX_LENGTH) {
-    return json({ error: "body_too_long" }, 400, origin);
+  if (charLength(body) > bodyMax()) {
+    return json({ error: "body_too_long", max_chars: bodyMax() }, 400, origin);
+  }
+  if (hasBadControls(body)) {
+    return json({ error: "invalid_chars" }, 400, origin);
   }
 
   let replyToId: number | null = null;
@@ -434,36 +530,66 @@ async function handleSend(
     }
   }
 
-  // sender_name·sender_badge·guest_invite_id 는 payload 와 무관하게 넣지 않는다.
-  //  · 팀원 글: DB CHECK(messages_guest_badge_chk)가 세 컬럼 null 을 강제한다.
-  //  · 게스트 글: sender_id='guest' 가 VALID_SENDERS 에 없어 여기로는 들어올 수 없고,
-  //    DB 트리거가 guest_post_message() 외의 게스트 INSERT 를 거부한다.
-  // 즉, 클라이언트가 배지나 게스트 이름을 위조할 경로가 없다.
-  const { data, error } = await client
-    .from(TABLE)
-    .insert({
-      room,
-      sender_id: senderId,
-      body,
-      reply_to_id: replyToId,
-    })
-    .select(MESSAGE_COLUMNS)
-    .single();
-
-  if (error) {
-    console.error("ai-office-proxy: send failed", error.message);
+  let outcome: RpcResult;
+  try {
+    outcome = await client.rpc("office_post_message", {
+      p_room: room,
+      p_sender_id: senderId,
+      p_body: body,
+      p_reply_to_id: replyToId,
+    });
+  } catch (err) {
+    logError("send", err);
     return json({ error: "db_error" }, 500, origin);
   }
-  return json({ message: data }, 200, origin);
+  if (outcome.error) {
+    logError("send", outcome.error);
+    return json({ error: "db_error" }, 500, origin);
+  }
+
+  const data = outcome.data as {
+    ok?: boolean;
+    error?: string;
+    message?: unknown;
+  };
+  if (!data || data.ok !== true) {
+    const code = typeof data?.error === "string" ? data.error : "db_error";
+    return jsonErrorCode(code, origin);
+  }
+  return json({ message: data.message ?? null }, 201, origin);
+}
+
+/** DB RPC 가 돌려준 코드 → HTTP 상태·응답 */
+function jsonErrorCode(code: string, origin: string | null): Response {
+  const status: Record<string, number> = {
+    invalid_room: 400,
+    invalid_sender_id: 400,
+    room_forbidden: 403,
+    empty_body: 400,
+    body_too_long: 400,
+    invalid_chars: 400,
+    invalid_reply_to_id: 400,
+    internal_error: 500,
+  };
+  return json({ error: code }, status[code] ?? 400, origin);
 }
 
 async function handleApi(
   req: Request,
   origin: string | null,
 ): Promise<Response> {
+  const len = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(len) && len > MAX_REQUEST_BYTES) {
+    return json({ error: "payload_invalid" }, 413, origin);
+  }
+  const text = await req.text();
+  if (text.length > MAX_REQUEST_BYTES) {
+    return json({ error: "payload_invalid" }, 413, origin);
+  }
+
   let parsed: unknown;
   try {
-    parsed = await req.json();
+    parsed = JSON.parse(text);
   } catch {
     return json({ error: "invalid_json" }, 400, origin);
   }
@@ -475,7 +601,15 @@ async function handleApi(
 
   const action = typeof payload.action === "string" ? payload.action : "";
 
-  if (action === "auth") return await handleAuth(payload, origin);
+  if (action === "auth") {
+    const ip = clientIp(req);
+    if (tooManyAuthFailures(ip)) {
+      return json({ error: "too_many_attempts" }, 429, origin);
+    }
+    const res = await handleAuth(payload, origin);
+    if (res.status === 401) noteAuthFailure(ip);
+    return res;
+  }
 
   const tokenOk = await verifyToken(
     req.headers.get("x-office-token"),
@@ -489,6 +623,19 @@ async function handleApi(
   return json({ error: "unknown_action" }, 400, origin);
 }
 
+/* ── 로그 ─────────────────────────────────────────────────── */
+/** 본문·토큰·시크릿은 절대 로그에 남기지 않는다(코드/메시지 앞부분만). */
+function logError(stage: string, detail: unknown): void {
+  let brief = "unknown";
+  if (detail && typeof detail === "object") {
+    const d = detail as Record<string, unknown>;
+    brief = String(d.code ?? d.message ?? "object").slice(0, 200);
+  } else if (typeof detail === "string") {
+    brief = detail.slice(0, 200);
+  }
+  console.error(`[ai-office-proxy] ${stage} ${brief}`);
+}
+
 /* ── 엔트리포인트 ─────────────────────────────────────────── */
 
 export async function handleRequest(req: Request): Promise<Response> {
@@ -497,8 +644,22 @@ export async function handleRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return emptyResponse(204, origin);
 
   try {
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/\/+$/, "");
+
     if (req.method === "GET") {
-      return await handleWatch(req, new URL(req.url), origin);
+      if (path.endsWith("/health")) {
+        return json(
+          {
+            ok: true,
+            service: "ai-office-proxy",
+            room_set: ["hall", "command", "lounge"],
+          },
+          200,
+          origin,
+        );
+      }
+      return await handleWatch(req, url, origin);
     }
     if (req.method === "POST") {
       return await handleApi(req, origin);
@@ -520,17 +681,8 @@ export async function handleRequest(req: Request): Promise<Response> {
   }
 }
 
-/* ── 테스트 훅 (배포 동작에는 영향 없음) ───────────────────
-   · validation/ 의 단위 테스트가 실제 Supabase 없이 핸들러를 검증할 때만 쓴다.
-   · AI_OFFICE_PROXY_NO_SERVE=1 이면 리스너를 열지 않는다(테스트 임포트용).
-   · 환경변수가 없으면 평소처럼 Deno.serve 로 뜬다. */
-let dbOverride: SupabaseClient | null = null;
-
-export function __setDbForTest(client: SupabaseClient | null): void {
-  cachedClient = null;
-  dbOverride = client;
-}
-
+// 검증(로컬 deno test)에서 서버를 띄우지 않기 위한 스위치.
+// 배포 환경에서는 이 변수를 설정하지 않으므로 항상 서버가 뜬다.
 if (Deno.env.get("AI_OFFICE_PROXY_NO_SERVE") !== "1") {
   Deno.serve(handleRequest);
 }

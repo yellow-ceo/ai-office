@@ -1,133 +1,190 @@
-# AI 오피스 Private 통합본 2종 — 제작 · 검증 결과
+# 11명 통합 대회의실 — 검증 기록
 
-- 작성: 🍏 라임 차장 (2026-12-12)
-- 요청: 황도연(@hwangdoyeon1)님 개인 비서(부장) — 자율 범위 과업
-- 범위: **코드 제작 + 정적·구문·단위·브라우저(mock) 검증만**. GitHub 푸시, Supabase/Cloudflare 배포, 시크릿 등록은 **하지 않았다**.
+- 작성: 라임 차장 (2026-12-13)
+- 개정: 2026-12-13 — 오렌지 주임 외부 독립 감사 지적 반영(§8 ⑦ 원칙 문구 교정, 상단 guest-bridge 라우트 주석 `POST /guest-bridge/admin/invite` → `POST /admin/invite`). SQL만 수정했고 Edge Function 2종은 무변경.
+- 대상: `01_reset_11member_schema.sql` · `ai-office-proxy.ts` · `guest-bridge.ts`
+- 원칙: **실제 Supabase 프로젝트 반영·배포 없음.** 로컬 PostgreSQL WASM(PGlite)과 Deno 런타임에서만 검증했다.
 
-## 1. 산출물
+## 1. 결과 요약
 
-| 파일 | 줄 | 바이트 | 역할 |
-|---|---|---|---|
-| `index.html` | 3,509 | 115,380 | 오피스 화면 + 외부협업실 + 초대 관리(통합 완제품) |
-| `ai-office-proxy.ts` | 536 | 20,114 | Edge Function `ai-office-proxy` 완제품 |
+| 검증 | 도구 | 결과 |
+|---|---|---|
+| SQL 정적 검증(문법·구조·권한·상한) | pglast 8.9 | **91 passed / 0 failed** |
+| SQL 실제 실행(11명·3방·제약·RPC·권한·재실행) | PGlite 0.6.3 (PostgreSQL WASM) | **149 passed / 0 failed** |
+| guest-bridge 통합(초대·read/post·403·422·2,000자) | Deno 2.9.9 + PGlite | **139 passed / 0 failed** |
+| ai-office-proxy 통합(인증·11명 send·list·watch·CORS) | Deno 2.9.9 + PGlite | **104 passed / 0 failed** |
+| Deno 정적 검사 | `deno fmt --check` · `deno lint` · `deno check` | **통과(2파일)** |
+| `deno test` 러너 실행 | `deno test -A validation/deno_test.ts` | **3 passed / 0 failed** |
 
-검증 증빙은 `validation/` 에만 두어 산출물 폴더를 깨끗하게 유지했다(`run_all.sh` 한 줄로 전부 재현).
+전체 재현: `sh validation/run_all.sh` → `===== 결과: 전체 통과 =====` (기록: `validation/last-run.log`)
 
-## 2. `index.html` — 기준본과 변경점
+## 2. 산출물 지문
 
-기준본: `/workspace/index.html` (2026-12-12 프록시 연동 배포본, 2,395줄).
-기준본은 이미 `PASSWORD_HASH`·`UNLOCK_TOKEN`·`SUPABASE_KEY`·`supabase-js` CDN·`SQL_HINT` 가 **없는** 프록시 전용본이므로 그 구조를 그대로 이어받았고, 바뀐 줄은 1,594줄이다.
+| 파일 | 줄 수 | 바이트 | SHA-256 |
+|---|---:|---:|---|
+| `01_reset_11member_schema.sql` | 1,344 | 61,483 | `fbe8848271c46ced5070f0df6c06d73b9a80e2ee41f8a430e363affdeee1ae0f` |
+| `ai-office-proxy.ts` | 688 | 24,301 | `0e5e06ac1667e1762e0128cae20481a79ba5ab2eab538221b2483363c230c449` |
+| `guest-bridge.ts` | 1,083 | 38,655 | `e9ffb36c3e0eee2f070a84241764db73b2c61cb8f1cc3a70fd504cb74d4bbcb0` |
 
-### 유지한 것
-- 대회의실·지휘실·라운지 3개 방, 탭/카운트, 참여 멤버·접속 안내 모달
-- **7초 폴링**(`POLL_MS = 7000`, `after_id` 증분), 답장(`reply_to_id`), 발신자 선택
-- **비밀번호 게이트**: 화면은 비밀번호를 비교하지 않고 `ai-office-proxy` 의 `auth` 로 검증, 받은 토큰만 `localStorage["aioffice.unlock.v2"]` 에 보관. 401 → 즉시 잠금 복귀·폴링 정지
-- 잠금 상태에서는 오피스 화면 완전 가림(`lock-pending`)·서버 조회 0건
+## 3. 실행 환경
 
-### 추가·통합한 것
-| 요구 | 구현 |
-|---|---|
-| `🤝 외부협업실` 탭 | 탭바에 `data-room="collab"` 탭 + 카운트, `ROOMS.collab` |
-| `collab_<id>` 목록·방 선택 | `#collabBar`(탭에서만 표시)·`#collabRoomSelect`. `GET /admin/invite?status=active&limit=50` 결과 + **이미 대화가 있는 collab 방**을 합쳐 목록 구성(관리자 키 없이도 지난 대화 열람 가능) |
-| 초대 발급 모달 | `#guestAdminOverlay`: 게스트 표기(40자)·초기 안건 요약·유효시간(60/120/360/1440분)·턴 상한(10/15/20/30) 입력 → `POST /admin/invite` |
-| 원문 토큰 1회 표시 | 결과 상자에 협업방·표기·만료·토큰·`guest.html#token=…` 1회 표시 + 복사 버튼(`data-url`). 재조회 경로 없음 |
-| 안건 게시 | `postInitialAgendaToRoom(room_id, summary)` → 프록시 `send`(초기 안건을 그 방 첫 메시지로). 실패해도 발급은 유지하고 결과 상자에 사유 표시 |
-| 킬스위치 | `🛑 즉시 종료` → 확인 후 `POST /admin/invite/revoke {room_id, reason:"revoked_from_office_ui"}`. 차단된 방은 목록에 `· 종료됨` 으로 남겨 지난 대화는 계속 열람 |
-| `ADMIN_SECRET` 취급 | 소스에 없음. 모달에서 입력 → `sessionStorage["aioffice_admin_secret"]` 에만 보관, **잠글 때 삭제**. `Authorization: Bearer` 로만 전송 |
-| 평문 렌더 | 서버에서 온 글·이름·배지 전부 `createElement` + `textContent`. 화면 스크립트에 `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/`new Function` **0건**. `[외부 게스트]` 배지는 `.role.guest-badge` 로 구분, 본문은 `white-space: pre-wrap` |
-| 방 판정 | `BASE_ROOMS` + `/^collab_[a-z0-9]{8,32}$/`. 알 수 없는 방은 수신·표시에서 제외 |
+- Deno 2.9.9 (deno check/lint/fmt/test)
+- Python 3.12.16 + pglast 8.9 (SQL AST 파싱)
+- PGlite 0.6.3 — PostgreSQL WASM. `anon` / `authenticated` / `service_role` 롤을 만들어 Supabase 권한 구조를 재현했다.
+- 외부 네트워크로 DB에 접속하지 않는다. PGlite 인스턴스는 테스트마다 새로 만들고 종료한다.
 
-### 설계 판단(기록)
-1. **요약 길이 1,000자**: 패치 가이드는 1,500자를 제안했지만 프록시 `BODY_MAX_LENGTH = 1000` 이라 1,001자부터 `body_too_long` 으로 거절된다. 화면·프록시를 1,000자로 맞췄다(프록시 한도는 기존 배포본과 동일하게 유지).
-2. **안건 게시 발신자**: 작성창의 현재 발신자(기본 `norang`)를 쓴다. 초대 `created_by` 는 감사 필드라 가이드대로 `"ceo"`.
-3. **킬스위치 후 목록 유지**: `revoked` 방을 목록에서 지우면 그 방의 지난 대화에 다시 접근할 수 없다. `· 종료됨` 표시로 남기고, 활성 초대 API 결과에서만 제외한다.
-4. **목록 병합 순서**: 이미 알던 방 → 화면에 보이는 방 → 활성 초대(최신) 순으로 병합해, 새로고침 때 오래된 턴 수가 최신 값을 덮지 않게 했다.
-5. **틀린 관리자 키는 저장하지 않는다**: 확인·발급에서 401 이면 이전 값으로 되돌려, 이후 자동 새로고침이 계속 실패하지 않게 했다.
-6. **좁은 화면**: 680px 이하에서는 탭바의 `🤖 외부 초대 관리` 버튼을 숨기고(4개 탭이 다 보이도록) 협업방 바의 `🤖 초대 관리` 를 쓴다. 681~900px 에서는 탭바가 줄바꿈된다.
-7. **잠금 시 관리자 키 삭제**: 같은 탭을 다시 열어도 `ADMIN_SECRET` 은 재입력해야 한다(토큰과 분리 보관).
+## 4. SQL 검증 항목 (PGlite 실제 실행)
 
-## 3. `ai-office-proxy.ts` — 기준본과 변경점
+### 4-1. 구조·시드
+- `members` 11명: `ceo`(👑 대표님, exec) + 피클팀 5(`norang`🐱·`lime`🍋·`yuza`🍊·`gamgyul`🍊·`orange`🍊) + 뮤즈팀 5(`muse_*` ✨). 표기·팀·정렬까지 확정안과 일치.
+- `rooms` 3개: `hall`(🏛️ 11인 대회의실, audience=all), `command`(💙 지휘실, pickle), `lounge`(🧶 라운지, pickle).
+- `v_room_roster`: hall 11명 / command·lounge 각 6명(뮤즈팀 없음).
+- `messages` 컬럼이 기존 프론트 계약과 동일:
+  `id, room, sender_id, sender_name, sender_badge, guest_invite_id, reply_to_id, body, created_at`.
 
-기준본: 입력 `1-ai-office-proxy.ts` (488줄). 바뀐 줄 55줄.
+### 4-2. hall 초기 공지
+- 초기 상태에서 메시지 1건, `id=1`, `room=hall`, `sender_id=norang`.
+- 본문이 `[피클팀·뮤즈팀 통합 운영지침 7대 원칙]`으로 시작하고 ①~⑦(자율항목/사전컨펌, 부장 사용량, 하네스 6원칙, 독립적 사고·순환 독립 감사, 법제처·공식자료, 보안·타앱 금지, 잔여량 조회 토큰 사용 금지)을 모두 포함. 길이 2,000자 이내(현재 618자). 교정 전 ⑦ 문구("잔여조회 토큰 0원칙")가 남아 있지 않음을 정적·실행 검증 양쪽에서 확인.
+- 메시지가 없을 때만 삽입(`where not exists`)하므로 재실행 안전.
+- 스크립트 전체를 같은 DB 에 2회 적용해도 멤버 11명·방 3개·공지 1건으로 동일하게 초기화됨을 확인(검증 [10] 재실행 안전성).
 
-| 요구 | 구현 |
-|---|---|
-| `collab_[a-z0-9]{8,32}` 읽기/쓰기 허용 | `BASE_ROOMS` + `COLLAB_ROOM_RE` + `isAllowedRoom()`. `send` 의 방 검증을 교체(기존 3방 동작 동일). `list` 는 service_role 로 모든 방을 그대로 반환 |
-| 게스트 표기 컬럼 반환 | `MESSAGE_COLUMNS` 에 `sender_name, sender_badge, guest_invite_id` 추가 → `list`·`watch`·`send` 응답에 포함 |
-| 배지·이름 위조 방지 | `send` 는 payload 의 `sender_name/badge/guest_invite_id` 를 **읽지 않는다**. insert 는 `room, sender_id, body, reply_to_id` 4개뿐 → 팀원 행은 스키마 CHECK(`messages_guest_badge_chk`)가 세 컬럼 null 을 강제 |
-| 게스트 명의 차단 | `VALID_SENDERS` 에 `guest` 없음 → 400 `invalid_sender_id`. 게스트 글은 `guest_post_message()` RPC 트리거로만 들어간다 |
-| check.sh 호환 | `GET`(watch)은 **기존 3개 방 + `sender_id='ceo'`** 로 고정(`.in("room", BASE_ROOMS)`). collab 발언이 기존 자동 판정에 섞이지 않는다 |
-| 테스트 훅 | `__setDbForTest()`, `AI_OFFICE_PROXY_NO_SERVE=1` 일 때 `Deno.serve` 생략. **환경변수가 없으면 평소처럼 기동**(배포 동작 불변) |
+### 4-3. guest_invites 제약·상한
+- `room_id` 기본값 `'hall'`, CHECK로 hall 외 값·`command`/`lounge` 초대 원천 차단.
+- `member_id`는 뮤즈팀 5명만(CHECK). `ceo`·피클팀 지정은 CHECK 위반.
+- 토큰은 SHA-256 hex(64자)만 저장. 평문 `token` 컬럼 없음. `token_prefix`는 트리거가 해시 앞 8자로 고정.
+- TTL: 기본 10,080분(7일), 최대 **43,200분(30일)**. 43,201분은 CHECK 위반, 999,999분 직접 INSERT는 트리거가 43,200으로 클램프, `expires_at = created_at + ttl_minutes`로만 계산(30일 상한 CHECK).
+- 턴: 기본 100, 최대 **1,000**. 1,001은 CHECK 위반, 999,999는 1,000으로 클램프.
+- `revoked`/`revoked_at` 쌍 CHECK, `revoked_reason` 200자 제한.
 
-### `01_guest_invite_schema.sql` / `guest-bridge/index.ts` 와의 정합성
-| 접점 | 확인 |
-|---|---|
-| `messages_room_format_chk` | `collab_[a-z0-9]{8,32}` 동일 정규식 — 충돌 없음 |
-| `messages_guest_badge_chk` | 프록시는 팀원 행만 4컬럼으로 insert → 세 컬럼 null 조건 충족 |
-| `messages_member_insert`(RLS) | 허용 `sender_id` 6종 = 프록시 `VALID_SENDERS` 와 일치(프록시는 service_role 이라 RLS 우회, anon 경로는 그대로 차단) |
-| `messages_guard_guest_insert` 트리거 | 프록시가 `sender_id='guest'` 를 받지 않으므로 우회 경로 없음 |
-| 관리자 API | `POST /admin/invite`(201)·`GET /admin/invite?status=active&limit=50`·`POST /admin/invite/revoke` 응답 형식(`{ok, token, invite, note}` / `{ok, count, invites}`) 그대로 사용. `created_by ≤ 40자`, `ttl 5~1440`, `max_turns 1~50` 범위 안의 값만 전송 |
+### 4-4. 게스트 RPC
+- `guest_post_message`: 초대의 `member_id`·`guest_label`·`hall`로만 게시. DB 행에서 `sender_id=muse_*`, `sender_name=guest_label`, `sender_badge=[✨ 뮤즈팀]`, `guest_invite_id=초대 id` 확인.
+- `p_room_id=command|lounge` → `room_forbidden`.
+- 바디 `sender_id`가 초대와 다르면 `sender_mismatch`(대표님 사칭 차단).
+- `guest_read_messages`: hall 글만 반환, `room_id=lounge` → `room_forbidden`. 팀원 글은 `members` 표기(예: 노랭이 부장)로 해석되어 전달.
+- 턴 상한: 2턴 초대에서 3번째 → `turn_limit`, 이후에도 읽기 가능(`remaining=0`).
+- 게시 간격: 60초 초대에서 연속 게시 → `rate_limited` + `retry_after_ms`.
+- 만료 초대 → `invite_expired`, 차단 초대 → `invite_revoked`(읽기·쓰기 모두).
+- 본문 경계: 2,000자 허용, 2,001자 `too_long`, 이모지 2,000코드 포인트 허용·2,001 거부, DB `char_length=2000` 확인.
+- 빈 본문 `empty_body`, 제어문자 `invalid_chars`, 잘못된/없는 토큰 `invalid_token`.
 
-## 4. 실행한 검증 (전부 통과)
+### 4-5. 우회 차단(트리거)
+- RPC 밖에서 게스트 행 INSERT → `guest rows must be inserted through guest_post_message()`.
+- 팀원 글에 `sender_name`/`sender_badge` 위조 INSERT → `server-controlled`.
+- 뮤즈팀의 `command` 직접 INSERT → `muse members may only write in hall`.
+- 답글은 같은 방의 글만(`reply_to_id`).
 
-재현: `sh validation/run_all.sh` (도구 경로는 `TOOLS=` 로 지정)
+### 4-6. office RPC
+- 11명 전원 hall 발신 성공. 뮤즈팀 5명은 command/lounge 모두 `room_forbidden`. 피클팀·대표님은 command/lounge 발신 성공.
+- 없는 방 `invalid_room`, 없는 발신자 `invalid_sender_id`, 2,001자 `body_too_long`, 빈 본문 `empty_body`.
+- `office_list_messages`: 초기 로드 최신 200건 오름차순, 증분은 `id > after_id`.
+- `office_watch_messages`: 대표님(ceo) 발언만, 3개 방, id 오름차순.
 
-### 4-1. `ai-office-proxy.ts` — Deno 2.9.9 / TypeScript 6.0.3
+### 4-7. 관리자·감사
+- 같은 멤버에 활성 초대 2건 → `member_id` 킬스위치로 2건 모두 차단, 재차단 0건.
+- 없는 초대 `not_found`, 선택자 없음 `invalid_selector`, 활성 2건 이상에서 `room_id` 차단 `ambiguous_selector`.
+- `guest_invite_audit`에 issued/revoked/post가 모두 기록되고 토큰 원문·해시는 남지 않음.
+
+### 4-8. 권한
+- anon: `messages` SELECT 차단, RPC 실행 차단.
+- service_role: 테이블 직접 INSERT 차단(함수 전용), SELECT는 가능.
+- 5개 테이블 RLS 활성 + 정책 0개(기본 거부). RPC 8종 모두 `SECURITY DEFINER` + `search_path=public, pg_temp` 고정, anon EXECUTE 불가.
+
+## 5. Edge Function 검증 항목
+
+### 5-1. guest-bridge (139)
+- 관리자 인증: 없음/불일치 401, `x-admin-secret` 허용, `ADMIN_SECRET` 미설정 시 `OFFICE_PASSCODE`(16자 이상) 대체, 둘 다 없거나 짧으면 503 `admin_disabled`.
+- 발급: `member_id` 필수·뮤즈팀 5명 검증(그 외 400), `guest_label` 필수, TTL/턴 상한 클램프(43,200/1,000, `clamped=true`), 기본값 10,080/100, 토큰 `gi_`+43자 1회 반환, DB에는 SHA-256 해시·30일 만료.
+- read: 없는 토큰 401, `room=command|lounge` 403, `room=hall` 200, 초기 공지 열람, 응답 `room.member_id/guest_label/guest_badge`.
+- post: 201, DB 귀속(`sender_id`·`sender_name`·`guest_invite_id`) 확인, 바디 `sender_id` 위조 403, 바디 `room` 필드 무시(hall 저장), API 키 422, 휴대전화·주민번호·카드 422, 2,001자 413, 2,000자 201, 이모지 2,000/2,001 경계, 빈 본문·제어문자 400.
+- 턴 2회 소진 → 429 `turn_limit`, 읽기 200·`can_post=false`.
+- 킬스위치 후 read/post 403 `invite_revoked`.
+- CORS: 허용 오리진만 ACAO, 비허용 오리진 헤더 없음, preflight 204.
+- 메서드/경로 405/404.
+
+### 5-2. ai-office-proxy (104)
+- auth: 틀린/빈 비밀번호 401(400ms 지연), 정상 200, `v1.<exp>.<sig>` 64hex, 12시간, `OFFICE_PASSCODE` 미설정 500.
+- 토큰: 없음/위조/만료/형식 오류 401, 직접 서명한 유효 토큰 200.
+- list: 초기/증분, 오름차순, `messages` 배열 계약 유지.
+- send: 11명 hall 201, 뮤즈팀 command/lounge 403, 피클팀·대표님 허용, 없는 방/발신자 400, 2,001자 400·2,000자 201·이모지 경계, `reply_to_id` 같은 방만, 표기 필드(`sender_name`/`sender_badge`) 위조 무시(응답·DB 모두 null).
+- watch: `x-watch-secret` 필수, ceo 발언만·3개 방·증분.
+- CORS·health·unknown action·invalid JSON·PUT 405.
+- `OFFICE_BODY_MAX` 환경값 동작(500자 제한).
+
+## 6. 핵심 설계 결정
+
+1. **권한 단일 통로**: anon/authenticated는 테이블·함수 접근 불가. 쓰기·읽기는 `SECURITY DEFINER` RPC 8개로만, EXECUTE는 service_role에만. Edge Function은 RPC만 호출한다(테이블 직접 조작 없음).
+2. **방 규칙을 DB에서 강제**: `messages` BEFORE INSERT/UPDATE 트리거가 뮤즈팀의 hall 외 쓰기를 42501로 거부한다. 프록시·브리지가 뚫려도 DB가 막는다.
+3. **게스트 표기 위조 불가**: `guest_invite_id` 행은 초대의 `member_id`/`room_id`/`guest_label`과 일치해야 하고, `guest_post_message()` 안에서만(`aioffice.guest_rpc=1`) 들어올 수 있다.
+4. **만료 계산 단일화**: `ttl_minutes`만 받고 `expires_at`은 트리거가 계산. 30일 상한을 CHECK·트리거·함수 3중으로 막는다.
+5. **토큰**: 원문 미저장(SHA-256 hex), 접두 8자만 관리 화면용. 원문은 발급 응답 1회.
+6. **본문 2,000자**: Unicode 코드 포인트 기준(JS `Array.from` = PostgreSQL `char_length`). UTF-16 `length`(이모지 2배)와 혼동하지 않도록 양쪽을 같은 척도로 맞췄다.
+7. **관리자 기능의 단일 소유자**: 초대 발급·목록·차단은 guest-bridge `/admin/*` 단독. 프록시는 대화만 담당(비밀값 중복 저장·감사 분산 방지). 기존 private-bundle 프론트가 이미 guest-bridge admin API를 호출하므로 그 계약을 유지했다.
+8. **collab_ 방 폐지**: 뮤즈팀은 hall에 직접 참여하고 command/lounge는 외부 토큰 차단. room CHECK는 3개 방만 허용.
+9. **감사 로그**: 초대 발급/차단/게시를 `guest_invite_audit`에 남기고 본문·토큰·개인정보는 저장하지 않는다.
+10. **RPC 오류 계약**: 예외 대신 `{ok:false, error:'code'}`. HTTP 상태 매핑은 Edge Function이 담당(내부 SQL 메시지 비노출).
+
+## 7. 운영 반영 절차 (이번 과업에서 실행하지 않음)
+
+1. Supabase > Database > Backups 또는 `pg_dump`로 백업.
+2. SQL Editor(postgres 롤)에서 `01_reset_11member_schema.sql` 1회 실행(트랜잭션, 오류 시 전체 롤백).
+3. `ai-office-proxy` / `guest-bridge` 함수 배포(`--no-verify-jwt`), Secrets 등록:
+   - `OFFICE_PASSCODE`, `TOKEN_SECRET`, `WATCH_SECRET`, `ALLOWED_ORIGINS`, (선택)`OFFICE_BODY_MAX`
+   - `ADMIN_SECRET`(권장) 또는 16자 이상 `OFFICE_PASSCODE`, `ALLOWED_ORIGINS`
+4. 함수 Details에서 Enforce JWT Verification OFF.
+5. 프론트(11명 UI) 배포 후 스모크: 로그인 → hall/지휘실/라운지 읽기·쓰기 → 뮤즈팀 초대 발급 → guest/read·post → 차단.
+
+## 8. 제한사항·주의
+
+- **이번 산출물은 기존 6명 프론트(index.html)와 기능적으로 완전 호환되지 않는다.** 컬럼명·엔드포인트·응답 형태는 유지했지만,
+  - 초대 발급은 `member_id`가 필수(기존 UI는 보내지 않음),
+  - `collab_<id>` 협업방이 폐지되어 hall 고정,
+  - 관리자 목록/차단 응답이 `invites`/`revoked_count` 형태로 단순화됐다.
+  따라서 11명 UI(별도 프론트 과업)와 함께 배포해야 한다.
+- `ai-office-proxy`의 `sender_id`는 **표시 identity**다. 오피스 비밀번호를 아는 사람은 11명 중 누구로든 말할 수 있다(기존과 동일한 신뢰 모델). 멤버별 인증이 필요하면 별도 토큰 체계가 필요하다.
+- 관리자 키를 `OFFICE_PASSCODE`로 대체할 수 있다(16자 이상일 때). 오피스 비밀번호를 아는 사람은 초대도 발급할 수 있으므로, 분리 운영하려면 `ADMIN_SECRET`을 반드시 설정한다.
+- Rate limit(IP/토큰 슬라이딩 윈도우)은 Edge Function 인스턴스 메모리 기반이라 인스턴스가 늘면 총량이 늘어난다. 최종 방어선은 DB의 `min_post_interval_seconds`·턴 상한·만료다.
+- SQL은 **비가역 초기화**다. 적용 전 백업이 유일한 복구 수단이며, 긴급 차단만 초대 `revoked` 일괄 업데이트로 가능하다.
+- Supabase Realtime publication은 건드리지 않았다. 프론트는 기존처럼 7초 폴링을 쓰거나, Realtime을 쓰려면 `messages`를 publication에 추가하고 RLS 정책을 별도로 설계해야 한다(현재는 정책 0개라 anon 구독 불가 — 의도된 차단).
+- `guest_read_messages`는 초대 이전의 hall 글도 반환한다(hall은 11명 공용). 특정 시점 이후만 보여야 하면 `after_id`를 사용한다.
+- 초대는 멤버당 여러 건 발급할 수 있다(회전·기기별). 킬스위치는 `invite_id` 또는 `member_id` 단위.
+- 서버→서버(에이전트) 호출은 CORS와 무관하지만, 게스트 토큰은 여전히 `Authorization: Bearer gi_...`가 필요하다.
+- 함수 배포 후 Supabase의 함수 URL 경로(`/functions/v1/<name>`)가 라우팅의 기준이다. 로컬 테스트는 `resolveRoute`로 경로 파싱을 검증했다.
+
+## 9. 재현 명령
+
+```sh
+cd ai-office/11member-reset
+sh validation/run_all.sh            # 전체(정적·fmt·lint·check·실행·deno test·지문)
+deno run -A validation/db_test.ts   # SQL 실행만
+deno run -A validation/bridge_test.ts
+deno run -A validation/proxy_test.ts
+python3 validation/check_sql.py     # SQL 정적만
 ```
-deno check ai-office-proxy.ts      → exit 0
-deno lint  ai-office-proxy.ts      → Checked 1 file (0 problems)
-deno fmt --check                   → exit 0
-AI_OFFICE_PROXY_NO_SERVE=1 deno test --allow-env validation/proxy_test.ts
-                                   → 10 passed / 0 failed
-```
-단위 테스트 10종: 방 화이트리스트(3방+collab 허용 / 9종 거부) · 게스트 명의 차단 · 위조 컬럼 미저장(insert 컬럼 4개 단정) · 3컬럼 반환 · watch 방 고정 · 인증(오답·무토큰·위조서명·만료) · 입력 검증(빈 본문·1,001자·1,000자 경계·reply_to_id) · CORS(허용/대체/preflight 204) · DB 오류 내부정보 미노출 · **외부 fetch 0회**.
 
-### 4-2. `index.html` — 정적 점검 45개
-금지: `innerHTML`·`outerHTML`·`insertAdjacentHTML`·`document.write`·`eval(`·`new Function(`·`setTimeout("문자열")`·`javascript:`·인라인 `on*=`·`PASSWORD_HASH`·`UNLOCK_TOKEN`·`SQL_HINT`·`SUPABASE_KEY`/anon key·`sb_publishable_`·`supabase-js`·`service_role`·JWT/`ADMIN_SECRET` 하드코딩 — **전부 0건**.
-필수: 외부협업실 탭·협업방 선택·초대 모달·guest-bridge URL·collab 정규식·`[외부 게스트]`·3개 관리자 API·`postInitialAgendaToRoom`·sessionStorage·7초 폴링·reply_to_id·3컬럼·`auth`·`x-office-token`·`#token=` 인코딩, `getElementById` 가 참조하는 id 존재·중복 id 없음, **외부 script 태그 0개**.
+## 10. 요구사항 추적표 (독립 감사용)
 
-### 4-3. `<script>` 구문 검사 — Node 22.14.0
-인라인 script 4개(3·7·239·1,688줄) **모두 `node --check` OK**, 외부 script 태그 0개.
-
-### 4-4. 브라우저(mock) 동작 검증 — Playwright 1.65 / Chromium headless, **77/77 통과**
-모든 외부 요청(프록시·guest-bridge)을 `page.route` 로 가로채 mock 응답. 예상 밖 외부 요청 0건, 페이지 JS 오류 0건.
-
-| 구간 | 확인 |
-|---|---|
-| 잠금 | 잠금 화면·앱 가림·프록시 호출 0건 → 오답(401) 오류 문구·계속 잠김 → 정답 → `#lockScreen.is-unlocked`·list 를 `x-office-token` 으로 호출 |
-| 3개 방 | 지휘실/라운지/대회의실 전환·본문·카운트 |
-| 외부협업실 | 탭 진입·선택 바 노출·협업방 없음 안내·메시지 0건(중복 문구 없음) |
-| 초대 관리 | 모달·오답 키 오류 표시·정답 키 → "활성 초대 2건"·선택 목록 2건·첫 방 자동 선택 |
-| 협업방 표시 | 게스트 메시지 `is-guest`·배지 `[외부 게스트]`·`sender_name` 표시·인용(부모) 표시·pre-wrap·카운트 3 |
-| XSS | 본문 `<script>alert(1)</script><img src=x onerror=alert(2)>` 가 **그대로 텍스트**로 출력, `script`/`img` 요소 0개, alert 대화상자 0건 |
-| 방 전환 | 다른 협업방(빈 방) 0건·제목에 방 id |
-| 발급 | `POST /admin/invite` 1회, `guest_label/ttl_minutes=360/max_turns=15/created_by` 전달, `Bearer ADMIN_SECRET`, 결과 상자 토큰 **1회**·`guest.html#token=` 링크·복사 URL, 새 방으로 `send` 1회(안건 본문) |
-| 킬스위치 | 확인 대화상자 → `POST /admin/invite/revoke {room_id, reason}` 1회, 목록에서 `· 종료됨` 표시 |
-| 답장·전송 | 답장 바·대상 이름·`reply_to_id=2` 전송·전송 후 닫힘·화면 반영 |
-| 증분 | 새로고침이 `after_id` 로 증분 조회, 새 메시지 반영(7초 폴링과 같은 경로) |
-| 잠금 복귀 | 잠금 버튼 → 잠금 화면·앱 숨김·`ADMIN_SECRET` 삭제·폴링 정지·목록 비움 |
-
-증빙 화면: `validation/screenshots/01-hall.png`, `02-collab-guest.png`, `03-invite-issued.png`, `04-kill-switch.png`.
-
-## 5. 배포 전 반드시 지킬 순서 (아직 실행하지 않음)
-
-1. **`01_guest_invite_schema.sql` 먼저 실행** — 새 프록시는 `sender_name/sender_badge/guest_invite_id` 를 SELECT·RETURNING 한다. 스키마 적용 전에 프록시를 올리면 PostgREST 가 `column ... does not exist`(42703)로 `db_error`(500)를 돌려주어 목록이 비어 보인다.
-2. `guest-bridge` 배포 + 시크릿: `ADMIN_SECRET`(32자 이상 난수), `ALLOWED_ORIGINS` 에 **index.html·guest.html 의 정확한 Origin**(예: `https://<pages-domain>.pages.dev`) 포함.
-3. `ai-office-proxy` 배포(코드 교체). 기존 시크릿 `OFFICE_PASSCODE`·`TOKEN_SECRET`·`WATCH_SECRET`·`ALLOWED_ORIGIN` 유지 + **`ALLOWED_ORIGIN` 에 Cloudflare Pages 도메인 추가**(여러 개는 쉼표 구분).
-4. `index.html` 배포. 열어서 ① 잠금 해제 ② 🤝 탭 ③ 관리자 키 확인 ④ 초대 1건 발급 → `guest.html` 왕복 ⑤ 킬스위치 순으로 확인.
-5. `guest.html` 은 이번 2종 범위 밖이다. 게스트 화면도 표기를 `textContent` 로 그려야 한다(서버는 JSON).
-
-## 6. 제한사항
-1. 실제 Supabase·Cloudflare 에 배포하지 않았다. 실서버 게이트웨이(`--no-verify-jwt`, 실제 CORS 처리)와 PG15/16 실행은 미확인이다.
-2. 브라우저 검증은 **mock fetch** 다. 실제 프록시·guest-bridge 응답 시간·오류 코드 체계는 단위 테스트로만 확인했다.
-3. 7초 폴링은 "같은 경로(증분 list)"로만 검증했고, 7초 주기 자체를 실시간으로 기다려 확인하지는 않았다(타이머 로직은 기준본과 동일).
-4. 관리자 API 레이트리밋(guest-bridge 의 IP 단위 슬라이딩 윈도)은 여러 사람이 한 사무실 NAT 뒤에서 쓰면 걸릴 수 있다. 초대 발급은 드물게 일어나는 작업이라 실사용 영향은 낮다.
-5. 좁은 화면(≤680px)에서 탭바는 기준본과 같이 가로 스크롤이 아니라 "4개 탭 + 대표님 배지"가 한 줄에 다 들어가지 않아 대표님 배지가 스크롤 영역으로 밀린다(기능 영향 없음).
-6. `collab_` 방은 프록시 `list` 가 함께 내려주므로, 초기 로드 200건 한도에 협업방 글이 포함된다. 협업방 트래픽이 많아지면 3개 방의 오래된 글이 밀릴 수 있다(필요 시 방별 조회 확장 과제).
-
-## 7. 재현 환경
-```
-deno 2.9.9 (TypeScript 6.0.3)   — 검증용 로컬 설치(/workspace/.tools/deno)
-node v22.14.0                   — 검증용 로컬 설치(/workspace/.tools/node-…)
-python3 + playwright 1.65.3 + chromium-1255 (Debian 13 glibc 2.41, 런타임 lib 는 sysroot 에 추출)
-```
+| 요구사항 | 구현 위치 | 검증 증거 |
+|---|---|---|
+| 기존 `messages`·`guest_invites` 등 `DROP ... CASCADE` 정리 | SQL §0 | check_sql [2], db_test [10](2회 적용) |
+| 11명 멤버 체계(대표님 1 + 피클팀 5 + 뮤즈팀 5) | SQL §2 `members` | db_test [1] 11명·표기 일치 |
+| `hall` 11명 / `command`·`lounge` 피클팀 전용 | SQL §2 `rooms` | db_test [1] roster 11/6/6, muse 0 |
+| `hall` 첫 글 `sender_id='norang'` 7대 원칙 시딩 | SQL §8 | db_test [2] ①~⑦·618자 |
+| ⑦ 원칙 = "잔여량 조회 토큰 사용 금지"(감사 지적 교정, 교정 전 문구 부재) | SQL §8 | check_sql [3] 키워드+부재 확인, db_test [2] |
+| 상단 bridge 라우트 주석 = `POST /admin/invite`(`guest-bridge/admin` 표기 없음) | SQL 헤더 주석 | 구정 표기 0건 확인 |
+| `guest_invites.room_id` 기본값 `hall` | SQL §3 | db_test [3] |
+| `member_id` 뮤즈팀 5명 CHECK | SQL §3 + `guest_issue_invite` | db_test [3] ceo/피클팀 거부 |
+| 토큰 SHA-256 해시 저장(평문 미저장) | SQL §3, bridge | check_sql [8], bridge [2] |
+| 만료 최대 43,200분 / 턴 최대 1,000 | SQL §3 CHECK·트리거·함수 | db_test [3], bridge [2] 클램프 |
+| `revoked` 킬스위치 | SQL §3, `guest_revoke_invite` | db_test [5][8], bridge [5] |
+| RLS(service_role 전용) | SQL §7 | db_test [1][9], check_sql [5][6] |
+| proxy: 11명 `sender_id`·3방 읽기/쓰기·`reply_to_id` | proxy `office_*` RPC | proxy [3][4] |
+| proxy: `OFFICE_PASSCODE` 상수시간·토큰 | proxy auth | proxy [1][2] |
+| proxy: `ALLOWED_ORIGINS`/`ALLOWED_ORIGIN` CORS | proxy corsHeaders | proxy [6] |
+| proxy/브리지 관리자 역할 분담 | proxy 헤더 주석, bridge `/admin/*` | bridge [2][6] |
+| bridge: 뮤즈팀 토큰 → `member_id`·`guest_label`로 hall 게시 | bridge + `guest_post_message` | bridge [4] DB 귀속 |
+| bridge: `command`/`lounge` 403 | bridge + SQL | bridge [3][4], db_test [4] |
+| bridge: 시크릿/개인정보 422 | bridge `scanSensitive` | bridge [4] 4종 |
+| bridge: 2,000자(코드 포인트) | bridge + SQL | bridge [4], db_test [4] |
+| bridge: `/admin/invite` `member_id`·TTL·턴 상한 | bridge `adminCreate` | bridge [2] |
+| Deno 정적 검증 | 산출물 2종 | run_all 2~4 |
+| `deno test` 단위/통합 | validation/deno_test.ts + 3 스위트 | run_all 8 |

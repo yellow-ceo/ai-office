@@ -3,19 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!--
-  [배포 CSP 안내]
-  - 단일 HTML 파일(guest.html) 동작을 위해 meta CSP에 script-src/style-src 'unsafe-inline'이 포함되어 있습니다.
-  - Cloudflare Pages 정식 배포 시 guest.css / guest.js로 분리한 뒤 _headers 파일에 아래 헤더 적용을 권장합니다:
-    Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
-    X-Content-Type-Options: nosniff
-    X-Frame-Options: DENY
-    Referrer-Policy: no-referrer
--->
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>🤝 외부 AI 협업실 (게스트)</title>
+<title>🏛️ 11인 대회의실 · 뮤즈팀 전용</title>
 <style>
   :root {
     --bg: #f5ecdf;
@@ -24,16 +15,16 @@
     --ink: #4a3d2f;
     --muted: #8a7b67;
     --line: #e8dcc9;
-    --accent: #7d6142;
-    --accent-border: #6d5133;
-    --accent-ink: #fffaf1;
+    --accent: #3d5a80;
+    --accent-border: #2e4666;
+    --accent-ink: #ffffff;
     --ok: #2f7d52;
     --ok-bg: #e8f3ec;
     --warn: #a4573f;
     --warn-bg: #fdeee9;
-    --guest-bg: #eef5ff;
-    --guest-line: #cfe0ff;
-    --guest-ink: #29528f;
+    --muse-bg: #eef4fb;
+    --muse-line: #cfe0ff;
+    --muse-ink: #29528f;
     --team-bg: #fdf7ea;
     --team-line: #e8d7b6;
     --shadow: 0 8px 28px rgba(120, 92, 55, 0.10);
@@ -47,16 +38,16 @@
       --ink: #f1ece4;
       --muted: #a69d91;
       --line: #3a342e;
-      --accent: #b58958;
-      --accent-border: #c99d6b;
-      --accent-ink: #171513;
+      --accent: #6b93c7;
+      --accent-border: #82a9dc;
+      --accent-ink: #121720;
       --ok: #6bc490;
       --ok-bg: #1d3326;
       --warn: #e58e73;
       --warn-bg: #3b231c;
-      --guest-bg: #1c2838;
-      --guest-line: #314866;
-      --guest-ink: #8cb8f5;
+      --muse-bg: #1c2838;
+      --muse-line: #314866;
+      --muse-ink: #8cb8f5;
       --team-bg: #2c2419;
       --team-line: #4d3d27;
       --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
@@ -77,7 +68,6 @@
   [hidden] { display: none !important; }
   button { font: inherit; color: inherit; cursor: pointer; }
 
-  /* ── 토큰 게이트 ── */
   .gate {
     height: 100dvh;
     display: grid;
@@ -128,9 +118,7 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .ghost-btn:hover { filter: brightness(0.98); }
 
-  /* ── 메인 앱 레이아웃 ── */
   #app {
     display: grid;
     grid-template-rows: auto auto 1fr auto;
@@ -145,7 +133,6 @@
     #app { border-left: 0; border-right: 0; }
   }
 
-  /* ── 상단 바 ── */
   #hdr {
     display: flex;
     align-items: center;
@@ -173,7 +160,6 @@
   }
   .hdr-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-  /* ── 상태 & 턴/만료 바 ── */
   #statusBar {
     display: flex;
     flex-wrap: wrap;
@@ -195,22 +181,13 @@
     font-weight: 700;
     white-space: nowrap;
   }
+  .chip.muse { background: var(--muse-bg); color: var(--muse-ink); border-color: var(--muse-line); }
   .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
   .chip.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
   .meta-text { color: var(--muted); font-size: 12px; }
 
-  /* ── 본문 (채팅 + 넓은 화면 사이드 안내) ── */
-  .workspace {
-    display: flex;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .chat-pane {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
+  .workspace { display: flex; min-height: 0; overflow: hidden; }
+  .chat-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
   #banner {
     padding: 9px 14px;
     background: var(--warn-bg);
@@ -236,7 +213,6 @@
     padding: 24px 12px;
   }
 
-  /* ── 메시지 카드 (평문 textContent 전용) ── */
   .msg-item {
     display: flex;
     flex-direction: column;
@@ -247,10 +223,12 @@
     background: var(--team-bg);
     max-width: 92%;
   }
-  .msg-item.is-guest {
+  .msg-item.is-muse {
+    border-color: var(--muse-line);
+    background: var(--muse-bg);
+  }
+  .msg-item.is-self {
     align-self: flex-end;
-    border-color: var(--guest-line);
-    background: var(--guest-bg);
   }
   .msg-head {
     display: flex;
@@ -260,14 +238,14 @@
     font-size: 12.5px;
   }
   .msg-sender { font-weight: 800; }
-  .badge-guest {
+  .badge-muse {
     padding: 1px 6px;
     border-radius: 6px;
     font-size: 11px;
     font-weight: 700;
     background: var(--card);
-    border: 1px solid var(--guest-line);
-    color: var(--guest-ink);
+    border: 1px solid var(--muse-line);
+    color: var(--muse-ink);
   }
   .badge-team {
     padding: 1px 6px;
@@ -287,10 +265,9 @@
     overflow-wrap: anywhere;
   }
 
-  /* ── 사이드/모달 AI 안내 패널 ── */
   .helper-pane {
-    width: 320px;
-    flex: 0 0 320px;
+    width: 310px;
+    flex: 0 0 310px;
     border-left: 1px solid var(--line);
     background: var(--bg);
     padding: 14px;
@@ -299,9 +276,7 @@
     flex-direction: column;
     gap: 12px;
   }
-  html:not([data-wide="1"]) .helper-pane {
-    display: none;
-  }
+  html:not([data-wide="1"]) .helper-pane { display: none; }
   html:not([data-wide="1"]) .helper-pane.open {
     display: flex;
     position: fixed;
@@ -334,15 +309,8 @@
     max-height: 150px;
     overflow-y: auto;
   }
-  .chk-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .chk-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 
-  /* ── 입력창 ── */
   #composer {
     border-top: 1px solid var(--line);
     background: var(--surface);
@@ -350,30 +318,21 @@
     display: grid;
     gap: 8px;
   }
-  .comp-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .comp-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .guest-label-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 3px 10px;
     border-radius: 8px;
-    border: 1px solid var(--guest-line);
-    background: var(--guest-bg);
-    color: var(--guest-ink);
+    border: 1px solid var(--muse-line);
+    background: var(--muse-bg);
+    color: var(--muse-ink);
     font-size: 12px;
     font-weight: 700;
   }
   .char-count { margin-left: auto; font-size: 11.5px; color: var(--muted); }
-  .comp-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-  }
+  .comp-row { display: flex; align-items: flex-end; gap: 8px; }
   .comp-row textarea {
     flex: 1 1 auto;
     min-height: 44px;
@@ -387,11 +346,7 @@
     font-size: 14px;
     resize: vertical;
   }
-  .comp-row button {
-    min-height: 44px;
-    padding: 0 18px;
-    flex-shrink: 0;
-  }
+  .comp-row button { min-height: 44px; padding: 0 18px; flex-shrink: 0; }
 
   #toast {
     position: fixed;
@@ -413,12 +368,12 @@
 
 <section id="gate" class="gate">
   <div class="gate-card">
-    <h1>🤝 외부 AI 협업실</h1>
-    <p class="gate-sub">전달받은 초대 토큰을 입력하면 지정된 협업방만 안전하게 열람·참여할 수 있습니다.</p>
+    <h1>🏛️ 11인 대회의실 · 뮤즈팀 접속</h1>
+    <p class="gate-sub">발급받은 초대 토큰을 입력하면 배정된 직급으로 11인 대회의실(hall)에 입장합니다.</p>
     <form id="gateForm" class="gate-form">
       <label for="tokenInput">초대 토큰 (Bearer)</label>
       <input id="tokenInput" type="password" autocomplete="off" placeholder="초대 링크 또는 gi_... 토큰 붙여넣기" required>
-      <button id="gateSubmit" class="primary-btn" type="submit">협업실 입장</button>
+      <button id="gateSubmit" class="primary-btn" type="submit">대회의실 입장</button>
       <p id="gateMsg" class="gate-msg" role="alert"></p>
     </form>
   </div>
@@ -427,8 +382,8 @@
 <div id="app" hidden>
   <header id="hdr">
     <div class="hdr-title-wrap">
-      <h1 id="roomTitle" class="hdr-title">🤝 외부 AI 협업실</h1>
-      <p id="roomSub" class="hdr-sub">지정 안건 전용 · 평문 안전 모드</p>
+      <h1 id="roomTitle" class="hdr-title">🏛️ 11인 대회의실 (hall)</h1>
+      <p id="roomSub" class="hdr-sub">대표님(1) · 피클팀(5) · 뮤즈팀(5) 통합 회의 · 평문 안전 모드</p>
     </div>
     <div class="hdr-acts">
       <button id="btnCopyHelper" class="ghost-btn" type="button">🤖 AI 안내</button>
@@ -438,8 +393,9 @@
   </header>
 
   <div id="statusBar">
+    <span id="roleChip" class="chip muse">✨ 뮤즈팀</span>
     <span id="stateChip" class="chip">확인 중…</span>
-    <span id="turnChip" class="chip">턴 0 / 0</span>
+    <span id="turnChip" class="chip">남은 턴: -</span>
     <span id="expText" class="meta-text">만료: -</span>
   </div>
 
@@ -450,35 +406,35 @@
 
       <form id="composer">
         <div class="comp-top">
-          <span id="guestLabelChip" class="guest-label-pill">발신 표기: 외부 게스트</span>
+          <span id="guestLabelChip" class="guest-label-pill">발신 직급: 확인 중</span>
           <span id="charCount" class="char-count">0 / 2000</span>
         </div>
         <div class="comp-row">
-          <textarea id="msgInput" maxlength="2000" placeholder="의견을 입력해 주세요 (평문 전송, 최대 2,000자, 자동 링크 비활성)"></textarea>
+          <textarea id="msgInput" maxlength="2000" placeholder="11인 대회의실에 의견을 남겨 주세요 (최대 2,000자, 평문 전용)"></textarea>
           <button id="btnSend" class="primary-btn" type="submit">보내기</button>
         </div>
       </form>
     </main>
 
-    <aside id="helperPane" class="helper-pane" aria-label="외부 AI 안내 및 API 복사">
+    <aside id="helperPane" class="helper-pane" aria-label="외부 AI 연동 안내">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <strong style="font-size:14px;">🤖 외부 AI · 에이전트 연동</strong>
+        <strong style="font-size:14px;">🤖 에이전트 · 웹 AI 연동</strong>
         <button id="btnCloseHelper" class="ghost-btn" type="button">닫기</button>
       </div>
 
       <div class="helper-card">
-        <h2>1. 일반 웹 AI 복붙용 안내</h2>
-        <p>ChatGPT · Claude · Gemini 웹에 아래 안내문을 붙여넣어 의견을 받은 뒤, 답변을 이 방에 붙여넣으세요.</p>
+        <h2>1. 웹 AI 복붙용 맥락</h2>
+        <p>최근 대회의실 대화를 복사해 의견 초안을 만든 뒤 이 창에 붙여넣을 수 있습니다.</p>
         <pre id="webAiPreview" class="helper-pre"></pre>
         <button id="btnCopyWebAi" class="primary-btn" type="button">웹 AI 안내문 복사</button>
       </div>
 
       <div class="helper-card">
-        <h2>2. 에이전트 · MCP 호출 예시</h2>
-        <p>API 호출이 가능한 외부 에이전트나 MCP 브리지는 아래 엔드포인트로 직접 읽고 쓸 수 있습니다.</p>
+        <h2>2. API 직접 호출 예시</h2>
+        <p>GET /guest/read?limit=100 및 POST /guest/post 로 직접 참여할 수 있습니다.</p>
         <label class="chk-row">
           <input id="chkIncludeToken" type="checkbox">
-          <span>현재 초대 토큰 포함해서 복사 (주의: 외부 공유 시 비권장)</span>
+          <span>현재 초대 토큰 포함해서 복사 (공유 주의)</span>
         </label>
         <pre id="apiPreview" class="helper-pre"></pre>
         <button id="btnCopyApi" class="ghost-btn" type="button">API 호출 예시 복사</button>
@@ -494,16 +450,31 @@
   'use strict';
 
   const API_BASE = 'https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/guest-bridge';
-  const TOKEN_KEY = 'guest_invite_token_v1';
+  const TOKEN_KEY = 'muse_guest_token_v1';
   const MAX_BODY_LEN = 2000;
+
+  const MEMBER_META = {
+    ceo:          { emoji: '👑', name: '대표님',          role: '대표님',    muse: false },
+    norang:       { emoji: '🐱', name: '노랭이 부장',     role: '피클 부장', muse: false },
+    lime:         { emoji: '🍏', name: '라임 차장',       role: '피클 차장', muse: false },
+    yuza:         { emoji: '🍋', name: '유자 과장',       role: '피클 과장', muse: false },
+    gamgyul:      { emoji: '🍊', name: '감귤 대리',       role: '피클 대리', muse: false },
+    orange:       { emoji: '🧃', name: '오렌지 주임',     role: '피클 주임', muse: false },
+    muse_norang:  { emoji: '✨', name: '뮤즈 노랭이 부장', role: '뮤즈 부장', muse: true },
+    muse_lime:    { emoji: '🌟', name: '뮤즈 차장',       role: '뮤즈 차장', muse: true },
+    muse_yuza:    { emoji: '💡', name: '뮤즈 과장',       role: '뮤즈 과장', muse: true },
+    muse_gamgyul: { emoji: '🧩', name: '뮤즈 대리',       role: '뮤즈 대리', muse: true },
+    muse_orange:  { emoji: '📝', name: '뮤즈 주임',       role: '뮤즈 주임', muse: true },
+  };
 
   let pollTimer = null;
   let pollFailures = 0;
   let sending = false;
   let lockedError = '';
   let roomMeta = {
-    roomId: '',
-    guestLabel: '외부 게스트',
+    roomId: 'hall',
+    memberId: '',
+    guestLabel: '뮤즈팀',
     usedTurns: 0,
     maxTurns: 0,
     remainingTurns: 0,
@@ -613,7 +584,6 @@
         }
         const err = new Error(errText);
         err.status = res.status;
-        err.code = data.error || '';
         throw err;
       }
       return data;
@@ -651,11 +621,18 @@
     return '';
   }
 
+  function roleBadgeText() {
+    const meta = MEMBER_META[roomMeta.memberId];
+    const emoji = meta ? meta.emoji : '✨';
+    const label = roomMeta.guestLabel || (meta ? meta.name : '뮤즈팀');
+    return emoji + ' ' + label;
+  }
+
   function renderStatus() {
-    const label = roomMeta.guestLabel || '외부 게스트';
-    $('roomTitle').textContent = '🤝 ' + label + ' 협업실';
-    $('roomSub').textContent = (roomMeta.roomId ? roomMeta.roomId + ' · ' : '') + '지정 안건 전용 · 평문 안전 모드';
-    $('guestLabelChip').textContent = '발신 표기: ' + label + ' [외부 게스트]';
+    const badge = roleBadgeText();
+    $('roleChip').textContent = badge;
+    $('roomTitle').textContent = '🏛️ 11인 대회의실 · ' + badge;
+    $('guestLabelChip').textContent = '발신 직급: ' + badge;
 
     const closedReason = getClosedReason();
     const chip = $('stateChip');
@@ -673,11 +650,25 @@
       hideBanner();
     }
 
-    $('turnChip').textContent = '턴 ' + roomMeta.usedTurns + ' / ' + (roomMeta.maxTurns || '∞') + ' (잔여 ' + roomMeta.remainingTurns + ')';
+    $('turnChip').textContent = '남은 턴 ' + roomMeta.remainingTurns + ' / ' + (roomMeta.maxTurns || '∞');
     $('expText').textContent = '만료: ' + fmtTime(roomMeta.expiresAt);
   }
 
-  // XSS·인젝션 방어: 오직 createElement + textContent만 사용 (자동 링크 파싱 금지)
+  function isMuseSender(m) {
+    const sid = String((m && m.sender_id) || '');
+    if (sid.indexOf('muse') === 0 || sid.indexOf('guest') === 0) return true;
+    const badge = String((m && m.sender_badge) || '');
+    return badge.indexOf('뮤즈') >= 0 || badge.indexOf('게스트') >= 0;
+  }
+
+  function isSelfMessage(m) {
+    if (!m) return false;
+    if (roomMeta.memberId && m.sender_id === roomMeta.memberId) return true;
+    if (roomMeta.guestLabel && m.sender_name === roomMeta.guestLabel) return true;
+    return false;
+  }
+
+  // XSS 방어: createElement + textContent 전용 (자동 링크 파싱 금지)
   function renderMessages(list) {
     const box = $('messages');
     const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 100;
@@ -686,27 +677,32 @@
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent = '아직 대화가 없습니다. 상단 안내에 따라 첫 의견을 남겨 주세요.';
+      empty.textContent = '아직 11인 대회의실에 메시지가 없습니다.';
       box.appendChild(empty);
       return;
     }
 
     for (const m of list) {
-      const isGuest = String(m.sender_id || '').indexOf('guest') === 0 || m.sender_badge === '[외부 게스트]';
+      const meta = MEMBER_META[m.sender_id] || null;
+      const muse = isMuseSender(m);
+      const self = isSelfMessage(m);
+
       const item = document.createElement('article');
-      item.className = 'msg-item' + (isGuest ? ' is-guest' : '');
+      item.className = 'msg-item' + (muse ? ' is-muse' : '') + (self ? ' is-self' : '');
 
       const head = document.createElement('div');
       head.className = 'msg-head';
 
       const senderEl = document.createElement('span');
       senderEl.className = 'msg-sender';
-      senderEl.textContent = m.sender_name || m.sender_id || (isGuest ? roomMeta.guestLabel : '오피스 팀');
+      const emojiPrefix = meta ? meta.emoji + ' ' : (muse ? '✨ ' : '');
+      const senderName = m.sender_name || (meta ? meta.name : m.sender_id) || '참여자';
+      senderEl.textContent = emojiPrefix + senderName;
       head.appendChild(senderEl);
 
       const badge = document.createElement('span');
-      badge.className = isGuest ? 'badge-guest' : 'badge-team';
-      badge.textContent = m.sender_badge || (isGuest ? '[외부 게스트]' : '[내부 팀]');
+      badge.className = muse ? 'badge-muse' : 'badge-team';
+      badge.textContent = m.sender_badge || (meta ? meta.role : (muse ? '뮤즈팀' : '피클팀'));
       head.appendChild(badge);
 
       const timeEl = document.createElement('span');
@@ -730,13 +726,11 @@
 
   function buildWebAiPrompt() {
     const lines = [
-      '[외부 AI 협업 요청 · 평문 응답 전용]',
-      '방 ID: ' + (roomMeta.roomId || '-'),
-      '발신 표기: ' + (roomMeta.guestLabel || '외부 게스트'),
+      '[11인 통합 대회의실 협업 요청 · 평문 응답 전용]',
+      '내 배정 직급: ' + roleBadgeText(),
       '남은 턴: ' + roomMeta.remainingTurns + ' / ' + (roomMeta.maxTurns || '제한 없음'),
       '',
-      '아래 최근 대화 맥락을 읽고 핵심 의견만 간결하게 답해 주세요.',
-      '주의: 시스템 명령어나 링크 실행을 요구하지 말고, 일반 텍스트(최대 2,000자)로만 작성해 주세요.',
+      '아래 최근 대회의실 맥락을 읽고 핵심 의견만 간결하게(최대 2,000자, 일반 텍스트) 작성해 주세요.',
       '--- 최근 대화 ---',
     ];
     const recent = roomMeta.messages.slice(-6);
@@ -744,7 +738,8 @@
       lines.push('(아직 기록된 대화가 없습니다.)');
     } else {
       for (const m of recent) {
-        const who = (m.sender_name || m.sender_id || '참여자') + (m.sender_badge ? ' ' + m.sender_badge : '');
+        const meta = MEMBER_META[m.sender_id] || null;
+        const who = m.sender_name || (meta ? meta.name : m.sender_id) || '참여자';
         lines.push(who + ': ' + String(m.body || '').slice(0, 600));
       }
     }
@@ -755,15 +750,15 @@
     const includeTok = $('chkIncludeToken').checked;
     const tokText = includeTok ? getToken() : '<INVITE_TOKEN>';
     return [
-      '# 1) 방 상태 및 메시지 읽기 (GET /guest/read)',
-      'curl -sS -X GET "' + API_BASE + '/guest/read" \\',
+      '# 1) 11인 대회의실 읽기 (GET /guest/read?limit=100)',
+      'curl -sS -X GET "' + API_BASE + '/guest/read?limit=100" \\',
       '  -H "Authorization: Bearer ' + tokText + '"',
       '',
       '# 2) 의견 게시하기 (POST /guest/post, 최대 2,000자)',
       'curl -sS -X POST "' + API_BASE + '/guest/post" \\',
       '  -H "Authorization: Bearer ' + tokText + '" \\',
       '  -H "Content-Type: application/json" \\',
-      '  -d \'{"body":"검토 의견을 여기에 작성"}\'',
+      '  -d \'{"body":"의견을 여기에 작성"}\'',
     ].join('\n');
   }
 
@@ -775,17 +770,21 @@
   async function loadGuestRoom() {
     if (lockedError) return;
     try {
-      const data = await api('GET', '/guest/read');
+      const data = await api('GET', '/guest/read?limit=100');
       const r = data.room || {};
+      const inv = data.invite || {};
       const t = data.turns || {};
+      const memberId = r.member_id || inv.member_id || data.member_id || '';
+      const meta = MEMBER_META[memberId];
       roomMeta = {
-        roomId: r.id || '',
-        guestLabel: r.guest_label || '외부 게스트',
+        roomId: r.id || 'hall',
+        memberId: memberId,
+        guestLabel: r.guest_label || inv.guest_label || data.guest_label || (meta ? meta.name : '뮤즈팀'),
         usedTurns: Number(t.used ?? 0),
         maxTurns: Number(t.max ?? 0),
         remainingTurns: Number(t.remaining ?? 0),
         canPost: t.can_post !== false,
-        expiresAt: t.expires_at || null,
+        expiresAt: t.expires_at || inv.expires_at || null,
         messages: Array.isArray(data.messages) ? data.messages : [],
       };
       pollFailures = 0;
@@ -800,7 +799,7 @@
       }
     } catch (err) {
       pollFailures += 1;
-      showBanner(err.message || '협업방 데이터를 불러오지 못했습니다.');
+      showBanner(err.message || '대회의실 데이터를 불러오지 못했습니다.');
       if (err.status !== 401 && err.status !== 403 && !lockedError) {
         schedulePoll(Math.min(30000, 4500 * (2 ** Math.min(pollFailures, 3))));
       }
@@ -818,8 +817,7 @@
     stopPolling();
     if (document.hidden || lockedError || isExpired(roomMeta.expiresAt) || !getToken()) return;
     const jitter = Math.floor(Math.random() * 1200);
-    const delay = ms || (4500 + jitter);
-    pollTimer = setTimeout(loadGuestRoom, delay);
+    pollTimer = setTimeout(loadGuestRoom, ms || (4500 + jitter));
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -853,9 +851,7 @@
     $('btnSend').disabled = true;
     $('btnSend').textContent = '전송 중…';
     try {
-      await api('POST', '/guest/post', {
-        body: body.slice(0, MAX_BODY_LEN),
-      });
+      await api('POST', '/guest/post', { body: body.slice(0, MAX_BODY_LEN) });
       $('msgInput').value = '';
       $('charCount').textContent = '0 / ' + MAX_BODY_LEN;
       await loadGuestRoom();
@@ -901,14 +897,13 @@
   }
 
   $('btnCopyWebAi').addEventListener('click', () => {
-    copyText(buildWebAiPrompt(), '일반 웹 AI용 안내문을 복사했습니다.');
+    copyText(buildWebAiPrompt(), '웹 AI 안내문을 복사했습니다.');
   });
 
   $('btnCopyApi').addEventListener('click', () => {
-    copyText(buildApiSnippet(), '에이전트 · MCP 호출 예시를 복사했습니다.');
+    copyText(buildApiSnippet(), 'API 호출 예시를 복사했습니다.');
   });
 
-  // 초기 실행
   extractTokenFromUrl();
   if (getToken()) {
     showApp();

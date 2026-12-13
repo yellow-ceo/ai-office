@@ -1,27 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>🏢 황도연 대표님 AI 오피스</title>
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>🏢 황도연 대표님 AI 오피스 · 11인 통합 대회의실</title>
 <style>
   :root{
-    --cream:        #f5ecdf;
-    --cream-deep:   #f0e5d4;
-    --paper:        #fffdf7;
-    --paper-soft:   #fdfaf2;
-    --line:         #e8dcc9;
-    --line-soft:    #f0e6d7;
-    --ink:          #4a3d2f;
-    --ink-2:        #6d5f4e;
-    --muted:        #a2947f;
-    --muted-2:      #b9ab96;
-    --brown:        #7d6142;
-    --tan:          #f2e4cf;
-    --green:        #6b8a52;
-    --green-bg:     #eaf0dc;
-    --shadow:       0 18px 50px rgba(120, 92, 55, .10);
-    --radius:       18px;
+    --cream: #f5ecdf;
+    --cream-deep: #f0e5d4;
+    --paper: #fffdf7;
+    --paper-soft: #fdfaf2;
+    --line: #e8dcc9;
+    --line-soft: #f0e6d7;
+    --ink: #4a3d2f;
+    --ink-2: #6d5f4e;
+    --muted: #a2947f;
+    --muted-2: #b9ab96;
+    --brown: #7d6142;
+    --tan: #f2e4cf;
+    --green: #6b8a52;
+    --green-bg: #eaf0dc;
+    --muse: #3d5a80;
+    --muse-bg: #eef4fb;
+    --muse-line: #d4e2f4;
+    --shadow: 0 18px 50px rgba(120, 92, 55, .10);
+    --radius: 18px;
   }
 
   *{box-sizing:border-box}
@@ -30,7 +36,7 @@
     margin:0;
     padding:20px;
     font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
-                "Noto Sans KR", "Noto Sans CJK KR", "Segoe UI", Roboto, sans-serif;
+      "Noto Sans KR", "Noto Sans CJK KR", "Segoe UI", Roboto, sans-serif;
     color:var(--ink);
     background:
       radial-gradient(1100px 520px at 50% -12%, #fffaef 0%, rgba(255,250,239,0) 62%),
@@ -43,10 +49,11 @@
   button{font:inherit;color:inherit;cursor:pointer}
   h1,h2,h3,p,ul{margin:0}
   ul{list-style:none;padding:0}
+  [hidden]{display:none !important}
 
   /* ── 앱 프레임 ───────────────────────────── */
   .app{
-    max-width:1240px;
+    max-width:1280px;
     height:calc(100vh - 40px);
     height:calc(100dvh - 40px);
     min-height:560px;
@@ -119,6 +126,11 @@
     background:#7fa25e;
     box-shadow:0 0 0 3px rgba(127,162,94,.16);
   }
+  .status.is-warn{background:#f8efdf;color:#a3803f;border-color:#ecdcbf}
+  .status.is-warn i{background:#d9a84e;box-shadow:0 0 0 3px rgba(217,168,78,.16)}
+  .status.is-error{background:#f8e8e3;color:#a4573f;border-color:#eed3cb}
+  .status.is-error i{background:#c9705a;box-shadow:0 0 0 3px rgba(201,112,90,.16)}
+
   .ghost-btn{
     display:inline-flex;
     align-items:center;
@@ -134,6 +146,8 @@
     transition:.18s ease;
   }
   .ghost-btn:hover{background:#fff;border-color:#dbc9ad;transform:translateY(-1px)}
+  .ghost-btn.is-danger{color:#a4573f;border-color:#eed3cb}
+  .ghost-btn.is-danger:hover{color:#8b4630;border-color:#e0beb3;background:#fffaf8}
   .text-btn{
     padding:8px 6px;
     font-size:12.5px;
@@ -167,6 +181,7 @@
     border:1px solid transparent;
     border-radius:13px;
     transition:.18s ease;
+    white-space:nowrap;
   }
   .tab .tab-ico{font-size:15px;line-height:1}
   .tab:hover{background:rgba(255,253,247,.65);color:var(--brown)}
@@ -204,10 +219,9 @@
     border:1px solid var(--line);
     border-radius:999px;
     transition:.18s ease;
+    white-space:nowrap;
   }
   .owner-badge:hover{background:#fff;border-color:#dbc9ad}
-
-  .tabbar #guestAdminBtn{margin-left:8px}
 
   /* ── 본문 ────────────────────────────────── */
   .body{
@@ -300,12 +314,13 @@
     border-radius:12px;
     box-shadow:0 1px 0 #fff inset;
   }
-  .msg .body-col{min-width:0;max-width:min(660px, 88%)}
+  .msg .body-col{min-width:0;max-width:min(680px, 88%)}
   .msg .meta{
     display:flex;
     align-items:baseline;
     gap:7px;
     margin:1px 0 7px;
+    flex-wrap:wrap;
   }
   .msg .who{
     font-size:14px;
@@ -362,8 +377,8 @@
     color:#4a3d2f;
     word-break:keep-all;
     overflow-wrap:anywhere;
+    white-space:pre-wrap;
   }
-  .bubble .text + .text{margin-top:6px}
   .bubble .mention{
     padding:1px 5px;
     font-weight:700;
@@ -379,12 +394,21 @@
     letter-spacing:.01em;
   }
   .msg.is-ceo .who{color:#7a5726}
-  .msg.is-ceo .bubble{
-    background:#fdf7ea;
-    border-color:#e8d7b6;
-  }
+  .msg.is-ceo .bubble{background:#fdf7ea;border-color:#e8d7b6}
   .msg.is-ceo .bubble .quote{background:#f8efdd}
   .msg.is-ceo .avatar{background:linear-gradient(160deg,#fdf1d6,#f8e7c4)}
+
+  .msg.is-muse .who{color:var(--muse)}
+  .msg.is-muse .avatar{background:var(--muse-bg);border-color:var(--muse-line)}
+  .msg.is-muse .bubble{background:#f9fbff;border-color:var(--muse-line)}
+  .msg .role.muse-badge{
+    padding:1px 7px;
+    font-weight:700;
+    color:var(--muse);
+    background:var(--muse-bg);
+    border:1px solid var(--muse-line);
+    border-radius:7px;
+  }
 
   /* ── 입력창 ──────────────────────────────── */
   .composer{
@@ -470,11 +494,121 @@
   }
   .send-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
   .send-btn:active{transform:none;filter:brightness(.97)}
+  .send-btn[disabled]{opacity:.62;cursor:default;transform:none;filter:none}
 
-  /* ── 참여 멤버 사이드바 ──────────────────── */
+  /* ── 뮤즈 초대관리 패널 (탭 뷰) ───────────── */
+  .invites-view{
+    flex:1;
+    overflow-y:auto;
+    padding:20px 24px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .inv-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 20px;
+    box-shadow:0 2px 10px rgba(120,92,55,.04);
+  }
+  .inv-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+  .inv-card-head h3{
+    font-size:15px;
+    font-weight:800;
+    color:#463829;
+  }
+  .inv-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+  }
+  .inv-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .inv-field.full{grid-column:1 / -1}
+  .inv-label{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--ink-2);
+  }
+  .inv-input,.inv-select,.inv-textarea{
+    width:100%;
+    padding:0 11px;
+    font:inherit;
+    font-size:13px;
+    color:var(--ink);
+    background:var(--paper-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+  }
+  .inv-input,.inv-select{height:39px}
+  .inv-textarea{padding:9px 11px;line-height:1.55;resize:vertical}
+  .inv-input:focus,.inv-select:focus,.inv-textarea:focus{
+    outline:none;
+    border-color:#d9c5a4;
+    box-shadow:0 0 0 3px rgba(217,197,164,.22);
+  }
+  .inv-inline{display:flex;align-items:center;gap:8px}
+  .inv-hint{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .inv-hint.is-ok{color:var(--green);font-weight:600}
+  .inv-hint.is-error{color:#a4573f;font-weight:600}
+  .inv-result{
+    margin-top:12px;
+    padding:12px;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:11.5px;
+    line-height:1.6;
+    color:#4b3d2d;
+    background:var(--paper-soft);
+    border:1px dashed #dcc9aa;
+    border-radius:12px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  }
+  .inv-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .inv-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    background:var(--paper-soft);
+    border:1px solid var(--line-soft);
+    border-radius:13px;
+    flex-wrap:wrap;
+  }
+  .inv-item-info{flex:1 1 220px;min-width:0}
+  .inv-item-title{
+    font-size:13.5px;
+    font-weight:800;
+    color:#463829;
+  }
+  .inv-item-meta{
+    margin-top:3px;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .inv-empty{
+    padding:20px 10px;
+    text-align:center;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+
+  /* ── 참여 멤버 사이드바 (11명 3그룹) ────────── */
   .members{
-    flex:0 0 296px;
-    width:296px;
+    flex:0 0 304px;
+    width:304px;
     display:flex;
     flex-direction:column;
     background:linear-gradient(180deg,#f8f1e5,#f4ebdc);
@@ -499,13 +633,22 @@
     font-size:12.5px;
     margin-left:2px;
   }
-  .members ul{padding:6px 10px 4px}
+  .member-groups{padding:6px 10px 10px}
+  .member-group-title{
+    padding:10px 10px 4px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.01em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .members ul{padding:0}
   .member{
     display:flex;
     align-items:center;
-    gap:11px;
+    gap:10px;
     width:100%;
-    padding:10px 10px;
+    padding:8px 10px;
     text-align:left;
     background:transparent;
     border:0;
@@ -516,20 +659,21 @@
   .member:last-child{border-bottom:0}
   .member:hover{background:rgba(255,253,247,.85);border-bottom-color:transparent}
   .member .av{
-    flex:0 0 38px;
-    width:38px;height:38px;
+    flex:0 0 34px;
+    width:34px;height:34px;
     display:grid;place-items:center;
-    font-size:18px;
+    font-size:16px;
     line-height:1;
     background:var(--paper);
     border:1px solid var(--line);
-    border-radius:12px;
+    border-radius:11px;
     box-shadow:0 1px 0 #fff inset;
   }
+  .member.is-muse .av{background:var(--muse-bg);border-color:var(--muse-line)}
   .member .info{min-width:0;flex:1}
   .member .nm{
     display:block;
-    font-size:13.5px;
+    font-size:13px;
     font-weight:700;
     letter-spacing:-.02em;
     color:#483a2a;
@@ -540,7 +684,7 @@
   .member .sub{
     display:block;
     margin-top:2px;
-    font-size:11px;
+    font-size:10.5px;
     letter-spacing:-.01em;
     color:var(--muted);
     white-space:nowrap;
@@ -557,6 +701,10 @@
     background:#8aab67;
     box-shadow:0 0 0 3px rgba(138,171,103,.16);
   }
+  .member .dot.muse{
+    background:#6791c2;
+    box-shadow:0 0 0 3px rgba(103,145,194,.16);
+  }
   .members-foot{
     margin-top:auto;
     padding:14px 20px 18px;
@@ -569,204 +717,14 @@
   }
   .members-foot b{color:#a08c72;font-weight:600}
 
-  /* ── 모바일 전용 요소 (데스크톱에서는 숨김) ── */
+  /* ── 모바일 전용 요소 ────────────────────── */
   #membersToggle{
     position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
     clip-path:inset(50%);overflow:hidden;white-space:nowrap;opacity:0;pointer-events:none;
   }
   .member-toggle,.members-backdrop,.sheet-close{display:none}
 
-  /* ── 모달 ────────────────────────────────── */
-  .overlay{
-    position:fixed;
-    inset:0;
-    z-index:40;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-    background:rgba(58,45,30,.34);
-    backdrop-filter:blur(3px);
-  }
-  .overlay.open{display:flex;animation:fade .18s ease both}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  .modal{
-    width:100%;
-    max-width:520px;
-    max-height:min(86dvh, 720px);
-    display:flex;
-    flex-direction:column;
-    background:var(--paper);
-    border:1px solid #e5d6c0;
-    border-radius:20px;
-    box-shadow:0 30px 70px rgba(90,68,40,.28);
-    animation:pop .22s cubic-bezier(.2,.8,.3,1) both;
-    overflow:hidden;
-  }
-  @keyframes pop{
-    from{opacity:0;transform:translateY(12px) scale(.985)}
-    to{opacity:1;transform:none}
-  }
-  .modal-head{
-    display:flex;
-    align-items:flex-start;
-    gap:11px;
-    padding:20px 20px 14px;
-    border-bottom:1px solid var(--line-soft);
-  }
-  .modal-head .m-ico{
-    width:38px;height:38px;
-    flex:0 0 38px;
-    display:grid;place-items:center;
-    font-size:18px;
-    background:#f8efdd;
-    border:1px solid var(--line);
-    border-radius:12px;
-  }
-  .modal-head h2{
-    font-size:16px;
-    font-weight:800;
-    letter-spacing:-.02em;
-    color:#463829;
-  }
-  .modal-head p{
-    margin-top:4px;
-    font-size:12px;
-    line-height:1.6;
-    color:var(--muted);
-    letter-spacing:-.01em;
-  }
-  .icon-btn{
-    margin-left:auto;
-    width:30px;height:30px;
-    flex:0 0 30px;
-    display:grid;place-items:center;
-    font-size:13px;
-    color:var(--muted);
-    background:#f7f0e3;
-    border:1px solid var(--line-soft);
-    border-radius:9px;
-    transition:.16s ease;
-  }
-  .icon-btn:hover{color:var(--ink);background:#f3ead9}
-  .modal-body{
-    padding:8px 20px 6px;
-    overflow-y:auto;
-  }
-  .guide-row{
-    display:flex;
-    align-items:center;
-    gap:11px;
-    padding:12px 0;
-    border-bottom:1px solid #f1e8d9;
-  }
-  .guide-row:last-child{border-bottom:0}
-  .guide-row .av{
-    width:36px;height:36px;
-    flex:0 0 36px;
-    display:grid;place-items:center;
-    font-size:17px;
-    background:#fdf7ec;
-    border:1px solid var(--line);
-    border-radius:11px;
-  }
-  .guide-row .info{flex:1;min-width:0}
-  .guide-row .nm{
-    display:block;
-    font-size:13.5px;
-    font-weight:700;
-    letter-spacing:-.02em;
-    color:#483a2a;
-  }
-  .guide-row .dsc{
-    display:block;
-    margin-top:1px;
-    font-size:11px;
-    color:var(--muted);
-    letter-spacing:-.01em;
-  }
-  .guide-row code{
-    display:inline-block;
-    padding:5px 9px;
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:11.5px;
-    color:#7b5c34;
-    background:#f7efe2;
-    border:1px solid #ecdfcb;
-    border-radius:8px;
-    white-space:nowrap;
-  }
-  .copy-btn{
-    flex:0 0 auto;
-    padding:5px 9px;
-    font-size:11px;
-    font-weight:600;
-    color:var(--muted);
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:8px;
-    transition:.16s ease;
-  }
-  .copy-btn:hover{color:var(--brown);border-color:#dbc9ad;background:#fffdf8}
-  .modal-note{
-    margin:12px 20px 18px;
-    padding:12px 13px;
-    font-size:11.5px;
-    line-height:1.7;
-    word-break:keep-all;
-    letter-spacing:-.01em;
-    color:#8d7a61;
-    background:#fbf5e9;
-    border:1px dashed #e7d8c0;
-    border-radius:12px;
-  }
-  .modal-note b{color:#7b5c34}
-
-  /* ── 토스트 ──────────────────────────────── */
-  .toast{
-    position:fixed;
-    left:50%;
-    bottom:34px;
-    z-index:60;
-    transform:translate(-50%,14px);
-    padding:11px 18px;
-    font-size:12.5px;
-    font-weight:600;
-    letter-spacing:-.01em;
-    color:#fffaf1;
-    background:rgba(72,58,40,.94);
-    border-radius:12px;
-    box-shadow:0 12px 30px rgba(70,52,32,.28);
-    opacity:0;
-    pointer-events:none;
-    transition:.24s ease;
-    max-width:min(90vw, 460px);
-    text-align:center;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-
-
-  /* ── 상태 배지 변형 (DB 연결 상태) ─────────── */
-  .status.is-warn{
-    background:#f8efdf;
-    color:#a3803f;
-    border-color:#ecdcbf;
-  }
-  .status.is-warn i{background:#d9a84e;box-shadow:0 0 0 3px rgba(217,168,78,.16)}
-  .status.is-error{
-    background:#f8e8e3;
-    color:#a4573f;
-    border-color:#eed3cb;
-  }
-  .status.is-error i{background:#c9705a;box-shadow:0 0 0 3px rgba(201,112,90,.16)}
-  .status.is-off{
-    background:#efe8dc;
-    color:#93836c;
-    border-color:#e3d8c6;
-  }
-  .status.is-off i{background:#b9ab96;box-shadow:0 0 0 3px rgba(185,171,150,.16)}
-
-  /* ── 안내 배너 ─────────────────────────────── */
+  /* ── 안내 배너 · 로딩 · 답장 ─────────────── */
   .notice{
     margin:14px 24px 0;
     padding:13px 15px;
@@ -781,69 +739,23 @@
     border:1px dashed #e7d8c0;
     border-radius:14px;
   }
-  .notice[hidden]{display:none}
+  .notice.is-error{color:#8d5b48;background:#fbf0ec;border-color:#ecd3c8}
   .notice .n-ico{flex:0 0 auto;font-size:15px;line-height:1.35}
   .notice .n-body{min-width:0;flex:1}
   .notice .n-title{font-weight:700;color:#7b5c34}
+  .notice.is-error .n-title{color:#8b4b34}
   .notice .n-actions{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
   .notice .n-btn{
     padding:7px 12px;
     font-size:12px;
     font-weight:700;
-    letter-spacing:-.01em;
     color:#fffaf1;
     background:linear-gradient(180deg,#8a6c4a,#775a3c);
     border:1px solid #6d5133;
     border-radius:10px;
-    transition:.16s ease;
   }
-  .notice .n-btn:hover{filter:brightness(1.05)}
-  .notice .n-btn[disabled]{opacity:.6;cursor:default;filter:none}
-  .notice .n-btn.ghost{
-    color:var(--brown);
-    background:var(--paper);
-    border-color:var(--line);
-  }
-  .notice .n-more{margin-top:10px}
-  .notice .n-more summary{
-    display:inline-block;
-    padding:5px 10px;
-    font-size:11.5px;
-    font-weight:600;
-    letter-spacing:-.01em;
-    color:var(--brown);
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:8px;
-    cursor:pointer;
-    list-style:none;
-  }
-  .notice .n-more summary::-webkit-details-marker{display:none}
-  .notice .n-more summary::before{content:"▾ ";font-size:10px;color:var(--muted)}
-  .notice .n-more[open] summary::before{content:"▴ "}
-  .notice pre{
-    margin:9px 0 0;
-    padding:10px 12px;
-    max-height:150px;
-    overflow:auto;
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:11px;
-    line-height:1.55;
-    letter-spacing:0;
-    color:#6d5f4e;
-    background:#fffdf7;
-    border:1px solid #ecdfcb;
-    border-radius:10px;
-    white-space:pre;
-  }
-  .notice.is-error{
-    color:#8d5b48;
-    background:#fbf0ec;
-    border-color:#ecd3c8;
-  }
-  .notice.is-error .n-title{color:#8b4b34}
+  .notice .n-btn.ghost{color:var(--brown);background:var(--paper);border-color:var(--line)}
 
-  /* ── 불러오는 중 · 빈 채널 ─────────────────── */
   .loading, .empty-room{
     display:flex;
     align-items:center;
@@ -852,7 +764,6 @@
     min-height:180px;
     padding:0 10px;
     font-size:12.5px;
-    letter-spacing:-.01em;
     color:var(--muted);
     text-align:center;
   }
@@ -865,7 +776,6 @@
   }
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ── 메시지 하단 동작 ──────────────────────── */
   .msg-actions{
     display:flex;
     align-items:center;
@@ -878,16 +788,13 @@
     padding:2px 8px;
     font-size:11px;
     font-weight:600;
-    letter-spacing:-.01em;
     color:var(--muted-2);
     background:transparent;
     border:1px solid transparent;
     border-radius:7px;
-    transition:.16s ease;
   }
   .reply-btn:hover{color:var(--brown);background:#fbf4e7;border-color:#eddfc8}
 
-  /* ── 답장 인용 바 ──────────────────────────── */
   .reply-bar{
     display:flex;
     align-items:center;
@@ -899,83 +806,80 @@
     border-left:3px solid #d9c29b;
     border-radius:11px;
   }
-  .reply-bar[hidden]{display:none}
   .reply-bar .rb-ico{flex:0 0 auto;font-size:13px;color:#a3855c}
-  .reply-bar .rb-body{
-    min-width:0;
-    flex:1;
-    display:flex;
-    align-items:baseline;
-    gap:6px;
-    overflow:hidden;
-  }
-  .reply-bar .rb-name{
-    flex:0 0 auto;
-    font-size:11.5px;
-    font-weight:700;
-    letter-spacing:-.01em;
-    color:#8b7151;
-  }
-  .reply-bar .rb-text{
-    min-width:0;
-    font-size:11.5px;
-    letter-spacing:-.01em;
-    color:#a2947f;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
+  .reply-bar .rb-body{min-width:0;flex:1;display:flex;align-items:baseline;gap:6px;overflow:hidden}
+  .reply-bar .rb-name{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#8b7151}
+  .reply-bar .rb-text{min-width:0;font-size:11.5px;color:#a2947f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .reply-bar .rb-x{
-    flex:0 0 auto;
-    width:24px;height:24px;
-    display:grid;place-items:center;
-    font-size:11px;
-    color:var(--muted);
-    background:#fffdf7;
-    border:1px solid #e8dcc9;
-    border-radius:8px;
-    transition:.16s ease;
+    flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;font-size:11px;
+    color:var(--muted);background:#fffdf7;border:1px solid #e8dcc9;border-radius:8px;
   }
-  .reply-bar .rb-x:hover{color:var(--ink);background:#fff}
 
-  /* ── 전송 중 ───────────────────────────────── */
-  .send-btn[disabled]{opacity:.62;cursor:default;transform:none;filter:none}
+  /* ── 모달 · 토스트 ───────────────────────── */
+  .overlay{
+    position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(58,45,30,.34);backdrop-filter:blur(3px);
+  }
+  .overlay.open{display:flex;animation:fade .18s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{
+    width:100%;max-width:520px;max-height:min(86dvh, 720px);display:flex;flex-direction:column;
+    background:var(--paper);border:1px solid #e5d6c0;border-radius:20px;
+    box-shadow:0 30px 70px rgba(90,68,40,.28);overflow:hidden;
+  }
+  .modal-head{
+    display:flex;align-items:flex-start;gap:11px;padding:20px 20px 14px;border-bottom:1px solid var(--line-soft);
+  }
+  .modal-head .m-ico{
+    width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;font-size:18px;
+    background:#f8efdd;border:1px solid var(--line);border-radius:12px;
+  }
+  .modal-head h2{font-size:16px;font-weight:800;color:#463829}
+  .modal-head p{margin-top:4px;font-size:12px;line-height:1.6;color:var(--muted)}
+  .icon-btn{
+    margin-left:auto;width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;font-size:13px;
+    color:var(--muted);background:#f7f0e3;border:1px solid var(--line-soft);border-radius:9px;
+  }
+  .modal-body{padding:8px 20px 12px;overflow-y:auto}
+  .guide-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f1e8d9}
+  .guide-row:last-child{border-bottom:0}
+  .guide-row .av{
+    width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;font-size:16px;
+    background:#fdf7ec;border:1px solid var(--line);border-radius:11px;
+  }
+  .guide-row .info{flex:1;min-width:0}
+  .guide-row .nm{display:block;font-size:13px;font-weight:700;color:#483a2a}
+  .guide-row .dsc{display:block;margin-top:1px;font-size:11px;color:var(--muted)}
+  .guide-row code{
+    padding:4px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+    color:#7b5c34;background:#f7efe2;border:1px solid #ecdfcb;border-radius:8px;white-space:nowrap;
+  }
+  .modal-note{
+    margin:10px 20px 18px;padding:12px 13px;font-size:11.5px;line-height:1.7;color:#8d7a61;
+    background:#fbf5e9;border:1px dashed #e7d8c0;border-radius:12px;
+  }
 
-  @media (max-width:900px){
-    .notice{margin:11px 16px 0;font-size:12px}
+  .toast{
+    position:fixed;left:50%;bottom:34px;z-index:60;transform:translate(-50%,14px);
+    padding:11px 18px;font-size:12.5px;font-weight:600;color:#fffaf1;
+    background:rgba(72,58,40,.94);border-radius:12px;box-shadow:0 12px 30px rgba(70,52,32,.28);
+    opacity:0;pointer-events:none;transition:.24s ease;max-width:min(90vw, 460px);text-align:center;
   }
-  @media (max-width:680px){
-    .notice{margin:10px 12px 0;padding:11px 12px}
-    .notice pre{font-size:10.5px;max-height:132px}
-    .select-wrap select{width:100%;max-width:none}
-    .loading, .empty-room{min-height:140px}
-  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ── 반응형 ──────────────────────────────── */
   @media (max-width:1080px){
-    .members{flex-basis:262px;width:262px}
+    .members{flex-basis:268px;width:268px}
     body{padding:14px}
     .app{height:calc(100dvh - 28px)}
   }
-  /* ── 모바일: 채팅창이 화면을 가득 채우고, 참여 멤버는 접이식 시트 ── */
   @media (max-width:900px){
     body{padding:0;overflow:hidden}
     .app{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
     .body{flex-direction:column;min-height:0;overflow:hidden}
     .chat{flex:1 1 auto;min-height:0}
-
-    /* 채팅창(메시지 영역): 화면 높이의 56% 이상을 항상 확보 */
-    .messages{
-      flex:1 1 auto;
-      /* 화면 높이의 56%를 기본 확보하되, 작은 화면에서도 입력창이 잘리지 않게 상한 */
-      min-height:min(56vh, calc(100dvh - 320px));
-      padding:14px 14px 18px;
-      -webkit-overflow-scrolling:touch;
-      overscroll-behavior:contain;
-    }
+    .messages{flex:1 1 auto;min-height:min(54vh, calc(100dvh - 320px));padding:14px 14px 18px}
     .msg .body-col{max-width:calc(100% - 46px)}
-
-    /* 상단 헤더 · 탭 바 · 입력창 세로 여백 축소 */
     .topbar{padding:9px 13px;gap:9px}
     .brand-icon{width:32px;height:32px;flex-basis:32px;font-size:17px;border-radius:10px}
     .brand-text h1{font-size:15px}
@@ -983,14 +887,11 @@
     .status{padding:4px 9px;font-size:10.5px;gap:5px}
     .ghost-btn{padding:5px 10px;font-size:11px;gap:4px}
     .text-btn{padding:5px 4px;font-size:11px}
-    .tabbar{padding:6px 10px;gap:3px}
-    .tabbar{flex-wrap:wrap;row-gap:4px}
-    .tabbar #guestAdminBtn{margin-left:0}
-    .tab{flex:0 0 auto}
-    .tab{padding:7px 11px;font-size:13px;gap:6px}
-    .tab .tab-ico{font-size:13.5px}
+    .tabbar{padding:6px 10px;gap:3px;overflow-x:auto;scrollbar-width:none}
+    .tabbar::-webkit-scrollbar{display:none}
+    .tab{padding:7px 11px;font-size:12.5px;gap:5px}
     .tab .count{min-width:19px;padding:1px 6px;font-size:10.5px}
-    .owner-badge{padding:6px 11px;font-size:11.5px}
+    .owner-badge{padding:6px 10px;font-size:11px}
     .chat-head{padding:9px 14px 8px;gap:9px}
     .chat-head h2{font-size:15.5px}
     .chat-head .sub{margin-top:1px;font-size:11px}
@@ -998,120 +899,57 @@
     .composer{padding:8px 12px calc(9px + env(safe-area-inset-bottom, 0px))}
     .composer-note{margin-bottom:6px;font-size:10.5px}
     .composer-row{flex-wrap:wrap;gap:7px}
-    .select-wrap select{max-width:100%;width:132px;height:32px;font-size:12px;padding:0 26px 0 11px}
-    .select-wrap::after{right:10px}
+    .select-wrap select{max-width:100%;width:142px;height:32px;font-size:12px;padding:0 26px 0 11px}
     .composer input[type="text"]{height:40px;flex:1 1 150px;font-size:13px;padding:0 12px}
     .send-btn{height:40px;padding:0 15px;font-size:12.5px}
+    .invites-view{padding:14px 14px 24px}
+    .inv-grid{grid-template-columns:1fr}
 
-    /* 참여 멤버 버튼 (채팅 헤더 오른쪽) */
     .member-toggle{
-      display:inline-flex;align-items:center;gap:5px;
-      flex:0 0 auto;align-self:center;margin-left:8px;
-      padding:6px 11px;
-      font-size:11.5px;font-weight:700;letter-spacing:-.01em;
-      color:#7b5c34;background:var(--paper);
-      border:1px solid var(--line);border-radius:999px;
-      cursor:pointer;
+      display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;align-self:center;margin-left:8px;
+      padding:6px 11px;font-size:11.5px;font-weight:700;color:#7b5c34;background:var(--paper);
+      border:1px solid var(--line);border-radius:999px;cursor:pointer;
     }
-    .member-toggle:active{background:#fff;border-color:#dbc9ad}
-
-    /* 참여 멤버: 하단 접이식 시트 (기본 접힘 → 채팅창 높이를 뺏지 않음) */
     .members{
-      position:fixed;left:0;right:0;bottom:0;z-index:44;
-      width:100%;flex:0 0 auto;max-height:min(76dvh, 540px);
-      border-left:0;border-top:1px solid var(--line);
-      border-radius:18px 18px 0 0;
-      box-shadow:0 -16px 40px rgba(90,68,40,.18);
+      position:fixed;left:0;right:0;bottom:0;z-index:44;width:100%;flex:0 0 auto;
+      max-height:min(78dvh, 560px);border-left:0;border-top:1px solid var(--line);
+      border-radius:18px 18px 0 0;box-shadow:0 -16px 40px rgba(90,68,40,.18);
       overflow-y:auto;overscroll-behavior:contain;
       padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
-      transform:translateY(calc(100% + 30px));
-      visibility:hidden;
+      transform:translateY(calc(100% + 30px));visibility:hidden;
       transition:transform .28s cubic-bezier(.2,.8,.3,1), visibility 0s linear .28s;
     }
     .members-head{
-      position:sticky;top:0;z-index:2;
-      display:flex;align-items:center;gap:10px;
-      padding:12px 16px 10px;
-      background:#f8f1e5;
-      border-radius:18px 18px 0 0;
+      position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;
+      padding:12px 16px 10px;background:#f8f1e5;border-radius:18px 18px 0 0;
     }
-    .members-head h3{font-size:14px}
-    .members ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;padding:6px 8px 10px}
+    .members ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
     .member{border-bottom:0}
     .members-foot{display:none}
-
     .sheet-close{
-      display:grid;place-items:center;
-      margin-left:auto;width:28px;height:28px;flex:0 0 28px;
-      font-size:12px;color:var(--muted);
-      background:#fffdf7;border:1px solid var(--line);border-radius:9px;
-      cursor:pointer;
+      display:grid;place-items:center;margin-left:auto;width:28px;height:28px;flex:0 0 28px;
+      font-size:12px;color:var(--muted);background:#fffdf7;border:1px solid var(--line);border-radius:9px;cursor:pointer;
     }
-    .members-backdrop{
-      position:fixed;inset:0;z-index:43;
-      background:rgba(58,45,30,.34);backdrop-filter:blur(2px);
-    }
+    .members-backdrop{position:fixed;inset:0;z-index:43;background:rgba(58,45,30,.34);backdrop-filter:blur(2px)}
     #membersToggle:checked ~ .body .members{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
     #membersToggle:checked ~ .body .members-backdrop{display:block}
   }
   @media (max-width:680px){
     .topbar{flex-wrap:wrap;row-gap:8px;padding:10px 14px}
     .topbar-right{width:100%;margin-left:0;justify-content:flex-end;gap:6px}
-    .status{font-size:11px;padding:5px 9px}
-    .ghost-btn{font-size:11.5px;padding:6px 10px}
-    .text-btn{font-size:11.5px;padding:6px 4px}
-    .tabbar{flex-wrap:nowrap;gap:2px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
-    .tabbar::-webkit-scrollbar{display:none}
-    /* 좁은 화면에서는 탭바의 초대 관리 버튼을 숨기고, 🤝 외부협업실 탭의 [초대 관리] 버튼을 쓴다. */
-    .tabbar #guestAdminBtn{display:none}
-    .tab{padding:8px;font-size:12px;gap:4px;white-space:nowrap}
-    .tab .tab-ico{font-size:12.5px}
-    .tab .count{font-size:10px;min-width:17px;padding:1px 5px}
-    .tab:not(.active) .count{display:none}
-    .owner-badge{margin-left:auto;padding:6px 9px;font-size:11px;white-space:nowrap;flex:0 0 auto}
     .owner-badge .full{display:none}
-    .members ul{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2px;padding:6px 8px 8px}
-    .members li{min-width:0}
-    .member{min-width:0;padding:7px 8px;gap:8px;border-bottom-color:#eee3d2}
-    .member .av{width:31px;height:31px;flex-basis:31px;font-size:15px;border-radius:10px}
-    .member .nm{font-size:12.5px}
-    .member .sub{font-size:10px}
-    .member .sub .hd{display:none}
-    .chat-head{padding:8px 13px 7px}
     .chat-head .sub{display:none}
-    .chat-head .msg-count{margin-bottom:0;font-size:10.5px}
-    .composer{padding:7px 11px calc(8px + env(safe-area-inset-bottom, 0px))}
-    .composer-note{font-size:10px;margin-bottom:5px}
     .composer-note .wide{display:none}
-    .composer-row{gap:6px;flex-wrap:wrap}
     .select-wrap{flex:0 0 100%}
-    .select-wrap select{width:auto;max-width:100%;padding:0 26px 0 11px;font-size:12px;height:32px}
-    .select-wrap::after{right:10px}
-    .composer input[type="text"]{height:40px;font-size:13px;padding:0 12px}
-    .send-btn{height:40px;padding:0 15px;font-size:12.5px;flex:0 0 auto}
-    .msg{gap:8px;margin-bottom:14px}
-    .avatar{flex-basis:32px;width:32px;height:32px;font-size:16px;border-radius:10px}
-    .msg .body-col{max-width:calc(100% - 40px)}
-    .msg .meta{margin-bottom:6px;gap:6px}
-    .msg .who{font-size:13.5px}
-    .bubble{padding:10px 12px 11px;border-radius:13px}
-    .bubble .text{font-size:14px;line-height:1.72}
-    .msg .time{font-size:10.5px}
-    .member-toggle{padding:5px 10px;font-size:11px;margin-left:6px}
+    .select-wrap select{width:auto;max-width:100%}
+    .lock-btn-top .btn-label{display:none}
   }
 
   /* ── 프론트 비밀번호 잠금 게이트 ─────────────── */
-  /* 잠금 중에는 뒤의 오피스 화면을 아예 그리지 않아 첫 페인트부터 가려집니다. */
   html.lock-pending .app{visibility:hidden}
   html.lock-pending{overflow:hidden}
   .lock-screen{
-    position:fixed;
-    inset:0;
-    z-index:9999;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:22px;
+    position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;
     background:
       radial-gradient(1100px 520px at 50% -12%, #fffaef 0%, rgba(255,250,239,0) 62%),
       radial-gradient(900px 700px at 100% 110%, #f7efe3 0%, rgba(247,239,227,0) 60%),
@@ -1119,277 +957,82 @@
   }
   .lock-screen.is-unlocked{display:none}
   .lock-card{
-    width:100%;
-    max-width:392px;
-    padding:30px 26px 22px;
-    text-align:center;
-    background:var(--paper);
-    border:1px solid #e5d6c0;
-    border-radius:20px;
+    width:100%;max-width:392px;padding:30px 26px 22px;text-align:center;
+    background:var(--paper);border:1px solid #e5d6c0;border-radius:20px;
     box-shadow:0 26px 60px rgba(90,68,40,.18);
   }
   .lock-ico{
-    width:58px;height:58px;
-    margin:0 auto 14px;
-    display:grid;place-items:center;
-    font-size:26px;
-    background:linear-gradient(160deg,#fffdf8,#f6ecdc);
-    border:1px solid var(--line);
-    border-radius:18px;
-    box-shadow:0 1px 0 #fff inset;
+    width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;font-size:26px;
+    background:linear-gradient(160deg,#fffdf8,#f6ecdc);border:1px solid var(--line);border-radius:18px;
   }
-  .lock-card h2{
-    font-size:18px;
-    font-weight:800;
-    letter-spacing:-.02em;
-    color:#463829;
-  }
-  .lock-sub{
-    margin-top:7px;
-    font-size:12.5px;
-    line-height:1.65;
-    letter-spacing:-.01em;
-    color:var(--muted);
-    word-break:keep-all;
-  }
+  .lock-card h2{font-size:18px;font-weight:800;color:#463829}
+  .lock-sub{margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--muted)}
   .lock-form{margin-top:18px;text-align:left}
   .lock-field{position:relative;display:block}
   .lock-field input{
-    width:100%;
-    height:46px;
-    padding:0 46px 0 15px;
-    font:inherit;
-    font-size:14px;
-    letter-spacing:.04em;
-    color:var(--ink);
-    background:var(--paper-soft);
-    border:1px solid var(--line);
-    border-radius:13px;
-    transition:.18s ease;
+    width:100%;height:46px;padding:0 46px 0 15px;font:inherit;font-size:14px;letter-spacing:.04em;
+    color:var(--ink);background:var(--paper-soft);border:1px solid var(--line);border-radius:13px;
   }
-  .lock-field input::placeholder{
-    color:#bbae99;
-    letter-spacing:-.01em;
-  }
-  .lock-field input:focus{
-    outline:none;
-    border-color:#d9c5a4;
-    box-shadow:0 0 0 3px rgba(217,197,164,.22);
-  }
+  .lock-field input:focus{outline:none;border-color:#d9c5a4;box-shadow:0 0 0 3px rgba(217,197,164,.22)}
   .lock-field.is-shake{animation:lockShake .42s cubic-bezier(.36,.07,.19,.97) both}
   @keyframes lockShake{
-    10%,90%{transform:translateX(-1px)}
-    20%,80%{transform:translateX(2px)}
-    30%,50%,70%{transform:translateX(-4px)}
-    40%,60%{transform:translateX(4px)}
+    10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}
+    30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}
   }
   .lock-eye{
-    position:absolute;
-    right:6px;top:50%;
-    transform:translateY(-50%);
-    width:34px;height:34px;
-    display:grid;place-items:center;
-    font-size:14px;
-    color:var(--muted);
-    background:none;
-    border:0;
-    border-radius:9px;
-    transition:.16s ease;
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+    display:grid;place-items:center;font-size:14px;color:var(--muted);background:none;border:0;border-radius:9px;
   }
-  .lock-eye:hover{color:var(--brown);background:#f7f0e3}
-  .lock-msg{
-    min-height:17px;
-    margin-top:9px;
-    font-size:11.5px;
-    line-height:1.5;
-    letter-spacing:-.01em;
-    color:#a4573f;
-  }
+  .lock-msg{min-height:17px;margin-top:9px;font-size:11.5px;line-height:1.5;color:#a4573f}
   .lock-msg.ok{color:var(--green)}
   .lock-btn{
-    width:100%;
-    height:46px;
-    margin-top:4px;
-    font-size:14px;
-    font-weight:700;
-    letter-spacing:-.01em;
-    color:#fffaf1;
-    background:linear-gradient(180deg,#8a6c4a,#775a3c);
-    border:1px solid #6d5133;
-    border-radius:13px;
-    box-shadow:0 2px 6px rgba(110,82,50,.18);
-    transition:.18s ease;
+    width:100%;height:46px;margin-top:4px;font-size:14px;font-weight:700;color:#fffaf1;
+    background:linear-gradient(180deg,#8a6c4a,#775a3c);border:1px solid #6d5133;border-radius:13px;
   }
-  .lock-btn:hover{filter:brightness(1.05)}
-  .lock-btn:active{transform:none;filter:brightness(.97)}
-  .lock-btn[disabled]{opacity:.62;cursor:default;filter:none}
-  .lock-foot{
-    margin-top:16px;
-    font-size:11px;
-    letter-spacing:-.01em;
-    color:var(--muted-2);
-  }
-  .lock-btn-top{padding:8px 13px}
-  @media (max-width:680px){
-    .lock-card{padding:24px 18px 18px;border-radius:18px}
-    .lock-btn-top{padding:6px 8px}
-    .lock-btn-top .btn-label{display:none}
-  }
-
-  /* ── 외부협업실 · 게스트 표기 ─────────────── */
-  .collab-bar{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding:8px 22px;
-    background:var(--cream-deep);
-    border-bottom:1px solid var(--line);
-    flex-wrap:wrap;
-  }
-  .collab-bar[hidden]{display:none}
-  .collab-bar .cb-title{
-    font-size:12px;
-    font-weight:700;
-    letter-spacing:-.01em;
-    color:#7b5c34;
-  }
-  .collab-bar select{
-    height:34px;
-    min-width:190px;
-    max-width:46vw;
-    padding:0 10px;
-    font:inherit;
-    font-size:12.5px;
-    font-weight:600;
-    color:var(--brown);
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:10px;
-  }
-  .collab-bar .cb-spacer{margin-left:auto}
-  .ghost-btn.is-danger{color:#a4573f;border-color:#eed3cb}
-  .ghost-btn.is-danger:hover{color:#8b4630;border-color:#e0beb3;background:#fffaf8}
-  .msg.is-guest .avatar{background:#eef1e4;border-color:#dfe5d0}
-  .msg.is-guest .bubble{background:#fbfcf6;border-color:#e3e8d8}
-  .msg .role.guest-badge{
-    padding:1px 7px;
-    font-weight:700;
-    color:#5f7042;
-    background:#eef1e4;
-    border:1px solid #dfe5d0;
-    border-radius:7px;
-  }
-  .inv-field{flex:1;min-width:0}
-  .inv-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
-  .inv-label{
-    display:block;
-    margin:10px 0 5px;
-    font-size:12px;
-    font-weight:700;
-    letter-spacing:-.01em;
-    color:#6d5f4e;
-  }
-  .inv-input,.inv-textarea,.inv-select{
-    width:100%;
-    padding:0 10px;
-    font:inherit;
-    font-size:13px;
-    color:var(--ink);
-    background:var(--paper-soft);
-    border:1px solid var(--line);
-    border-radius:10px;
-  }
-  .inv-input,.inv-select{height:38px}
-  .inv-textarea{padding:8px 10px;line-height:1.6;resize:vertical}
-  .inv-input:focus,.inv-textarea:focus,.inv-select:focus{
-    outline:none;
-    border-color:#d9c5a4;
-    box-shadow:0 0 0 3px rgba(217,197,164,.22);
-  }
-  .inv-hint{
-    margin:6px 0 0;
-    font-size:11px;
-    line-height:1.55;
-    letter-spacing:-.01em;
-    color:var(--muted);
-  }
-  .inv-hint.is-ok{color:var(--green)}
-  .inv-hint.is-error{color:#a4573f}
-  .modal-body .send-btn{width:100%;margin-top:12px}
-  #invResultBox{
-    margin:10px 0 0;
-    padding:10px;
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:11.5px;
-    line-height:1.6;
-    color:#5b4a36;
-    background:var(--paper-soft);
-    border:1px solid var(--line);
-    border-radius:10px;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-  }
-  #invResultBox[hidden]{display:none}
-  #btnCopyInviteUrl[hidden]{display:none}
-  #btnCopyInviteUrl{margin-top:8px}
+  .lock-btn[disabled]{opacity:.62;cursor:default}
+  .lock-foot{margin-top:16px;font-size:11px;color:var(--muted-2)}
 </style>
+</head>
+<body>
 <script>
-  /* 잠금 상태를 첫 페인트 전에 걸어, 뒤의 오피스 화면이 잠깐 비치는 현상을 막습니다. */
   document.documentElement.classList.add("lock-pending");
 </script>
 
-</head>
-<body>
-
-<!-- ══ 비밀번호 잠금 화면 (잠금 중에는 뒤의 오피스를 완전히 가림) ══ -->
-<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" aria-describedby="lockSub">
+<div id="lockScreen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
     <div class="lock-ico" aria-hidden="true">🔒</div>
     <h2 id="lockTitle">AI 오피스 잠금</h2>
-    <p class="lock-sub" id="lockSub">대표님 전용 공간입니다. 비밀번호를 입력하면 대회의실이 열립니다.</p>
-    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
-      <div class="lock-field" id="lockField">
-        <input type="password" id="lockInput" aria-label="비밀번호" placeholder="비밀번호"
-               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-               maxlength="64" enterkeyhint="go">
-        <button class="lock-eye" id="lockEye" type="button" aria-label="비밀번호 보기" aria-pressed="false">👁</button>
-      </div>
-      <p class="lock-msg" id="lockMsg" role="alert" aria-live="assertive"></p>
-      <button class="lock-btn" id="lockSubmit" type="submit">열기</button>
+    <p class="lock-sub">대표님 전용 공간입니다. 비밀번호를 입력하면 11인 통합 대회의실이 열립니다.</p>
+    <form id="lockForm" class="lock-form" autocomplete="off">
+      <label class="lock-field" id="lockField">
+        <input id="lockInput" type="password" placeholder="비밀번호 입력" autocomplete="current-password" aria-label="비밀번호">
+        <button id="lockEye" class="lock-eye" type="button" aria-label="비밀번호 보기" aria-pressed="false">👁</button>
+      </label>
+      <p id="lockMsg" class="lock-msg" role="alert"></p>
+      <button id="lockSubmit" class="lock-btn" type="submit">열기</button>
     </form>
     <p class="lock-foot">🔑 비밀번호는 대표님께 따로 안내드립니다.</p>
   </div>
 </div>
 
 <script>
-  /* ── 오피스 프록시 설정 ─────────────────────────────
-     화면은 이 프록시 한 곳으로만 요청합니다.
-     잠금 토큰은 localStorage["aioffice.unlock.v2"] 에 보관합니다. */
   var PROXY_URL = "https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/ai-office-proxy";
   var STORE_KEY = "aioffice.unlock.v2";
   window.AI_OFFICE_CONFIG = { proxyUrl: PROXY_URL, storeKey: STORE_KEY };
 </script>
 
 <script>
-/* ═══════════════════════════════════════════════════════════
-   비밀번호 잠금 게이트 (서버 검증)
-   · 비밀번호는 화면에서 비교하지 않습니다. 오피스 프록시(PROXY_URL)의
-     auth 요청으로만 확인하고, 돌려받은 잠금 토큰만 브라우저에 보관합니다.
-   · 잠금 상태에서는 오피스 화면을 완전히 가리고, 서버 조회도 하지 않습니다.
-   ═══════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
-
   var cfg = window.AI_OFFICE_CONFIG || {};
   var PROXY_URL = cfg.proxyUrl;
   var STORE_KEY = cfg.storeKey || "aioffice.unlock.v2";
 
   var screenEl = null, fieldEl = null, formEl = null, inputEl = null,
       msgEl = null, eyeEl = null, submitEl = null, lockBtn = null;
-  var memoryToken = "";      /* localStorage를 못 쓰는 환경 대비 */
+  var memoryToken = "";
   var authBusy = false;
 
-  /* ── 잠금 토큰 보관 ────────────────────────── */
   function readToken() {
     try {
       var raw = window.localStorage.getItem(STORE_KEY);
@@ -1401,12 +1044,10 @@
       return raw;
     } catch (e) { return memoryToken; }
   }
-
   function saveToken(token) {
     memoryToken = token;
     try { window.localStorage.setItem(STORE_KEY, token); } catch (e) {}
   }
-
   function clearToken() {
     memoryToken = "";
     try {
@@ -1414,17 +1055,14 @@
       window.sessionStorage.removeItem(STORE_KEY);
     } catch (e) {}
   }
-
   function isUnlocked() { return !!readToken(); }
   function currentToken() { return readToken(); }
 
-  /* ── 화면 요소 ─────────────────────────────── */
   function setMsg(text, ok) {
     if (!msgEl) return;
     msgEl.textContent = text || "";
     msgEl.className = "lock-msg" + (ok ? " ok" : "");
   }
-
   function shakeField() {
     if (!fieldEl || !fieldEl.classList) return;
     fieldEl.classList.remove("is-shake");
@@ -1432,7 +1070,6 @@
     fieldEl.classList.add("is-shake");
     setTimeout(function () { if (fieldEl) fieldEl.classList.remove("is-shake"); }, 460);
   }
-
   function setBusy(flag) {
     authBusy = flag;
     if (submitEl) {
@@ -1440,7 +1077,6 @@
       submitEl.textContent = flag ? "확인 중…" : "열기";
     }
   }
-
   function revealApp() {
     document.documentElement.classList.remove("lock-pending");
     if (screenEl) {
@@ -1449,9 +1085,8 @@
     }
     if (inputEl) inputEl.value = "";
   }
-
   function showLock(keepStore) {
-    if (!keepStore) clearToken();          /* 토큰 삭제 */
+    if (!keepStore) clearToken();
     document.documentElement.classList.add("lock-pending");
     if (screenEl) {
       screenEl.classList.remove("is-unlocked");
@@ -1467,7 +1102,6 @@
     setMsg("", false);
     try { if (inputEl) inputEl.focus(); } catch (e) {}
   }
-
   function closeTransientUI() {
     var g = document.getElementById("guideOverlay");
     if (g) g.classList.remove("open");
@@ -1475,19 +1109,14 @@
     if (mt) mt.checked = false;
     try { document.body.style.overflow = ""; } catch (e) {}
   }
-
   function notify(name) {
     try { window.dispatchEvent(new CustomEvent(name)); } catch (e) {}
   }
-
-  /* ── 잠그기 (버튼·토큰 만료 공통) ──────────── */
   function lockNow() {
     closeTransientUI();
-    showLock(false);            /* 토큰 삭제 + 잠금 화면 표시 */
-    notify("aioffice:locked");  /* 화면 정리·폴링 중지는 오피스 스크립트가 처리 */
+    showLock(false);
+    notify("aioffice:locked");
   }
-
-  /* ── 서버 인증 ─────────────────────────────── */
   function authRequest(passcode) {
     return fetch(PROXY_URL, {
       method: "POST",
@@ -1504,7 +1133,6 @@
       });
     });
   }
-
   function attemptUnlock() {
     if (authBusy) return false;
     var value = inputEl ? String(inputEl.value == null ? "" : inputEl.value) : "";
@@ -1513,10 +1141,8 @@
       shakeField();
       return false;
     }
-
     setMsg("", false);
-    setBusy(true);              /* 요청 중에는 제출 버튼을 잠가 중복 클릭을 막습니다 */
-
+    setBusy(true);
     authRequest(value).then(function (data) {
       var token = (data && typeof data.token === "string") ? data.token : "";
       if (!token) {
@@ -1544,17 +1170,15 @@
     });
     return true;
   }
-
-  /* ── 초기화 ────────────────────────────────── */
   function initGate() {
     screenEl = document.getElementById("lockScreen");
-    fieldEl  = document.getElementById("lockField");
-    formEl   = document.getElementById("lockForm");
-    inputEl  = document.getElementById("lockInput");
-    msgEl    = document.getElementById("lockMsg");
-    eyeEl    = document.getElementById("lockEye");
+    fieldEl = document.getElementById("lockField");
+    formEl = document.getElementById("lockForm");
+    inputEl = document.getElementById("lockInput");
+    msgEl = document.getElementById("lockMsg");
+    eyeEl = document.getElementById("lockEye");
     submitEl = document.getElementById("lockSubmit");
-    lockBtn  = document.getElementById("lockBtn");
+    lockBtn = document.getElementById("lockBtn");
 
     if (formEl) {
       formEl.addEventListener("submit", function (e) {
@@ -1562,7 +1186,6 @@
         attemptUnlock();
       });
     }
-
     if (eyeEl) {
       eyeEl.addEventListener("click", function () {
         if (!inputEl) return;
@@ -1574,19 +1197,15 @@
         try { inputEl.focus(); } catch (e) {}
       });
     }
-
     if (lockBtn) {
       lockBtn.addEventListener("click", function (e) {
         if (e && e.preventDefault) e.preventDefault();
         lockNow();
       });
     }
-
     if (isUnlocked()) revealApp();
     else showLock(true);
   }
-
-  /* 테스트·디버깅용 최소 공개 */
   window.aiOfficeGate = {
     isUnlocked: isUnlocked,
     getToken: currentToken,
@@ -1596,13 +1215,10 @@
     storeKey: STORE_KEY,
     proxyUrl: PROXY_URL
   };
-
-  /* 저장된 토큰이 있으면 첫 페인트 전에 바로 열기 */
   try {
     screenEl = document.getElementById("lockScreen");
     if (isUnlocked()) revealApp();
   } catch (e) {}
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initGate);
   } else {
@@ -1612,300 +1228,258 @@
 </script>
 
 <div class="app">
-
-  <!-- 모바일: 참여 멤버 시트 접기/펼치기 (데스크톱에서는 숨김) -->
-  <input type="checkbox" id="membersToggle" aria-label="참여 멤버 목록 열고 닫기">
-
-  <!-- 상단 헤더 -->
   <header class="topbar">
     <div class="brand-icon" aria-hidden="true">🏢</div>
     <div class="brand-text">
       <h1>황도연 대표님 AI 오피스</h1>
-      <p>5비서실 연합 · 대표님 지휘 데스크</p>
+      <p>11인 통합 연합 · 피클팀(5) + 뮤즈팀(5) + 대표님(1)</p>
     </div>
     <div class="topbar-right">
-      <span class="status is-warn" id="dbStatus" title="오피스 서버 연결 상태"><i aria-hidden="true"></i><span class="label" id="dbStatusText">연결 중…</span></span>
-      <button class="ghost-btn" id="guideBtn" type="button">
-        <span aria-hidden="true">🔑</span><span class="btn-label">멤버별 접속 안내</span>
+      <span id="dbStatus" class="status is-warn" title="오피스 서버에 연결하고 있어요.">
+        <i aria-hidden="true"></i>
+        <span id="dbStatusText">연결 중…</span>
+      </span>
+      <button id="guideBtn" class="ghost-btn" type="button">🔑 멤버별 접속 안내</button>
+      <button id="lockBtn" class="ghost-btn lock-btn-top" type="button" title="오피스 잠그기">
+        <span aria-hidden="true">🔒</span>
+        <span class="btn-label">잠금</span>
       </button>
-      <button class="ghost-btn lock-btn-top" id="lockBtn" type="button" title="지금 화면을 잠그기" aria-label="화면 잠금">
-        <span aria-hidden="true">🔒</span><span class="btn-label">잠금</span>
-      </button>
-      <button class="text-btn" id="refreshBtn" type="button">새로고침</button>
+      <button id="refreshBtn" class="text-btn" type="button">새로고침</button>
     </div>
   </header>
 
-  <!-- 탭 바 -->
   <nav class="tabbar" role="tablist" aria-label="오피스 채널">
-    <button class="tab active" type="button" role="tab" data-room="hall" aria-selected="true">
-      <span class="tab-ico" aria-hidden="true">🏛️</span>대회의실
-      <span class="count" data-count="hall">20</span>
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-room="hall">
+      <span class="tab-ico" aria-hidden="true">🏛️</span>
+      <span>11인 대회의실</span>
+      <span class="count" data-count="hall">0</span>
     </button>
-    <button class="tab" type="button" role="tab" data-room="command" aria-selected="false">
-      <span class="tab-ico" aria-hidden="true">💙</span>지휘실
-      <span class="count" data-count="command">4</span>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-room="command">
+      <span class="tab-ico" aria-hidden="true">💙</span>
+      <span>지휘실</span>
+      <span class="count" data-count="command">0</span>
     </button>
-    <button class="tab" type="button" role="tab" data-room="lounge" aria-selected="false">
-      <span class="tab-ico" aria-hidden="true">🧶</span>라운지
-      <span class="count" data-count="lounge">4</span>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-room="lounge">
+      <span class="tab-ico" aria-hidden="true">🧶</span>
+      <span>라운지</span>
+      <span class="count" data-count="lounge">0</span>
     </button>
-    <button class="tab" type="button" role="tab" data-room="collab" aria-selected="false" id="tabCollab">
-      <span class="tab-ico" aria-hidden="true">🤝</span>외부협업실
-      <span class="count" data-count="collab">0</span>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-room="invites">
+      <span class="tab-ico" aria-hidden="true">🔑</span>
+      <span>뮤즈 초대관리</span>
+      <span class="count" data-count="invites">0</span>
     </button>
-    <button id="guestAdminBtn" class="ghost-btn" type="button">
-      <span aria-hidden="true">🤖</span><span class="btn-label">외부 초대 관리</span>
-    </button>
-    <button class="owner-badge" id="ownerBtn" type="button">
-      <span aria-hidden="true">👑</span><span class="full">황도연 </span>대표님
+    <button id="ownerBtn" class="owner-badge" type="button">
+      <span aria-hidden="true">👑</span>
+      <span class="full">황도연 대표님</span>
     </button>
   </nav>
 
-  <!-- 외부 협업방 선택 바 (🤝 외부협업실 탭에서만 표시) -->
-  <div id="collabBar" class="collab-bar" hidden>
-    <span class="cb-title">협업방 선택</span>
-    <select id="collabRoomSelect" aria-label="외부 협업방 선택"></select>
-    <button id="btnReloadInvites" class="ghost-btn" type="button">↻ 목록</button>
-    <button id="guestAdminBtnBar" class="ghost-btn" type="button">🤖 초대 관리</button>
-    <span class="cb-spacer" aria-hidden="true"></span>
-    <button id="btnQuickRevoke" class="ghost-btn is-danger" type="button">🛑 즉시 종료 (Kill Switch)</button>
-  </div>
-
-  <!-- 본문 -->
+  <input id="membersToggle" type="checkbox" aria-label="참여 멤버 목록 열기">
   <div class="body">
+    <label class="members-backdrop" for="membersToggle" aria-hidden="true"></label>
 
-    <!-- 채팅 -->
-    <section class="chat" aria-label="채팅">
+    <main class="chat">
       <div class="chat-head">
         <div>
-          <h2><span class="ico" id="chatIcon" aria-hidden="true">🏛️</span><span id="chatTitle">대회의실</span></h2>
-          <p class="sub" id="chatSub">전체 지시 · 보고</p>
+          <h2><span id="chatIcon" class="ico" aria-hidden="true">🏛️</span><span id="chatTitle">11인 대회의실</span></h2>
+          <p id="chatSub" class="sub">11명 전원 · 전체 지시 · 통합 보고</p>
         </div>
-        <span class="msg-count" id="chatCount">20개 메시지</span>
-        <label class="member-toggle" for="membersToggle">👥 멤버 <b>6</b></label>
+        <span id="chatCount" class="msg-count">0개 메시지</span>
+        <label class="member-toggle" for="membersToggle">👥 멤버 11</label>
       </div>
 
-      <div class="notice" id="notice" hidden></div>
+      <div id="notice" class="notice" hidden></div>
 
-      <div class="messages" id="messages" role="log" aria-live="polite"></div>
+      <section id="messages" class="messages" aria-live="polite"></section>
 
-      <div class="composer">
-        <div class="composer-note">
-          <b>실시간 저장</b><span class="wide"> · 보낸 메시지는 오피스 서버에 저장되고 모두에게 실시간으로 보여요 · Enter 전송</span>
+      <section id="invitesView" class="invites-view" hidden>
+        <div class="inv-card">
+          <div class="inv-card-head">
+            <h3>🔐 관리자 인증 (ADMIN_SECRET)</h3>
+            <span id="invAdminState" class="inv-hint">아직 확인하지 않았습니다.</span>
+          </div>
+          <div class="inv-inline">
+            <input id="invAdminSecret" class="inv-input" type="password" placeholder="관리자 키 입력 (이 탭 sessionStorage에만 보관)" autocomplete="off">
+            <button id="btnCheckAdmin" class="ghost-btn" type="button">확인</button>
+          </div>
         </div>
-        <div class="reply-bar" id="replyBar" hidden>
+
+        <div class="inv-card">
+          <div class="inv-card-head">
+            <h3>✨ 뮤즈팀 초대 토큰 발급 (최대 30일 · 1,000턴)</h3>
+          </div>
+          <div class="inv-grid">
+            <div class="inv-field">
+              <label class="inv-label" for="invMemberId">배정 직급 (뮤즈팀 5명)</label>
+              <select id="invMemberId" class="inv-select">
+                <option value="muse_norang">✨ 뮤즈 노랭이 부장</option>
+                <option value="muse_lime">🌟 뮤즈 차장</option>
+                <option value="muse_yuza">💡 뮤즈 과장</option>
+                <option value="muse_gamgyul">🧩 뮤즈 대리</option>
+                <option value="muse_orange">📝 뮤즈 주임</option>
+              </select>
+            </div>
+            <div class="inv-field">
+              <label class="inv-label" for="invGuestLabel">표기명 (guest_label · 최대 40자)</label>
+              <input id="invGuestLabel" class="inv-input" type="text" maxlength="40" value="뮤즈 노랭이 부장">
+            </div>
+            <div class="inv-field">
+              <label class="inv-label" for="invTtlMinutes">유효시간 (분 · 최대 43,200분 = 30일)</label>
+              <select id="invTtlMinutes" class="inv-select">
+                <option value="60">60분 (1시간)</option>
+                <option value="360">360분 (6시간)</option>
+                <option value="1440">1,440분 (1일)</option>
+                <option value="10080">10,080분 (7일)</option>
+                <option value="43200" selected>43,200분 (30일 · 최대)</option>
+              </select>
+            </div>
+            <div class="inv-field">
+              <label class="inv-label" for="invMaxTurns">최대 턴 수 (1 ~ 1,000턴)</label>
+              <input id="invMaxTurns" class="inv-input" type="number" min="1" max="1000" value="1000">
+            </div>
+            <div class="inv-field full">
+              <label class="inv-label" for="invSummary">초기 안건 요약 (선택 · 입력 시 11인 대회의실에 첫 안내 게시)</label>
+              <textarea id="invSummary" class="inv-textarea" rows="2" maxlength="1000" placeholder="예: 11인 통합 대회의실 가동 · 뮤즈팀 협업 안건을 논의합니다."></textarea>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="btnIssueInvite" class="send-btn" type="button">초대 링크 · 토큰 발급</button>
+            <button id="btnCopyInviteUrl" class="ghost-btn" type="button" hidden>발급된 초대 링크 복사</button>
+          </div>
+          <pre id="invResultBox" class="inv-result" hidden></pre>
+        </div>
+
+        <div class="inv-card">
+          <div class="inv-card-head">
+            <h3>📋 활성 초대 목록 · 즉시 폐기 (Kill Switch)</h3>
+            <button id="btnReloadInvites" class="ghost-btn" type="button">↻ 목록 새로고침</button>
+          </div>
+          <div id="invList" class="inv-list">
+            <div class="inv-empty">관리자 키를 확인하면 활성 초대 목록이 표시됩니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="composer" class="composer">
+        <div class="composer-note">
+          <span>실시간 저장</span>
+          <span aria-hidden="true">·</span>
+          <span>보낸 메시지는 오피스 서버에 저장됩니다<span class="wide"> · Enter 전송</span></span>
+        </div>
+        <div id="replyBar" class="reply-bar" hidden>
           <span class="rb-ico" aria-hidden="true">↩</span>
-          <span class="rb-body"><span class="rb-name" id="replyName"></span><span class="rb-text" id="replyText"></span></span>
-          <button class="rb-x" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
+          <div class="rb-body">
+            <span id="replyName" class="rb-name"></span>
+            <span id="replyText" class="rb-text"></span>
+          </div>
+          <button id="replyCancel" class="rb-x" type="button" aria-label="답장 취소">✕</button>
         </div>
         <div class="composer-row">
           <div class="select-wrap">
-            <select id="sender" aria-label="발신자 선택">
+            <select id="sender" aria-label="보내는 사람">
               <option value="ceo">👑 황도연 대표님</option>
-              <option value="norang" selected>🐱 노랭이 부장</option>
+              <option value="norang">🐱 노랭이 부장</option>
               <option value="lime">🍏 라임 차장</option>
               <option value="yuza">🍋 유자 과장</option>
               <option value="gamgyul">🍊 감귤 대리</option>
               <option value="orange">🧃 오렌지 주임</option>
             </select>
           </div>
-          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off" maxlength="1000">
-          <button class="send-btn" id="sendBtn" type="button">보내기</button>
+          <input id="msgInput" type="text" maxlength="2000" placeholder="11인 대회의실에 메시지를 입력하세요 (@멘션 가능)">
+          <button id="sendBtn" class="send-btn" type="button">보내기</button>
         </div>
       </div>
-    </section>
+    </main>
 
-    <!-- 참여 멤버 -->
-    <label class="members-backdrop" for="membersToggle" aria-label="참여 멤버 닫기"></label>
-    <aside class="members" aria-label="참여 멤버">
+    <aside class="members" aria-label="참여 멤버 11명">
       <div class="members-head">
-        <h3>참여 멤버 <span>6명</span></h3>
-        <label class="sheet-close" for="membersToggle" aria-label="참여 멤버 닫기">✕</label>
+        <h3>참여 멤버 <span>11명</span></h3>
+        <label class="sheet-close" for="membersToggle" role="button" tabindex="0" aria-label="닫기">✕</label>
       </div>
-      <ul id="memberList"></ul>
-      <div class="members-foot">
-        <b>🔑 멤버별 접속 안내</b>에서 각 계정의 직급을 확인할 수 있어요.
-      </div>
+      <div id="memberGroups" class="member-groups"></div>
+      <p class="members-foot">
+        <b>피클팀(5)</b>은 여기서 바로 발신할 수 있고, <b>뮤즈팀(5)</b>은 전용 링크(guest.html)로 11인 대회의실에 참여합니다.
+      </p>
     </aside>
-
   </div>
 </div>
 
-<!-- 멤버별 접속 안내 모달 -->
-<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+<div id="guideOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="modal">
     <div class="modal-head">
       <div class="m-ico" aria-hidden="true">🔑</div>
       <div>
-        <h2 id="guideTitle">멤버별 접속 안내</h2>
-        <p>대표님 명의의 피클 5계정이 한 팀으로 묶여 있어요. 각자 자기 계정으로 접속하면 이 오피스에 같은 멤버로 표시됩니다.</p>
+        <h2 id="guideTitle">멤버별 접속 안내 (11인 연합)</h2>
+        <p>대표님(1) · 피클팀(5)은 오피스 화면에서, 뮤즈팀(5)은 초대 토큰(guest.html)으로 대회의실에 합류합니다.</p>
       </div>
-      <button class="icon-btn" id="guideClose" type="button" aria-label="닫기">✕</button>
+      <button id="guideClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
     </div>
-    <div class="modal-body" id="guideList"></div>
-    <div class="modal-note">
-      <b>참고</b> · 계정 핸들은 공개 페이지에 표시하지 않고 직급으로만 안내합니다. 실제 접속은 각 계정의 피클 앱에서 이루어집니다.
-    </div>
+    <div id="guideList" class="modal-body"></div>
+    <p class="modal-note">참고 · 계정 핸들은 공개 페이지에 표시하지 않고 직급으로만 안내합니다.</p>
   </div>
 </div>
 
-<!-- 외부 AI 초대 관리 모달 -->
-<div class="overlay" id="guestAdminOverlay" role="dialog" aria-modal="true" aria-labelledby="guestAdminTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="m-ico" aria-hidden="true">🤝</div>
-      <div>
-        <h2 id="guestAdminTitle">외부 AI 초대 관리</h2>
-        <p>대표님 인증(ADMIN_SECRET) 후 외부 협업방(collab_*)에 초대 토큰을 발급하거나 즉시 차단합니다. 토큰 원문은 발급 직후 한 번만 표시됩니다.</p>
-      </div>
-      <button class="icon-btn" id="guestAdminClose" type="button" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body">
-      <label class="inv-label" for="invAdminSecret">관리자 키 (ADMIN_SECRET · 이 탭에만 보관)</label>
-      <div class="inv-row" style="margin-bottom:0;">
-        <div class="inv-field">
-          <input class="inv-input" id="invAdminSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="guest-bridge ADMIN_SECRET">
-        </div>
-        <button class="ghost-btn" id="btnCheckAdmin" type="button">확인</button>
-      </div>
-      <p class="inv-hint" id="invAdminState">아직 확인하지 않았습니다.</p>
-
-      <label class="inv-label" for="invGuestLabel">게스트 표기명 (최대 40자)</label>
-      <input class="inv-input" id="invGuestLabel" type="text" maxlength="40" placeholder="예: 타사 ChatGPT 자문 / 외부 Claude">
-
-      <label class="inv-label" for="invSummary">초기 안건 요약 (발급 직후 해당 방의 첫 메시지로 등록)</label>
-      <textarea class="inv-textarea" id="invSummary" rows="3" maxlength="1000" placeholder="기존 회의실 전체가 아닌, 이번 협업에 필요한 핵심 요약 1건만 입력하세요."></textarea>
-
-      <div class="inv-row" style="margin-top:6px;">
-        <div class="inv-field">
-          <label class="inv-label" for="invTtlMinutes">유효시간</label>
-          <select class="inv-select" id="invTtlMinutes">
-            <option value="60">60분 (1시간)</option>
-            <option value="120" selected>120분 (2시간)</option>
-            <option value="360">360분 (6시간)</option>
-            <option value="1440">1440분 (24시간)</option>
-          </select>
-        </div>
-        <div class="inv-field">
-          <label class="inv-label" for="invMaxTurns">최대 턴 수</label>
-          <select class="inv-select" id="invMaxTurns">
-            <option value="10" selected>10턴</option>
-            <option value="15">15턴</option>
-            <option value="20">20턴</option>
-            <option value="30">30턴</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="send-btn" id="btnIssueInvite" type="button">초대 링크 · 토큰 발급</button>
-      <pre id="invResultBox" hidden></pre>
-      <button class="ghost-btn" id="btnCopyInviteUrl" type="button" hidden>발급된 초대 링크 복사</button>
-      <p class="inv-hint">링크는 guest.html#token=… 형태이며, 주소창 노출을 막기 위해 해시로만 전달합니다.</p>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   "use strict";
 
-  /* ══════════════════════════════════════════════════════════
-     오피스 프록시 + 외부 협업(guest-bridge) 연동
-     · 잠금 해제(auth)로 받은 토큰을 x-office-token 헤더로 보냅니다.
-     · list / send 로 기본 3개 방과 collab_<id> 협업방을 모두 다룹니다.
-     · 외부 초대 발급·목록·킬스위치는 guest-bridge 관리자 API 를 호출하며,
-       ADMIN_SECRET 은 화면에서 입력받아 이 탭의 sessionStorage 에만 둡니다.
-       (소스·localStorage·URL 어디에도 비밀값을 남기지 않습니다.)
-     · 서버에서 온 글·이름·배지는 전부 createElement + textContent 로만 그립니다.
-       화면 스크립트에는 innerHTML / outerHTML / document.write / eval 이 없습니다.
-     ══════════════════════════════════════════════════════════ */
   var cfg = window.AI_OFFICE_CONFIG || {};
   var PROXY_URL = cfg.proxyUrl;
-  var STORE_KEY = cfg.storeKey || "aioffice.unlock.v2";
-
-  /* guest-bridge: 외부 AI 초대 전용 Edge Function (공개 URL · 관리자 API 는 Bearer 필요) */
-  var GUEST_FN_BASE =
-    "https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/guest-bridge";
+  var GUEST_FN_BASE = "https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/guest-bridge";
   var ADMIN_SECRET_KEY = "aioffice_admin_secret";
 
-  var BASE_ROOMS = ["hall", "command", "lounge"];
-  var COLLAB_ROOM_RE = /^collab_[a-z0-9]{8,32}$/;
-  var COLLAB_TAB = "collab";
-  var GUEST_BADGE = "[외부 게스트]";
-  var BODY_MAX = 1000;
+  var CHAT_ROOMS = ["hall", "command", "lounge"];
+  var INVITES_TAB = "invites";
+  var BODY_MAX = 2000;
   var POLL_MS = 7000;
 
-  /* ── 구성원 (서버 sender_id 기준) ────────────────────── */
   var MEMBERS = {
-    ceo: {
-      name: "황도연 대표님",
-      role: "대표님",
-      emoji: "👑",
-      tint: "#fdf1d6",
-      online: true,
-    },
-    norang: {
-      name: "노랭이 부장",
-      role: "부장",
-      emoji: "🐱",
-      tint: "#f4ead9",
-      online: true,
-    },
-    lime: {
-      name: "라임 차장",
-      role: "차장",
-      emoji: "🍏",
-      tint: "#e9f0dc",
-      online: true,
-    },
-    yuza: {
-      name: "유자 과장",
-      role: "과장",
-      emoji: "🍋",
-      tint: "#fbf2cf",
-      online: true,
-    },
-    gamgyul: {
-      name: "감귤 대리",
-      role: "대리",
-      emoji: "🍊",
-      tint: "#fbe6d2",
-      online: true,
-    },
-    orange: {
-      name: "오렌지 주임",
-      role: "주임",
-      emoji: "🧃",
-      tint: "#fbe3cf",
-      online: true,
-    },
+    ceo:          { group: "owner",  name: "황도연 대표님",   role: "대표님",    emoji: "👑", tint: "#fdf1d6", online: true },
+    norang:       { group: "pickle", name: "노랭이 부장",     role: "부장",      emoji: "🐱", tint: "#f4ead9", online: true },
+    lime:         { group: "pickle", name: "라임 차장",       role: "차장",      emoji: "🍏", tint: "#e9f0dc", online: true },
+    yuza:         { group: "pickle", name: "유자 과장",       role: "과장",      emoji: "🍋", tint: "#fbf2cf", online: true },
+    gamgyul:      { group: "pickle", name: "감귤 대리",       role: "대리",      emoji: "🍊", tint: "#fbe6d2", online: true },
+    orange:       { group: "pickle", name: "오렌지 주임",     role: "주임",      emoji: "🧃", tint: "#fbe3cf", online: true },
+    muse_norang:  { group: "muse",   name: "뮤즈 노랭이 부장", role: "뮤즈 부장", emoji: "✨", tint: "#eef4fb", online: true },
+    muse_lime:    { group: "muse",   name: "뮤즈 차장",       role: "뮤즈 차장", emoji: "🌟", tint: "#eef4fb", online: true },
+    muse_yuza:    { group: "muse",   name: "뮤즈 과장",       role: "뮤즈 과장", emoji: "💡", tint: "#eef4fb", online: true },
+    muse_gamgyul: { group: "muse",   name: "뮤즈 대리",       role: "뮤즈 대리", emoji: "🧩", tint: "#eef4fb", online: true },
+    muse_orange:  { group: "muse",   name: "뮤즈 주임",       role: "뮤즈 주임", emoji: "📝", tint: "#eef4fb", online: true }
   };
-  var MEMBER_ORDER = ["ceo", "norang", "lime", "yuza", "gamgyul", "orange"];
+
+  var MEMBER_GROUPS = [
+    { id: "owner",  title: "👑 대표님 (1)", keys: ["ceo"] },
+    { id: "pickle", title: "🥒 피클팀 (5)", keys: ["norang", "lime", "yuza", "gamgyul", "orange"] },
+    { id: "muse",   title: "✨ 뮤즈팀 (5)", keys: ["muse_norang", "muse_lime", "muse_yuza", "muse_gamgyul", "muse_orange"] }
+  ];
 
   var GUIDE = [
-    { key: "ceo", desc: "대표 계정 · 지시와 결재" },
-    { key: "norang", desc: "부장 · 지시 배분과 취합 보고" },
-    { key: "lime", desc: "차장 · 조사 1" },
-    { key: "yuza", desc: "과장 · 조사 2" },
-    { key: "gamgyul", desc: "대리 · 조사 3" },
-    { key: "orange", desc: "주임 · 조사 4" },
+    { key: "ceo",          desc: "대표 계정 · 지시와 결재" },
+    { key: "norang",       desc: "피클팀 부장 · 지시 배분과 취합 보고" },
+    { key: "lime",         desc: "피클팀 차장 · 조사 및 감사" },
+    { key: "yuza",         desc: "피클팀 과장 · 조사 및 실무" },
+    { key: "gamgyul",      desc: "피클팀 대리 · 조사 및 제작" },
+    { key: "orange",       desc: "피클팀 주임 · 독립 감사" },
+    { key: "muse_norang",  desc: "뮤즈팀 부장 · guest.html 전용 링크 접속" },
+    { key: "muse_lime",    desc: "뮤즈팀 차장 · guest.html 전용 링크 접속" },
+    { key: "muse_yuza",    desc: "뮤즈팀 과장 · guest.html 전용 링크 접속" },
+    { key: "muse_gamgyul", desc: "뮤즈팀 대리 · guest.html 전용 링크 접속" },
+    { key: "muse_orange",  desc: "뮤즈팀 주임 · guest.html 전용 링크 접속" }
   ];
 
   var ROOMS = {
-    hall: { name: "대회의실", icon: "🏛️", sub: "전체 지시 · 보고" },
-    command: { name: "지휘실", icon: "💙", sub: "대표님 1:1 지휘 · 결재" },
-    lounge: { name: "라운지", icon: "🧶", sub: "팀 근황 · 잡담" },
-    collab: {
-      name: "외부협업실",
-      icon: "🤝",
-      sub: "외부 AI 게스트와의 협업방",
-    },
+    hall:    { name: "11인 대회의실", icon: "🏛️", sub: "11명 전원 · 전체 지시 · 통합 보고" },
+    command: { name: "지휘실",        icon: "💙", sub: "피클팀 전용 · 대표님 1:1 지휘 · 결재" },
+    lounge:  { name: "라운지",        icon: "🧶", sub: "피클팀 전용 · 팀 근황 · 잡담" },
+    invites: { name: "뮤즈 초대관리", icon: "🔑", sub: "뮤즈팀 5명 초대 토큰 발급 · 목록 · 즉시 폐기" }
   };
 
-  /* ── DOM ─────────────────────────────────────────────── */
   var messagesEl = document.getElementById("messages");
+  var invitesView = document.getElementById("invitesView");
+  var composerEl = document.getElementById("composer");
   var chatIcon = document.getElementById("chatIcon");
   var chatTitle = document.getElementById("chatTitle");
   var chatSub = document.getElementById("chatSub");
@@ -1918,7 +1492,7 @@
   var guideOverlay = document.getElementById("guideOverlay");
   var guideList = document.getElementById("guideList");
   var toastEl = document.getElementById("toast");
-  var memberList = document.getElementById("memberList");
+  var memberGroupsEl = document.getElementById("memberGroups");
   var noticeEl = document.getElementById("notice");
   var replyBar = document.getElementById("replyBar");
   var replyNameEl = document.getElementById("replyName");
@@ -1928,32 +1502,23 @@
   var dbStatusText = document.getElementById("dbStatusText");
   var refreshBtn = document.getElementById("refreshBtn");
 
-  /* 외부 협업 · 초대 관리 */
-  var collabBar = document.getElementById("collabBar");
-  var collabRoomSelect = document.getElementById("collabRoomSelect");
-  var btnReloadInvites = document.getElementById("btnReloadInvites");
-  var guestAdminBtn = document.getElementById("guestAdminBtn");
-  var guestAdminBtnBar = document.getElementById("guestAdminBtnBar");
-  var btnQuickRevoke = document.getElementById("btnQuickRevoke");
-  var guestAdminOverlay = document.getElementById("guestAdminOverlay");
-  var guestAdminClose = document.getElementById("guestAdminClose");
   var invAdminSecret = document.getElementById("invAdminSecret");
   var btnCheckAdmin = document.getElementById("btnCheckAdmin");
   var invAdminState = document.getElementById("invAdminState");
+  var invMemberId = document.getElementById("invMemberId");
   var invGuestLabel = document.getElementById("invGuestLabel");
-  var invSummary = document.getElementById("invSummary");
   var invTtlMinutes = document.getElementById("invTtlMinutes");
   var invMaxTurns = document.getElementById("invMaxTurns");
+  var invSummary = document.getElementById("invSummary");
   var btnIssueInvite = document.getElementById("btnIssueInvite");
-  var invResultBox = document.getElementById("invResultBox");
   var btnCopyInviteUrl = document.getElementById("btnCopyInviteUrl");
+  var invResultBox = document.getElementById("invResultBox");
+  var btnReloadInvites = document.getElementById("btnReloadInvites");
+  var invListEl = document.getElementById("invList");
 
-  /* ── 상태 ────────────────────────────────────────────── */
   var state = {
     room: "hall",
-    activeCollabRoom: "",
-    collabRooms: [], /* [{ room_id, guest_label, used_turns, max_turns }] */
-    invites: [], /* 마지막으로 받은 활성 초대 목록 */
+    invites: [],
     messages: [],
     byId: {},
     replyTo: null,
@@ -1961,154 +1526,70 @@
     loading: false,
     loadOk: false,
     loadError: null,
-    noticeKind: null,
     stickBottom: true,
     lastId: null,
     booted: false,
     polling: false,
     pollTimer: null,
     pollInFlight: false,
-    listInFlight: false,
+    listInFlight: false
   };
   var toastTimer = null;
 
-  /* ── 방 판정 ─────────────────────────────────────────── */
-  function isCollabRoom(key) {
-    return typeof key === "string" && COLLAB_ROOM_RE.test(key);
-  }
-
-  function isAllowedRoom(key) {
-    return BASE_ROOMS.indexOf(key) >= 0 || isCollabRoom(key);
-  }
-
-  /* 지금 화면이 가리키는 실제 DB 방 (협업 탭이면 선택된 collab_<id>) */
-  function activeRoomKey() {
-    if (state.room === COLLAB_TAB) {
-      return isCollabRoom(state.activeCollabRoom) ? state.activeCollabRoom : "";
-    }
-    return state.room;
-  }
-
-  function isGuestRow(m) {
-    if (!m) return false;
-    return (
-      String(m.sender_id || "").indexOf("guest") === 0 ||
-      m.sender_badge === GUEST_BADGE
-    );
-  }
-
-  function findCollab(roomId) {
-    for (var i = 0; i < state.collabRooms.length; i++) {
-      if (state.collabRooms[i].room_id === roomId) return state.collabRooms[i];
-    }
-    return null;
-  }
-
-  /* ── 잠금 토큰 ───────────────────────────────────────── */
-  function gateApi() {
-    return window.aiOfficeGate || null;
-  }
-
+  function gateApi() { return window.aiOfficeGate || null; }
   function isUnlocked() {
     var g = gateApi();
     return !!(g && typeof g.isUnlocked === "function" && g.isUnlocked());
   }
-
   function getToken() {
     var g = gateApi();
     return g && typeof g.token === "function" ? String(g.token() || "") : "";
   }
-
-  /* ── 관리자 키 (sessionStorage · 이 탭에서만) ────────── */
   function getAdminSecret() {
-    try {
-      return window.sessionStorage.getItem(ADMIN_SECRET_KEY) || "";
-    } catch (e) {
-      return "";
-    }
+    try { return window.sessionStorage.getItem(ADMIN_SECRET_KEY) || ""; } catch (e) { return ""; }
   }
-
-  function saveAdminSecret(value) {
+  function saveAdminSecret(v) {
     try {
-      if (value) window.sessionStorage.setItem(ADMIN_SECRET_KEY, value);
+      if (v) window.sessionStorage.setItem(ADMIN_SECRET_KEY, v);
       else window.sessionStorage.removeItem(ADMIN_SECRET_KEY);
     } catch (e) {}
   }
 
-  function clearAdminSecret() {
-    saveAdminSecret("");
-  }
-
-  /* ── 유틸 ────────────────────────────────────────────── */
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = String(text);
     return node;
   }
-
+  function clearChildren(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
   function oneLine(s) {
-    return String(s == null ? "" : s)
-      .replace(/\s+/g, " ")
-      .trim();
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   }
-
-  function memberOf(id) {
-    return (
-      MEMBERS[id] || {
-        name: String(id || "알 수 없음"),
-        role: "멤버",
-        emoji: "💬",
-        tint: "#f3ece0",
-        online: false,
-      }
-    );
-  }
-
-  function displayNameOf(m) {
-    if (isGuestRow(m)) return m.sender_name || "외부 게스트";
-    return memberOf(m.sender_id).name;
-  }
-
-  function displayBadgeOf(m) {
-    if (isGuestRow(m)) return m.sender_badge || GUEST_BADGE;
-    return memberOf(m.sender_id).role;
-  }
-
-  function pad2(n) {
-    return String(n).padStart(2, "0");
-  }
-
+  function pad2(n) { return String(n).padStart(2, "0"); }
   function fmtTime(iso) {
     var d = iso ? new Date(iso) : new Date();
     if (isNaN(d.getTime())) return "";
     var now = new Date();
     var hh = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     var sameDay = d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
-    return sameDay ? hh : d.getMonth() + 1 + "/" + d.getDate() + " " + hh;
+                  d.getMonth() === now.getMonth() &&
+                  d.getDate() === now.getDate();
+    return sameDay ? hh : (d.getMonth() + 1) + "/" + d.getDate() + " " + hh;
   }
-
   function toast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("show");
-    }, 2600);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
   }
-
   function isNearBottom() {
-    return (
-      messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight <
-      140
-    );
+    return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 140;
   }
-
   var scrollQueued = false;
-  /* 레이아웃이 잡힌 뒤 한 프레임에 한 번만 맨 아래로 */
   function scheduleScrollToBottom() {
     state.stickBottom = true;
     if (scrollQueued) return;
@@ -2121,7 +1602,6 @@
       messagesEl.style.scrollBehavior = prev;
     });
   }
-
   function cmpMsg(a, b) {
     var ta = Date.parse(a && a.created_at) || 0;
     var tb = Date.parse(b && b.created_at) || 0;
@@ -2129,12 +1609,31 @@
     return (Number(a && a.id) || 0) - (Number(b && b.id) || 0);
   }
 
-  function clearChildren(node) {
-    if (!node) return;
-    while (node.firstChild) node.removeChild(node.firstChild);
+  function memberOf(id) {
+    return MEMBERS[id] || {
+      group: "muse",
+      name: String(id || "알 수 없음"),
+      role: "멤버",
+      emoji: "💬",
+      tint: "#f3ece0",
+      online: false
+    };
+  }
+  function isMuseRow(m) {
+    if (!m) return false;
+    var sid = String(m.sender_id || "");
+    if (sid.indexOf("muse") === 0 || sid.indexOf("guest") === 0) return true;
+    return !!(m.sender_badge && (m.sender_badge.indexOf("뮤즈") >= 0 || m.sender_badge.indexOf("게스트") >= 0));
+  }
+  function displayNameOf(m) {
+    if (m && m.sender_name) return m.sender_name;
+    return memberOf(m && m.sender_id).name;
+  }
+  function displayBadgeOf(m) {
+    if (m && m.sender_badge) return m.sender_badge;
+    return memberOf(m && m.sender_id).role;
   }
 
-  /* ── 프록시 호출 ─────────────────────────────────────── */
   function proxyPost(action, payload, token) {
     var body = { action: action };
     if (payload) {
@@ -2144,426 +1643,127 @@
     }
     return fetch(PROXY_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-office-token": token,
-      },
-      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json", "x-office-token": token },
+      body: JSON.stringify(body)
     }).then(function (res) {
-      return res
-        .json()
-        .catch(function () {
-          return null;
-        })
-        .then(function (data) {
-          if (res.status === 401) {
-            var unauthorized = new Error("unauthorized");
-            unauthorized.status = 401;
-            throw unauthorized;
-          }
-          if (!res.ok) {
-            var failed = new Error(
-              (data && (data.error || data.message)) || "HTTP " + res.status,
-            );
-            failed.status = res.status;
-            throw failed;
-          }
-          return data || {};
-        });
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.status === 401) {
+          var u = new Error("unauthorized");
+          u.status = 401;
+          throw u;
+        }
+        if (!res.ok) {
+          var f = new Error((data && (data.error || data.message)) || ("HTTP " + res.status));
+          f.status = res.status;
+          throw f;
+        }
+        return data || {};
+      });
     });
   }
 
-  /* 401 → 즉시 잠금 화면으로 복귀 */
   function lockFromServer() {
     stopPolling();
     var g = gateApi();
-    if (g && typeof g.lock === "function") {
-      g.lock(); /* 토큰 삭제 · 잠금 화면 → aioffice:locked 이벤트 */
-      return;
-    }
+    if (g && typeof g.lock === "function") { g.lock(); return; }
     resetOffice();
   }
 
-  /* ── guest-bridge 관리자 API ─────────────────────────── */
   function adminErrorMessage(status, body) {
     if (status === 401) return "관리자 키(ADMIN_SECRET)가 맞지 않습니다.";
-    if (status === 503) {
-      return "guest-bridge 관리자 기능이 꺼져 있습니다(ADMIN_SECRET 미설정).";
-    }
-    if (status === 0 || status >= 500) {
-      return "guest-bridge에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
-    }
-    if (body && typeof body.message === "string" && body.message) {
-      return body.message;
-    }
+    if (status === 503) return "guest-bridge 관리자 기능이 꺼져 있습니다.";
+    if (status === 0 || status >= 500) return "guest-bridge에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    if (body && typeof body.message === "string" && body.message) return body.message;
     if (body && typeof body.error === "string" && body.error) return body.error;
     return "요청을 처리하지 못했어요 (HTTP " + status + ").";
   }
 
   function callGuestAdmin(method, path, payload) {
-    if (!isUnlocked()) {
-      var locked = new Error("먼저 AI 오피스 잠금을 해제해 주세요.");
-      locked.code = "locked";
-      return Promise.reject(locked);
-    }
+    if (!isUnlocked()) return Promise.reject(new Error("먼저 AI 오피스 잠금을 해제해 주세요."));
     var secret = getAdminSecret();
-    if (!secret) {
-      var missing = new Error("관리자 키(ADMIN_SECRET)를 먼저 입력해 주세요.");
-      missing.code = "missing_admin_secret";
-      return Promise.reject(missing);
-    }
-    var opts = {
-      method: method,
-      headers: { Authorization: "Bearer " + secret },
-    };
+    if (!secret) return Promise.reject(new Error("관리자 키(ADMIN_SECRET)를 먼저 입력해 주세요."));
+    var opts = { method: method, headers: { Authorization: "Bearer " + secret } };
     if (payload !== undefined && method !== "GET") {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(payload);
     }
     return fetch(GUEST_FN_BASE + path, opts).then(function (res) {
-      return res
-        .json()
-        .catch(function () {
-          return null;
-        })
-        .then(function (data) {
-          var body = data || {};
-          if (!res.ok || body.ok === false) {
-            var err = new Error(adminErrorMessage(res.status, body));
-            err.status = res.status;
-            err.code = typeof body.error === "string" ? body.error : "";
-            throw err;
-          }
-          return body;
-        });
-    }).catch(function (err) {
-      if (err && err.status) throw err;
-      var network = new Error(
-        "guest-bridge에 연결하지 못했어요. 네트워크를 확인해 주세요.",
-      );
-      network.status = 0;
-      throw network;
+      return res.json().catch(function () { return null; }).then(function (data) {
+        var body = data || {};
+        if (!res.ok || body.ok === false) {
+          var err = new Error(adminErrorMessage(res.status, body));
+          err.status = res.status;
+          throw err;
+        }
+        return body;
+      });
     });
   }
 
   function guestPageUrl() {
     var origin = "";
-    try {
-      origin = window.location && window.location.origin
-        ? String(window.location.origin)
-        : "";
-    } catch (e) {}
-    if (!origin || origin === "null") return "/guest.html";
-    return origin + "/guest.html";
+    try { origin = window.location && window.location.origin ? String(window.location.origin) : ""; } catch (e) {}
+    if (!origin || origin === "null") return "https://yellow-ceo.github.io/ai-office/guest.html";
+    var basePath = (window.location.pathname || "/").replace(/[^/]*$/, "");
+    return origin + basePath + "guest.html";
   }
 
   function setAdminState(text, kind) {
     if (!invAdminState) return;
     invAdminState.textContent = text || "";
-    invAdminState.className = "inv-hint" +
-      (kind === "ok" ? " is-ok" : (kind === "error" ? " is-error" : ""));
+    invAdminState.className = "inv-hint" + (kind === "ok" ? " is-ok" : (kind === "error" ? " is-error" : ""));
   }
 
-  /* ── 협업방 목록 관리 ────────────────────────────────── */
-  function mergeCollabRoom(roomId, info) {
-    if (!isCollabRoom(roomId)) return null;
-    var rec = findCollab(roomId);
-    if (!rec) {
-      rec = {
-        room_id: roomId,
-        guest_label: "",
-        used_turns: 0,
-        max_turns: 0,
-        expires_at: null,
-        revoked: false,
-      };
-      state.collabRooms.push(rec);
-    }
-    if (info && typeof info === "object") {
-      if (typeof info.guest_label === "string" && info.guest_label) {
-        rec.guest_label = info.guest_label;
-      }
-      if (typeof info.used_turns === "number") rec.used_turns = info.used_turns;
-      if (typeof info.max_turns === "number") rec.max_turns = info.max_turns;
-      if (info.expires_at) rec.expires_at = info.expires_at;
-      if (info.revoked === true) rec.revoked = true;
-      else if (info.revoked === false) rec.revoked = false;
-    }
-    return rec;
-  }
-
-  /* 화면에 이미 보이는 collab_ 방 + 활성 초대를 합쳐 선택 목록을 만든다.
-     (관리자 키가 없어도, 이미 대화가 있는 방은 열어 볼 수 있게) */
-  function rebuildCollabRooms(activeInvites) {
-    var previous = state.collabRooms.slice();
-    state.collabRooms = [];
-    /* 1) 이미 알고 있던 방(종료됨 표시 등) → 2) 화면에 보이는 방 → 3) 활성 초대(가장 최신)
-       순서로 병합해, 서버에서 받은 최신 턴 수·표기가 옛 값으로 덮이지 않게 한다. */
-    previous.forEach(function (rec) {
-      mergeCollabRoom(rec.room_id, rec);
-    });
-    state.messages.forEach(function (m) {
-      mergeCollabRoom(m.room, null);
-    });
-    (activeInvites || []).forEach(function (inv) {
-      mergeCollabRoom(inv && inv.room_id, inv);
-    });
-  }
-
-  function collabOptionLabel(inv) {
-    var label = inv.guest_label || "게스트";
-    var turns = inv.max_turns
-      ? " (" + (inv.used_turns || 0) + "/" + inv.max_turns + "턴)"
-      : "";
-    /* 킬스위치로 차단된 방이라도 지난 대화는 읽을 수 있게 목록에 남기고 표시만 바꾼다. */
-    var closed = inv.revoked ? " · 종료됨" : "";
-    return inv.room_id + " · " + label + turns + closed;
-  }
-
-  function renderCollabSelect() {
-    if (!collabRoomSelect) return;
-    var list = state.collabRooms;
-    clearChildren(collabRoomSelect);
-
+  function renderInviteList() {
+    if (!invListEl) return;
+    clearChildren(invListEl);
+    var list = state.invites || [];
     if (!list.length) {
-      var empty = document.createElement("option");
-      empty.value = "";
-      empty.textContent = "활성 협업방 없음";
-      empty.disabled = true;
-      empty.selected = true;
-      collabRoomSelect.appendChild(empty);
+      invListEl.appendChild(el("div", "inv-empty", getAdminSecret() ? "현재 활성화된 뮤즈팀 초대가 없습니다." : "관리자 키를 확인하면 활성 초대 목록이 표시됩니다."));
       return;
     }
-
     list.forEach(function (inv) {
-      var opt = document.createElement("option");
-      opt.value = inv.room_id;
-      opt.textContent = collabOptionLabel(inv);
-      collabRoomSelect.appendChild(opt);
-    });
+      var row = el("div", "inv-item");
+      var info = el("div", "inv-item-info");
+      var titleText = (inv.guest_label || inv.member_id || "뮤즈 게스트") + (inv.member_id ? " (" + inv.member_id + ")" : "");
+      info.appendChild(el("div", "inv-item-title", titleText));
+      var metaText = "턴 " + (inv.used_turns || 0) + " / " + (inv.max_turns || "-") + " · 만료 " + fmtTime(inv.expires_at);
+      if (inv.room_id) metaText += " · " + inv.room_id;
+      info.appendChild(el("div", "inv-item-meta", metaText));
+      row.appendChild(info);
 
-    var keep = isCollabRoom(state.activeCollabRoom) && findCollab(state.activeCollabRoom)
-      ? state.activeCollabRoom
-      : list[0].room_id;
-    state.activeCollabRoom = keep;
-    collabRoomSelect.value = keep;
+      var btn = el("button", "ghost-btn is-danger", "🛑 즉시 폐기");
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        revokeInvite(inv);
+      });
+      row.appendChild(btn);
+      invListEl.appendChild(row);
+    });
   }
 
   function refreshActiveInvites(opts) {
     opts = opts || {};
     if (!isUnlocked()) return Promise.resolve([]);
     if (!getAdminSecret()) {
-      rebuildCollabRooms(state.invites);
-      renderCollabSelect();
-      if (!opts.silent) {
-        toast("먼저 🤖 외부 초대 관리에서 관리자 키(ADMIN_SECRET)를 입력해 주세요.");
-      }
+      renderInviteList();
+      updateCounts();
+      if (!opts.silent) toast("먼저 관리자 키(ADMIN_SECRET)를 입력해 주세요.");
       return Promise.resolve([]);
     }
-    return callGuestAdmin("GET", "/admin/invite?status=active&limit=50")
-      .then(function (data) {
-        var list = Array.isArray(data.invites) ? data.invites : [];
-        state.invites = list;
-        rebuildCollabRooms(list);
-        renderCollabSelect();
-        updateCounts();
-        if (state.room === COLLAB_TAB) renderRoom(COLLAB_TAB, { scroll: "keep" });
-        return list;
-      })
-      .catch(function (err) {
-        if (!opts.silent) {
-          toast((err && err.message) || "활성 초대 목록을 불러오지 못했어요.");
-        }
-        rebuildCollabRooms(state.invites);
-        renderCollabSelect();
-        return [];
-      });
-  }
-
-  /* ── 초대 발급 · 안건 게시 · 킬스위치 ────────────────── */
-  function postInitialAgendaToRoom(roomId, summary) {
-    if (!isCollabRoom(roomId)) {
-      return Promise.reject(new Error("협업방 이름이 올바르지 않습니다."));
-    }
-    var token = getToken();
-    if (!token) return Promise.reject(new Error("잠금 토큰이 없습니다."));
-    var sender = senderEl && MEMBERS[senderEl.value] ? senderEl.value : "ceo";
-    var body = String(summary == null ? "" : summary).slice(0, BODY_MAX);
-    return proxyPost(
-      "send",
-      { room: roomId, sender_id: sender, body: body, reply_to_id: null },
-      token,
-    ).then(function (data) {
-      if (data && data.message) handleIncoming(data.message, { own: true });
-      return data;
+    return callGuestAdmin("GET", "/admin/invite?status=active&limit=50").then(function (data) {
+      state.invites = Array.isArray(data.invites) ? data.invites : [];
+      renderInviteList();
+      updateCounts();
+      return state.invites;
+    }).catch(function (err) {
+      if (!opts.silent) toast((err && err.message) || "활성 초대 목록을 불러오지 못했어요.");
+      return [];
     });
   }
 
-  function onIssueInviteClick() {
-    if (!isUnlocked()) {
-      toast("먼저 AI 오피스 잠금을 해제해 주세요.");
-      return Promise.resolve(false);
-    }
-    var previousSecret = getAdminSecret();
-    var typedSecret = invAdminSecret ? invAdminSecret.value.trim() : "";
-    if (typedSecret) saveAdminSecret(typedSecret);
-
-    var guestLabel = invGuestLabel ? invGuestLabel.value.trim() : "";
-    var summary = invSummary ? invSummary.value.trim() : "";
-    var ttl = Number((invTtlMinutes && invTtlMinutes.value) || 120);
-    var maxTurns = Number((invMaxTurns && invMaxTurns.value) || 10);
-
-    if (!guestLabel) {
-      toast("게스트 표기명을 입력해 주세요.");
-      try {
-        invGuestLabel.focus();
-      } catch (e) {}
-      return Promise.resolve(false);
-    }
-    if (!summary) {
-      toast("초기 안건 요약을 입력해 주세요.");
-      try {
-        invSummary.focus();
-      } catch (e) {}
-      return Promise.resolve(false);
-    }
-    if (!getAdminSecret()) {
-      setAdminState("관리자 키(ADMIN_SECRET)를 먼저 입력해 주세요.", "error");
-      toast("관리자 키(ADMIN_SECRET)를 먼저 입력해 주세요.");
-      try {
-        invAdminSecret.focus();
-      } catch (e) {}
-      return Promise.resolve(false);
-    }
-
-    if (btnIssueInvite) {
-      btnIssueInvite.disabled = true;
-      btnIssueInvite.textContent = "발급 중…";
-    }
-
-    return callGuestAdmin("POST", "/admin/invite", {
-      guest_label: guestLabel.slice(0, 40),
-      ttl_minutes: ttl,
-      max_turns: maxTurns,
-      created_by: "ceo",
-    })
-      .then(function (data) {
-        var inv = (data && data.invite) || {};
-        var token = data && typeof data.token === "string" ? data.token : "";
-        var shareUrl = guestPageUrl() + "#token=" + encodeURIComponent(token);
-        var agendaErr = null;
-
-        return postInitialAgendaToRoom(inv.room_id, summary).catch(function (e) {
-          agendaErr = e;
-          if (e && e.status === 401) lockFromServer();
-          return null;
-        }).then(function () {
-          mergeCollabRoom(inv.room_id, inv);
-          state.activeCollabRoom = inv.room_id;
-          renderCollabSelect();
-
-          var lines = [
-            "협업방: " + (inv.room_id || "-"),
-            "게스트 표기: " + (inv.guest_label || guestLabel),
-            "만료: " + (inv.expires_at || "-"),
-            "안내: " + (data.note || "토큰은 1회만 표시됩니다."),
-            "초대 링크: " + shareUrl,
-          ];
-          if (agendaErr) lines.push("※ 초기 안건 자동 게시 실패: " + agendaErr.message);
-          if (invResultBox) {
-            invResultBox.textContent = lines.join("\n");
-            invResultBox.hidden = false;
-          }
-          if (btnCopyInviteUrl) {
-            btnCopyInviteUrl.setAttribute("data-url", shareUrl);
-            btnCopyInviteUrl.hidden = false;
-          }
-          if (state.room === COLLAB_TAB) renderRoom(COLLAB_TAB, { scroll: "bottom" });
-          updateCounts();
-          refreshActiveInvites({ silent: true });
-          toast(
-            agendaErr
-              ? "초대는 발급했지만 초기 안건 게시는 실패했어요."
-              : "외부 AI 초대를 발급하고 초기 안건을 등록했어요.",
-          );
-          return true;
-        });
-      })
-      .catch(function (err) {
-        if (typedSecret && err && err.status === 401) {
-          saveAdminSecret(previousSecret);
-        }
-        toast((err && err.message) || "초대 발급에 실패했어요.");
-        return false;
-      })
-      .then(function (result) {
-        if (btnIssueInvite) {
-          btnIssueInvite.disabled = false;
-          btnIssueInvite.textContent = "초대 링크 · 토큰 발급";
-        }
-        return result;
-      });
-  }
-
-  function onRevokeRoomClick() {
-    var roomId = state.room === COLLAB_TAB
-      ? activeRoomKey()
-      : (isCollabRoom(state.activeCollabRoom) ? state.activeCollabRoom : "");
-    if (!isCollabRoom(roomId)) {
-      toast("종료할 외부 협업방(collab_*)이 선택되지 않았습니다.");
-      return Promise.resolve(false);
-    }
-    var ask = true;
-    try {
-      if (typeof window.confirm === "function") {
-        ask = window.confirm(
-          roomId + " 방의 외부 접근을 즉시 차단(revoked)하시겠습니까?",
-        );
-      }
-    } catch (e) {}
-    if (!ask) return Promise.resolve(false);
-
-    return callGuestAdmin("POST", "/admin/invite/revoke", {
-      room_id: roomId,
-      reason: "revoked_from_office_ui",
-    })
-      .then(function () {
-        state.invites = state.invites.filter(function (inv) {
-          return inv && inv.room_id !== roomId;
-        });
-        mergeCollabRoom(roomId, { revoked: true });
-        rebuildCollabRooms(state.invites);
-        renderCollabSelect();
-        if (state.room === COLLAB_TAB) renderRoom(COLLAB_TAB, { scroll: "keep" });
-        updateCounts();
-        toast(roomId + " 방의 외부 초대를 즉시 차단했어요.");
-        return true;
-      })
-      .catch(function (err) {
-        toast((err && err.message) || "차단 처리에 실패했어요.");
-        return false;
-      });
-  }
-
-  function onCopyInviteUrl() {
-    var url = btnCopyInviteUrl
-      ? btnCopyInviteUrl.getAttribute("data-url") || ""
-      : "";
-    if (!url) return;
-    var fail = function () {
-      toast("복사가 안 되면 결과 상자의 링크를 직접 선택해 주세요");
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () {
-        toast("초대 링크를 복사했어요");
-      }, fail);
-    } else {
-      fail();
-    }
-  }
-
   function onCheckAdmin() {
-    var previousSecret = getAdminSecret();
+    var prev = getAdminSecret();
     var typed = invAdminSecret ? invAdminSecret.value.trim() : "";
     if (typed) saveAdminSecret(typed);
     if (!getAdminSecret()) {
@@ -2571,77 +1771,123 @@
       return Promise.resolve(false);
     }
     setAdminState("확인 중…", "");
-    return callGuestAdmin("GET", "/admin/invite?status=active&limit=50")
-      .then(function (data) {
-        state.invites = Array.isArray(data.invites) ? data.invites : [];
-        rebuildCollabRooms(state.invites);
-        renderCollabSelect();
-        setAdminState(
-          "확인되었습니다 · 활성 초대 " + (state.invites.length) + "건",
-          "ok",
-        );
-        return true;
-      })
-      .catch(function (err) {
-        /* 틀린 키를 저장해 두면 이후 자동 새로고침이 계속 실패하므로 이전 값으로 되돌린다. */
-        if (typed) saveAdminSecret(previousSecret);
-        setAdminState((err && err.message) || "확인하지 못했어요.", "error");
-        return false;
+    return callGuestAdmin("GET", "/admin/invite?status=active&limit=50").then(function (data) {
+      state.invites = Array.isArray(data.invites) ? data.invites : [];
+      renderInviteList();
+      updateCounts();
+      setAdminState("확인됨 · 활성 초대 " + state.invites.length + "건", "ok");
+      return true;
+    }).catch(function (err) {
+      if (typed) saveAdminSecret(prev);
+      setAdminState((err && err.message) || "확인하지 못했어요.", "error");
+      return false;
+    });
+  }
+
+  function onIssueInviteClick() {
+    if (!isUnlocked()) { toast("먼저 AI 오피스 잠금을 해제해 주세요."); return; }
+    var prev = getAdminSecret();
+    var typed = invAdminSecret ? invAdminSecret.value.trim() : "";
+    if (typed) saveAdminSecret(typed);
+    if (!getAdminSecret()) {
+      setAdminState("관리자 키(ADMIN_SECRET)를 먼저 입력해 주세요.", "error");
+      toast("관리자 키를 먼저 입력해 주세요.");
+      return;
+    }
+    var memberId = invMemberId ? invMemberId.value : "muse_norang";
+    var guestLabel = (invGuestLabel ? invGuestLabel.value.trim() : "") || memberOf(memberId).name;
+    var ttl = Math.max(5, Math.min(43200, Number((invTtlMinutes && invTtlMinutes.value) || 43200)));
+    var maxTurns = Math.max(1, Math.min(1000, Number((invMaxTurns && invMaxTurns.value) || 1000)));
+    var summary = invSummary ? invSummary.value.trim() : "";
+
+    btnIssueInvite.disabled = true;
+    btnIssueInvite.textContent = "발급 중…";
+
+    callGuestAdmin("POST", "/admin/invite", {
+      member_id: memberId,
+      guest_label: guestLabel.slice(0, 40),
+      ttl_minutes: ttl,
+      max_turns: maxTurns,
+      created_by: "ceo"
+    }).then(function (data) {
+      var inv = (data && data.invite) || {};
+      var token = data && typeof data.token === "string" ? data.token : "";
+      var shareUrl = guestPageUrl() + "#token=" + encodeURIComponent(token);
+
+      var afterAgenda = Promise.resolve();
+      if (summary) {
+        var officeToken = getToken();
+        if (officeToken) {
+          afterAgenda = proxyPost("send", {
+            room: "hall",
+            sender_id: senderEl && MEMBERS[senderEl.value] ? senderEl.value : "ceo",
+            body: summary.slice(0, BODY_MAX),
+            reply_to_id: null
+          }, officeToken).then(function (res) {
+            if (res && res.message) handleIncoming(res.message, { own: true });
+          }).catch(function () {});
+        }
+      }
+
+      return afterAgenda.then(function () {
+        var lines = [
+          "배정 직급: " + (inv.guest_label || guestLabel) + " (" + (inv.member_id || memberId) + ")",
+          "유효기간: " + fmtTime(inv.expires_at) + " (" + ttl + "분)",
+          "최대 턴: " + (inv.max_turns || maxTurns) + "턴",
+          "안내: " + (data.note || "토큰 원문은 이 화면에서 1회만 표시됩니다."),
+          "전용 접속 링크: " + shareUrl
+        ];
+        invResultBox.textContent = lines.join("\n");
+        invResultBox.hidden = false;
+        btnCopyInviteUrl.setAttribute("data-url", shareUrl);
+        btnCopyInviteUrl.hidden = false;
+        refreshActiveInvites({ silent: true });
+        toast("뮤즈팀 초대 토큰을 발급했습니다.");
       });
+    }).catch(function (err) {
+      if (typed && err && err.status === 401) saveAdminSecret(prev);
+      toast((err && err.message) || "초대 발급에 실패했어요.");
+    }).then(function () {
+      btnIssueInvite.disabled = false;
+      btnIssueInvite.textContent = "초대 링크 · 토큰 발급";
+    });
   }
 
-  function openGuestAdmin() {
-    if (!guestAdminOverlay) return;
-    if (invResultBox) {
-      invResultBox.textContent = "";
-      invResultBox.hidden = true;
-    }
-    if (btnCopyInviteUrl) {
-      btnCopyInviteUrl.hidden = true;
-      btnCopyInviteUrl.setAttribute("data-url", "");
-    }
-    if (invAdminSecret) invAdminSecret.value = getAdminSecret();
-    setAdminState(
-      getAdminSecret() ? "저장된 관리자 키를 이 탭에서 사용합니다." : "아직 확인하지 않았습니다.",
-      "",
-    );
-    guestAdminOverlay.classList.add("open");
-    document.body.style.overflow = "hidden";
+  function revokeInvite(inv) {
+    var label = (inv && (inv.guest_label || inv.member_id)) || "해당 초대";
+    var ok = true;
     try {
-      (getAdminSecret() ? invSummary : invAdminSecret).focus();
+      if (typeof window.confirm === "function") {
+        ok = window.confirm(label + " 초대를 즉시 폐기(revoked)하시겠습니까?");
+      }
     } catch (e) {}
+    if (!ok) return;
+
+    var payload = { reason: "revoked_from_office_ui" };
+    if (inv && (inv.id || inv.invite_id)) {
+      payload.invite_id = inv.id || inv.invite_id;
+    } else if (inv && inv.room_id) {
+      payload.room_id = inv.room_id;
+    }
+
+    callGuestAdmin("POST", "/admin/invite/revoke", payload).then(function () {
+      toast(label + " 초대를 즉시 폐기했습니다.");
+      refreshActiveInvites({ silent: true });
+    }).catch(function (err) {
+      toast((err && err.message) || "폐기 처리에 실패했어요.");
+    });
   }
 
-  function closeGuestAdmin() {
-    if (!guestAdminOverlay) return;
-    guestAdminOverlay.classList.remove("open");
-    document.body.style.overflow = "";
-    try {
-      guestAdminBtn.focus();
-    } catch (e) {}
-  }
-
-  /* ── 상태 배지 ───────────────────────────────────────── */
   function updateStatus() {
-    var kind = "warn";
-    var text = "연결 중…";
-    var tip = "오피스 서버에 연결하고 있어요.";
+    var kind = "warn", text = "연결 중…", tip = "오피스 서버에 연결하고 있어요.";
     if (!isUnlocked()) {
-      kind = "warn";
-      text = "잠금";
-      tip = "비밀번호를 입력하면 대화를 불러옵니다.";
+      kind = "warn"; text = "잠금"; tip = "비밀번호를 입력하면 대화를 불러옵니다.";
     } else if (state.loadError) {
-      kind = "error";
-      text = "연결 오류";
-      tip = state.loadError;
+      kind = "error"; text = "연결 오류"; tip = state.loadError;
     } else if (state.loadOk && state.polling) {
-      kind = "ok";
-      text = "실시간 연결됨";
-      tip = "새 메시지를 7초마다 자동으로 확인합니다.";
+      kind = "ok"; text = "실시간 연결됨"; tip = "새 메시지를 7초마다 자동으로 확인합니다.";
     } else if (state.loadOk) {
-      kind = "ok";
-      text = "연결됨";
-      tip = "대화를 불러왔습니다.";
+      kind = "ok"; text = "연결됨"; tip = "대화를 불러왔습니다.";
     }
     if (dbStatus) {
       dbStatus.className = "status" + (kind === "ok" ? "" : " is-" + kind);
@@ -2650,155 +1896,79 @@
     if (dbStatusText) dbStatusText.textContent = text;
   }
 
-  /* ── 안내 배너 (DOM 으로만 구성) ─────────────────────── */
-  function buildNotice(kind) {
-    var frag = document.createDocumentFragment();
-    var ico = el(
-      "span",
-      "n-ico",
-      kind === "network" ? "📡" : (kind === "collab-none" ? "🤝" : "💬"),
-    );
-    ico.setAttribute("aria-hidden", "true");
-    var body = el("div", "n-body");
-
-    if (kind === "network") {
-      body.appendChild(el("div", "n-title", "대화를 불러오지 못했어요."));
-      body.appendChild(
-        el(
-          "div",
-          null,
-          "네트워크 연결을 확인한 뒤 다시 시도해 주세요. 지금 보내는 메시지는 저장되지 않습니다.",
-        ),
-      );
-      var actions = el("div", "n-actions");
-      var retry = el("button", "n-btn ghost", "다시 연결");
-      retry.type = "button";
-      retry.setAttribute("data-action", "retry");
-      actions.appendChild(retry);
-      body.appendChild(actions);
-    } else if (kind === "collab-none") {
-      body.appendChild(el("div", "n-title", "선택된 외부 협업방이 없습니다."));
-      body.appendChild(
-        el(
-          "div",
-          null,
-          "🤖 외부 초대 관리에서 초대를 발급하면 그 방이 자동으로 선택됩니다. 이미 발급된 방이 있으면 [↻ 목록]으로 활성 협업방을 불러와 주세요.",
-        ),
-      );
-      var actions2 = el("div", "n-actions");
-      var openAdmin = el("button", "n-btn", "🤖 외부 초대 관리");
-      openAdmin.type = "button";
-      openAdmin.setAttribute("data-action", "admin");
-      var reload = el("button", "n-btn ghost", "↻ 목록");
-      reload.type = "button";
-      reload.setAttribute("data-action", "reload-invites");
-      actions2.appendChild(openAdmin);
-      actions2.appendChild(reload);
-      body.appendChild(actions2);
-    } else {
-      body.appendChild(
-        el(
-          "div",
-          "n-title",
-          "아직 저장된 대화가 없습니다. 아래에서 첫 메시지를 보내보세요!",
-        ),
-      );
-    }
-
-    frag.appendChild(ico);
-    frag.appendChild(body);
-    return frag;
-  }
-
   function updateNotice() {
     if (!noticeEl) return;
-    var kind = null;
-    if (isUnlocked()) {
-      if (state.loadError) kind = "network";
-      else if (state.room === COLLAB_TAB) {
-        if (!activeRoomKey()) kind = "collab-none";
-      } else if (!state.loading && state.loadOk && state.messages.length === 0) {
-        kind = "empty";
-      }
-    }
-    state.noticeKind = kind;
     clearChildren(noticeEl);
-    if (!kind) {
+    if (!isUnlocked() || state.room === INVITES_TAB) {
       noticeEl.hidden = true;
       noticeEl.className = "notice";
       return;
     }
-    noticeEl.className = "notice" + (kind === "network" ? " is-error" : "");
-    noticeEl.appendChild(buildNotice(kind));
+    if (!state.loadError) {
+      noticeEl.hidden = true;
+      noticeEl.className = "notice";
+      return;
+    }
+    noticeEl.className = "notice is-error";
+    var ico = el("span", "n-ico", "📡");
+    var body = el("div", "n-body");
+    body.appendChild(el("div", "n-title", "대화를 불러오지 못했어요."));
+    body.appendChild(el("div", null, "네트워크 연결을 확인한 뒤 다시 시도해 주세요."));
+    var actions = el("div", "n-actions");
+    var retry = el("button", "n-btn ghost", "다시 연결");
+    retry.type = "button";
+    retry.addEventListener("click", function () {
+      state.loadError = null;
+      loadMessages();
+    });
+    actions.appendChild(retry);
+    body.appendChild(actions);
+    noticeEl.appendChild(ico);
+    noticeEl.appendChild(body);
     noticeEl.hidden = false;
   }
 
-  /* ── 메시지 렌더 (전부 textContent) ─────────────────── */
-  var MENTION_RE = /@(대표님|노랭이|라임|유자|감귤|오렌지|all)/g;
-
+  var MENTION_RE = /@(대표님|노랭이|라임|유자|감귤|오렌지|뮤즈\s*노랭이|뮤즈\s*차장|뮤즈\s*과장|뮤즈\s*대리|뮤즈\s*주임|all)/g;
   function appendRichText(container, text) {
     var s = String(text == null ? "" : text);
-    var last = 0;
-    var match;
+    var last = 0, match;
     MENTION_RE.lastIndex = 0;
     while ((match = MENTION_RE.exec(s)) !== null) {
-      if (match.index > last) {
-        container.appendChild(document.createTextNode(s.slice(last, match.index)));
-      }
+      if (match.index > last) container.appendChild(document.createTextNode(s.slice(last, match.index)));
       container.appendChild(el("span", "mention", match[0]));
       last = match.index + match[0].length;
     }
-    if (last < s.length) {
-      container.appendChild(document.createTextNode(s.slice(last)));
-    }
+    if (last < s.length) container.appendChild(document.createTextNode(s.slice(last)));
   }
 
   function buildQuote(m) {
     var parent = state.byId[String(m.reply_to_id)];
     var quote = el("div", "quote");
-    quote.appendChild(
-      el("span", "q-name", parent ? displayNameOf(parent) : "이전 메시지"),
-    );
+    quote.appendChild(el("span", "q-name", parent ? displayNameOf(parent) : "이전 메시지"));
     quote.appendChild(el("span", "q-dot", "·"));
-    quote.appendChild(
-      el(
-        "span",
-        "q-text",
-        parent ? oneLine(parent.body) : "원문을 불러오지 못했어요",
-      ),
-    );
+    quote.appendChild(el("span", "q-text", parent ? oneLine(parent.body) : "원문을 불러오지 못했어요"));
     return quote;
   }
 
   function buildMessageNode(m) {
-    var guest = isGuestRow(m);
+    var muse = isMuseRow(m);
     var mb = memberOf(m.sender_id);
-
-    var article = el(
-      "article",
-      "msg" +
-        (m.sender_id === "ceo" ? " is-ceo" : "") +
-        (guest ? " is-guest" : ""),
-    );
+    var article = el("article", "msg" + (m.sender_id === "ceo" ? " is-ceo" : "") + (muse ? " is-muse" : ""));
     article.setAttribute("data-id", String(m.id));
 
-    var avatar = el("div", "avatar", guest ? "🤖" : mb.emoji);
+    var avatar = el("div", "avatar", mb.emoji || (muse ? "✨" : "💬"));
     avatar.setAttribute("aria-hidden", "true");
-    if (!guest) avatar.style.background = mb.tint;
+    if (mb.tint) avatar.style.background = mb.tint;
 
     var col = el("div", "body-col");
     var meta = el("div", "meta");
     meta.appendChild(el("span", "who", displayNameOf(m)));
-    meta.appendChild(
-      el("span", "role" + (guest ? " guest-badge" : ""), displayBadgeOf(m)),
-    );
+    meta.appendChild(el("span", "role" + (muse ? " muse-badge" : ""), displayBadgeOf(m)));
     col.appendChild(meta);
 
     var bubble = el("div", "bubble");
     if (m.reply_to_id != null) bubble.appendChild(buildQuote(m));
-
     var text = el("p", "text");
-    text.style.whiteSpace = "pre-wrap";
     appendRichText(text, m.body);
     bubble.appendChild(text);
     col.appendChild(bubble);
@@ -2826,31 +1996,29 @@
 
   function updateCounts() {
     var counts = { hall: 0, command: 0, lounge: 0 };
-    var collabCount = 0;
-    var current = activeRoomKey();
     for (var i = 0; i < state.messages.length; i++) {
       var r = state.messages[i].room;
       if (counts[r] != null) counts[r]++;
-      else if (isCollabRoom(r) && r === current) collabCount++;
     }
-    BASE_ROOMS.forEach(function (key) {
+    CHAT_ROOMS.forEach(function (key) {
       var badge = document.querySelector('[data-count="' + key + '"]');
       if (badge) badge.textContent = counts[key];
     });
-    var collabBadge = document.querySelector('[data-count="collab"]');
-    if (collabBadge) collabBadge.textContent = collabCount;
+    var invBadge = document.querySelector('[data-count="invites"]');
+    if (invBadge) invBadge.textContent = (state.invites || []).length;
 
     if (chatCount) {
-      var shown = state.room === COLLAB_TAB
-        ? collabCount
-        : (counts[state.room] || 0);
-      chatCount.textContent = state.loading ? "불러오는 중" : shown + "개 메시지";
+      if (state.room === INVITES_TAB) {
+        chatCount.textContent = "활성 " + (state.invites || []).length + "건";
+      } else {
+        chatCount.textContent = state.loading ? "불러오는 중" : (counts[state.room] || 0) + "개 메시지";
+      }
     }
   }
 
   function renderRoom(key, opts) {
     opts = opts || {};
-    if (!(BASE_ROOMS.indexOf(key) >= 0 || key === COLLAB_TAB)) key = "hall";
+    if (CHAT_ROOMS.indexOf(key) < 0 && key !== INVITES_TAB) key = "hall";
     state.room = key;
 
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
@@ -2859,158 +2027,95 @@
       tab.setAttribute("aria-selected", on ? "true" : "false");
     });
 
-    if (collabBar) collabBar.hidden = key !== COLLAB_TAB;
-    renderCollabSelect();
+    var room = ROOMS[key];
+    chatIcon.textContent = room.icon;
+    chatTitle.textContent = room.name;
+    chatSub.textContent = room.sub;
 
-    var actual = activeRoomKey();
-    if (key === COLLAB_TAB) {
-      var info = actual ? findCollab(actual) : null;
-      chatIcon.textContent = "🤝";
-      chatTitle.textContent = actual ? "외부협업실 · " + actual : "외부협업실";
-      chatSub.textContent = actual
-        ? (info && info.guest_label ? info.guest_label + " · " : "") +
-          "게스트 발언은 [외부 게스트] 표기로만 표시됩니다"
-        : "외부 AI와의 협업방 · 🤖 외부 초대 관리에서 발급";
-    } else {
-      var room = ROOMS[key];
-      chatIcon.textContent = room.icon;
-      chatTitle.textContent = room.name;
-      chatSub.textContent = room.sub;
-    }
+    var isInvites = key === INVITES_TAB;
+    messagesEl.hidden = isInvites;
+    composerEl.hidden = isInvites;
+    invitesView.hidden = !isInvites;
 
-    clearChildren(messagesEl);
-    if (!isUnlocked()) {
-      /* 잠금 상태에서는 아무것도 그리지 않는다 */
-    } else if (state.loading) {
-      var loading = el("div", "loading");
-      var spinner = document.createElement("i");
-      spinner.setAttribute("aria-hidden", "true");
-      loading.appendChild(spinner);
-      loading.appendChild(document.createTextNode("대화를 불러오는 중…"));
-      messagesEl.appendChild(loading);
-    } else {
-      var list = actual ? roomList(actual) : [];
-      if (!list.length) {
-        if (actual) {
-          messagesEl.appendChild(
-            el(
-              "p",
-              "empty-room",
-              key === COLLAB_TAB
-                ? "이 협업방에는 아직 대화가 없어요. 아래 입력창에서 첫 안건을 보내 보세요."
-                : "이 채널에는 아직 대화가 없어요. 첫 메시지를 남겨 보세요.",
-            ),
-          );
+    if (!isInvites) {
+      clearChildren(messagesEl);
+      if (isUnlocked()) {
+        if (state.loading) {
+          var loading = el("div", "loading");
+          loading.appendChild(document.createElement("i"));
+          loading.appendChild(document.createTextNode("대화를 불러오는 중…"));
+          messagesEl.appendChild(loading);
+        } else {
+          var list = roomList(key);
+          if (!list.length) {
+            messagesEl.appendChild(el("p", "empty-room", "이 채널에는 아직 대화가 없어요. 첫 메시지를 남겨 보세요."));
+          } else {
+            var frag = document.createDocumentFragment();
+            for (var i = 0; i < list.length; i++) frag.appendChild(buildMessageNode(list[i]));
+            messagesEl.appendChild(frag);
+          }
         }
-      } else {
-        var frag = document.createDocumentFragment();
-        for (var i = 0; i < list.length; i++) {
-          frag.appendChild(buildMessageNode(list[i]));
-        }
-        messagesEl.appendChild(frag);
       }
+      if (opts.scroll === "bottom" || opts.scroll === "auto") scheduleScrollToBottom();
+    } else {
+      renderInviteList();
     }
-
     updateCounts();
     updateNotice();
-
-    if (opts.scroll === "bottom" || opts.scroll === "auto") {
-      scheduleScrollToBottom();
-    }
   }
 
-  function appendMessageNode(m) {
-    if (!messagesEl) return;
-    var ph = messagesEl.querySelector(".loading, .empty-room");
-    if (ph) clearChildren(messagesEl);
-    messagesEl.appendChild(buildMessageNode(m));
-  }
-
-  /* ── 서버 행 → 화면 상태 ─────────────────────────────── */
   function ingestRow(row) {
     if (!row || row.id == null) return null;
     var key = String(row.id);
     if (state.byId[key]) return null;
-    if (!isAllowedRoom(row.room)) return null;
-
+    if (CHAT_ROOMS.indexOf(row.room) < 0) return null;
     var m = {
       id: row.id,
       room: row.room,
       sender_id: row.sender_id == null ? "" : String(row.sender_id),
       sender_name: row.sender_name == null ? null : String(row.sender_name),
       sender_badge: row.sender_badge == null ? null : String(row.sender_badge),
-      guest_invite_id: row.guest_invite_id == null
-        ? null
-        : String(row.guest_invite_id),
       reply_to_id: row.reply_to_id == null ? null : row.reply_to_id,
       body: row.body == null ? "" : String(row.body),
-      created_at: row.created_at || new Date().toISOString(),
+      created_at: row.created_at || new Date().toISOString()
     };
     state.byId[key] = m;
     state.messages.push(m);
-    if (isCollabRoom(m.room) && !findCollab(m.room)) {
-      mergeCollabRoom(m.room, null);
-    }
     return m;
   }
 
   function trackLastId(m) {
     var n = Number(m && m.id);
-    if (!isNaN(n) && (state.lastId == null || n > state.lastId)) {
-      state.lastId = n;
-    }
+    if (!isNaN(n) && (state.lastId == null || n > state.lastId)) state.lastId = n;
   }
 
-  /* ── 새 메시지 반영 (폴링 · 직접 전송 공통) ──────────── */
   function handleIncoming(row, opts) {
     opts = opts || {};
     var m = ingestRow(row);
     if (!m) return false;
-
     state.messages.sort(cmpMsg);
     trackLastId(m);
-    renderCollabSelect();
     updateCounts();
-
-    if (m.room === activeRoomKey() && !state.loading && isUnlocked()) {
+    if (m.room === state.room && !state.loading && isUnlocked()) {
       var list = roomList(m.room);
       var last = list[list.length - 1];
       if (last && String(last.id) === String(m.id)) {
-        appendMessageNode(m);
+        var ph = messagesEl.querySelector(".loading, .empty-room");
+        if (ph) clearChildren(messagesEl);
+        messagesEl.appendChild(buildMessageNode(m));
         if (opts.own || state.stickBottom) scheduleScrollToBottom();
       } else {
-        renderRoom(state.room, {
-          scroll: state.stickBottom ? "bottom" : "keep",
-        });
+        renderRoom(state.room, { scroll: state.stickBottom ? "bottom" : "keep" });
       }
     }
-    updateNotice();
     return true;
   }
 
-  function pickInitialRoom() {
-    var counts = { hall: 0, command: 0, lounge: 0 };
-    state.messages.forEach(function (m) {
-      if (counts[m.room] != null) counts[m.room]++;
-    });
-    if (!counts[state.room]) {
-      for (var i = 0; i < BASE_ROOMS.length; i++) {
-        if (counts[BASE_ROOMS[i]]) {
-          state.room = BASE_ROOMS[i];
-          break;
-        }
-      }
-    }
-  }
-
-  /* ── 조회 ────────────────────────────────────────────── */
   function loadMessages(opts) {
     opts = opts || {};
     if (!isUnlocked()) return Promise.resolve(false);
     var token = getToken();
-    if (!token) return Promise.resolve(false);
-    if (state.listInFlight) return Promise.resolve(false);
-
+    if (!token || state.listInFlight) return Promise.resolve(false);
     var incremental = !!opts.incremental && state.lastId != null;
 
     if (!opts.quiet) {
@@ -3018,173 +2123,100 @@
       state.loadError = null;
       renderRoom(state.room);
     }
-
     state.listInFlight = true;
-    var payload = { after_id: incremental ? state.lastId : null };
-
-    return proxyPost("list", payload, token)
-      .then(function (data) {
-        var rows = data && Array.isArray(data.messages) ? data.messages : [];
-
-        if (!incremental) {
-          state.messages = [];
-          state.byId = {};
-          state.lastId = null;
-          for (var i = 0; i < rows.length; i++) {
-            var m = ingestRow(rows[i]);
-            if (m) trackLastId(m);
-          }
-          state.messages.sort(cmpMsg);
-          state.loading = false;
-          state.loadOk = true;
-          state.loadError = null;
-          rebuildCollabRooms(state.invites);
-          if (!opts.quiet) pickInitialRoom();
-          renderRoom(state.room, { scroll: opts.quiet ? "keep" : "bottom" });
-        } else {
-          var touchesCollab = false;
-          for (var j = 0; j < rows.length; j++) {
-            var before = rows[j] && rows[j].room;
-            if (handleIncoming(rows[j]) && isCollabRoom(before)) touchesCollab = true;
-          }
-          state.loading = false;
-          state.loadOk = true;
-          state.loadError = null;
-          if (touchesCollab) renderCollabSelect();
-          updateCounts();
+    return proxyPost("list", { after_id: incremental ? state.lastId : null }, token).then(function (data) {
+      var rows = data && Array.isArray(data.messages) ? data.messages : [];
+      if (!incremental) {
+        state.messages = [];
+        state.byId = {};
+        state.lastId = null;
+        for (var i = 0; i < rows.length; i++) {
+          var m = ingestRow(rows[i]);
+          if (m) trackLastId(m);
         }
-
-        updateNotice();
-        updateStatus();
-        return true;
-      })
-      .catch(function (err) {
-        if (err && err.status === 401) {
-          lockFromServer();
-          return false;
-        }
+        state.messages.sort(cmpMsg);
         state.loading = false;
-        state.loadOk = false;
-        state.loadError = "대화를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
-        renderRoom(state.room);
-        updateNotice();
-        updateStatus();
-        return false;
-      })
-      .then(function (result) {
-        state.listInFlight = false;
-        return result;
-      });
+        state.loadOk = true;
+        state.loadError = null;
+        renderRoom(state.room, { scroll: opts.quiet ? "keep" : "bottom" });
+      } else {
+        for (var j = 0; j < rows.length; j++) handleIncoming(rows[j]);
+        state.loading = false;
+        state.loadOk = true;
+        state.loadError = null;
+        updateCounts();
+      }
+      updateNotice();
+      updateStatus();
+      return true;
+    }).catch(function (err) {
+      if (err && err.status === 401) { lockFromServer(); return false; }
+      state.loading = false;
+      state.loadOk = false;
+      state.loadError = "대화를 불러오지 못했어요.";
+      renderRoom(state.room);
+      updateNotice();
+      updateStatus();
+      return false;
+    }).then(function (r) {
+      state.listInFlight = false;
+      return r;
+    });
   }
 
-  /* ── 7초 폴링 ────────────────────────────────────────── */
   function startPolling() {
     stopPolling();
     if (!isUnlocked()) return;
     state.polling = true;
     state.pollTimer = setInterval(function () {
-      if (!isUnlocked()) {
-        stopPolling();
-        updateStatus();
-        return;
-      }
-      if (state.pollInFlight) return;
-      if (
-        typeof document.visibilityState === "string" &&
-        document.visibilityState === "hidden"
-      ) {
-        return;
-      }
+      if (!isUnlocked()) { stopPolling(); updateStatus(); return; }
+      if (state.pollInFlight || document.visibilityState === "hidden") return;
       state.pollInFlight = true;
-      var done = function () {
-        state.pollInFlight = false;
-      };
-      try {
-        Promise.resolve(loadMessages({ quiet: true, incremental: true })).then(
-          done,
-          done,
-        );
-      } catch (e) {
-        done();
-      }
+      var done = function () { state.pollInFlight = false; };
+      Promise.resolve(loadMessages({ quiet: true, incremental: true })).then(done, done);
     }, POLL_MS);
     updateStatus();
   }
-
   function stopPolling() {
-    if (state.pollTimer) {
-      clearInterval(state.pollTimer);
-      state.pollTimer = null;
-    }
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
     state.pollInFlight = false;
     state.polling = false;
   }
 
-  /* ── 보내기 ──────────────────────────────────────────── */
-  function setSending(flag) {
-    state.sending = flag;
-    if (sendBtn) {
-      sendBtn.disabled = flag;
-      sendBtn.textContent = flag ? "보내는 중…" : "보내기";
-    }
-  }
-
   function sendMessage() {
-    if (state.sending) return;
-    if (!isUnlocked()) return;
-
-    var room = activeRoomKey();
-    if (!room) {
-      toast("먼저 협업방을 선택해 주세요.");
-      return;
-    }
-
+    if (state.sending || !isUnlocked() || state.room === INVITES_TAB) return;
     var body = inputEl.value.trim();
-    if (!body) {
-      inputEl.focus();
-      return;
-    }
+    if (!body) { inputEl.focus(); return; }
     if (body.length > BODY_MAX) body = body.slice(0, BODY_MAX);
-
     var token = getToken();
-    if (!token) {
-      lockFromServer();
-      return;
-    }
+    if (!token) { lockFromServer(); return; }
 
-    var payload = {
-      room: room,
+    state.sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "보내는 중…";
+
+    proxyPost("send", {
+      room: state.room,
       sender_id: senderEl.value,
       body: body,
-      reply_to_id: state.replyTo != null ? Number(state.replyTo) : null,
-    };
-    setSending(true);
-
-    proxyPost("send", payload, token)
-      .then(function (data) {
-        var msg = data && data.message ? data.message : null;
-        if (msg && msg.id != null) {
-          handleIncoming(msg, { own: true });
-        } else {
-          return loadMessages({ quiet: true, incremental: true });
-        }
-        inputEl.value = "";
-        clearReply();
-        if (inputEl) inputEl.focus();
-      })
-      .catch(function (err) {
-        if (err && err.status === 401) {
-          lockFromServer();
-          return;
-        }
-        toast("메시지를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요");
-      })
-      .then(function () {
-        setSending(false);
-      });
+      reply_to_id: state.replyTo != null ? Number(state.replyTo) : null
+    }, token).then(function (data) {
+      var msg = data && data.message ? data.message : null;
+      if (msg && msg.id != null) handleIncoming(msg, { own: true });
+      else return loadMessages({ quiet: true, incremental: true });
+      inputEl.value = "";
+      clearReply();
+      inputEl.focus();
+    }).catch(function (err) {
+      if (err && err.status === 401) { lockFromServer(); return; }
+      toast("메시지를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요");
+    }).then(function () {
+      state.sending = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "보내기";
+    });
   }
 
-  /* ── 답장 ────────────────────────────────────────────── */
   function startReply(id) {
     var m = state.byId[String(id)];
     if (!m) return;
@@ -3194,7 +2226,6 @@
     replyBar.hidden = false;
     inputEl.focus();
   }
-
   function clearReply() {
     state.replyTo = null;
     replyBar.hidden = true;
@@ -3202,35 +2233,35 @@
     replyTextEl.textContent = "";
   }
 
-  /* ── 참여 멤버 ───────────────────────────────────────── */
   function renderMembers() {
-    clearChildren(memberList);
+    clearChildren(memberGroupsEl);
     var frag = document.createDocumentFragment();
-    MEMBER_ORDER.forEach(function (key) {
-      var mb = MEMBERS[key];
-      var li = document.createElement("li");
-      var btn = el("button", "member");
-      btn.type = "button";
-      btn.setAttribute("data-member", key);
-      var av = el("span", "av", mb.emoji);
-      av.setAttribute("aria-hidden", "true");
-      var info = el("span", "info");
-      info.appendChild(el("span", "nm", mb.name));
-      info.appendChild(
-        el("span", "sub", mb.role + (mb.online ? " · 온라인" : " · 오프라인")),
-      );
-      var dot = el("i", "dot" + (mb.online ? " online" : ""));
-      dot.setAttribute("aria-label", mb.online ? "온라인" : "오프라인");
-      btn.appendChild(av);
-      btn.appendChild(info);
-      btn.appendChild(dot);
-      li.appendChild(btn);
-      frag.appendChild(li);
+    MEMBER_GROUPS.forEach(function (grp) {
+      frag.appendChild(el("div", "member-group-title", grp.title));
+      var ul = document.createElement("ul");
+      grp.keys.forEach(function (key) {
+        var mb = MEMBERS[key];
+        var li = document.createElement("li");
+        var btn = el("button", "member" + (mb.group === "muse" ? " is-muse" : ""));
+        btn.type = "button";
+        btn.setAttribute("data-member", key);
+        var av = el("span", "av", mb.emoji);
+        av.setAttribute("aria-hidden", "true");
+        var info = el("span", "info");
+        info.appendChild(el("span", "nm", mb.name));
+        info.appendChild(el("span", "sub", mb.role + (mb.group === "muse" ? " · 전용 링크" : " · 온라인")));
+        var dot = el("i", "dot " + (mb.group === "muse" ? "muse" : "online"));
+        btn.appendChild(av);
+        btn.appendChild(info);
+        btn.appendChild(dot);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+      frag.appendChild(ul);
     });
-    memberList.appendChild(frag);
+    memberGroupsEl.appendChild(frag);
   }
 
-  /* ── 접속 안내 모달 ─────────────────────────────────── */
   function renderGuide() {
     clearChildren(guideList);
     var frag = document.createDocumentFragment();
@@ -3238,271 +2269,145 @@
       var mb = MEMBERS[row.key];
       var wrap = el("div", "guide-row");
       var av = el("span", "av", mb.emoji);
-      av.setAttribute("aria-hidden", "true");
       var info = el("span", "info");
       info.appendChild(el("span", "nm", mb.name));
       info.appendChild(el("span", "dsc", row.desc));
       wrap.appendChild(av);
       wrap.appendChild(info);
-      wrap.appendChild(el("code", null, mb.role + " 계정"));
+      wrap.appendChild(el("code", null, mb.role));
       frag.appendChild(wrap);
     });
     guideList.appendChild(frag);
   }
 
-  function openGuide() {
-    guideOverlay.classList.add("open");
-    document.body.style.overflow = "hidden";
-    try {
-      guideClose.focus();
-    } catch (e) {}
-  }
-
-  function closeGuide() {
-    guideOverlay.classList.remove("open");
-    document.body.style.overflow = "";
-    try {
-      guideBtn.focus();
-    } catch (e) {}
-  }
-
-  /* ── 잠금 해제 · 잠금 반영 ───────────────────────────── */
   function openOffice() {
     if (state.booted) return;
     state.booted = true;
     loadMessages().then(function () {
-      refreshActiveInvites({ silent: true });
+      if (getAdminSecret()) refreshActiveInvites({ silent: true });
     });
     startPolling();
   }
-
   function resetOffice() {
     stopPolling();
     state.booted = false;
     state.messages = [];
     state.byId = {};
     state.lastId = null;
-    state.loading = false;
-    state.loadOk = false;
-    state.loadError = null;
-    state.noticeKind = null;
-    state.replyTo = null;
-    state.sending = false;
     state.invites = [];
-    state.collabRooms = [];
-    state.activeCollabRoom = "";
-    state.room = BASE_ROOMS.indexOf(state.room) >= 0 ? state.room : "hall";
-
-    clearAdminSecret();
+    saveAdminSecret("");
     if (invAdminSecret) invAdminSecret.value = "";
     setAdminState("아직 확인하지 않았습니다.", "");
-    if (invResultBox) {
-      invResultBox.textContent = "";
-      invResultBox.hidden = true;
-    }
-    if (btnCopyInviteUrl) {
-      btnCopyInviteUrl.hidden = true;
-      btnCopyInviteUrl.setAttribute("data-url", "");
-    }
-
-    clearChildren(messagesEl);
-    if (inputEl) inputEl.value = "";
-    if (replyBar) replyBar.hidden = true;
-    if (replyNameEl) replyNameEl.textContent = "";
-    if (replyTextEl) replyTextEl.textContent = "";
-    if (noticeEl) {
-      noticeEl.hidden = true;
-      clearChildren(noticeEl);
-      noticeEl.className = "notice";
-    }
-    if (sendBtn) {
-      sendBtn.disabled = false;
-      sendBtn.textContent = "보내기";
-    }
-
-    renderCollabSelect();
-    updateCounts();
+    renderRoom("hall");
     updateStatus();
   }
 
   window.addEventListener("aioffice:unlocked", openOffice);
   window.addEventListener("aioffice:locked", resetOffice);
 
-  /* ── 이벤트 ──────────────────────────────────────────── */
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
     tab.addEventListener("click", function () {
       var key = tab.getAttribute("data-room");
       if (key === state.room) return;
       renderRoom(key, { scroll: "bottom" });
-      if (key === COLLAB_TAB) {
-        if (getAdminSecret()) refreshActiveInvites({ silent: true });
-        else if (!state.collabRooms.length) {
-          toast("🤖 외부 초대 관리에서 관리자 키를 확인하면 활성 협업방을 불러옵니다.");
-        }
-      }
+      if (key === INVITES_TAB && getAdminSecret()) refreshActiveInvites({ silent: true });
     });
   });
 
-  if (collabRoomSelect) {
-    collabRoomSelect.addEventListener("change", function () {
-      var next = collabRoomSelect.value;
-      state.activeCollabRoom = isCollabRoom(next) ? next : "";
-      renderRoom(COLLAB_TAB, { scroll: "bottom" });
-    });
-  }
-
-  if (btnReloadInvites) {
-    btnReloadInvites.addEventListener("click", function () {
-      refreshActiveInvites();
-    });
-  }
-  if (btnQuickRevoke) btnQuickRevoke.addEventListener("click", onRevokeRoomClick);
-  if (guestAdminBtn) guestAdminBtn.addEventListener("click", openGuestAdmin);
-  if (guestAdminBtnBar) {
-    guestAdminBtnBar.addEventListener("click", openGuestAdmin);
-  }
-  if (guestAdminClose) {
-    guestAdminClose.addEventListener("click", closeGuestAdmin);
-  }
-  if (guestAdminOverlay) {
-    guestAdminOverlay.addEventListener("click", function (e) {
-      if (e.target === guestAdminOverlay) closeGuestAdmin();
+  if (invMemberId) {
+    invMemberId.addEventListener("change", function () {
+      if (invGuestLabel) invGuestLabel.value = memberOf(invMemberId.value).name;
     });
   }
   if (btnCheckAdmin) btnCheckAdmin.addEventListener("click", onCheckAdmin);
   if (btnIssueInvite) btnIssueInvite.addEventListener("click", onIssueInviteClick);
+  if (btnReloadInvites) btnReloadInvites.addEventListener("click", function () { refreshActiveInvites(); });
   if (btnCopyInviteUrl) {
-    btnCopyInviteUrl.addEventListener("click", onCopyInviteUrl);
-  }
-  if (invAdminSecret) {
-    invAdminSecret.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        onCheckAdmin();
+    btnCopyInviteUrl.addEventListener("click", function () {
+      var url = btnCopyInviteUrl.getAttribute("data-url") || "";
+      if (!url) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { toast("초대 링크를 복사했어요"); });
       }
     });
   }
 
   sendBtn.addEventListener("click", sendMessage);
-
   inputEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      sendMessage();
-    } else if (e.key === "Escape" && state.replyTo != null) {
-      clearReply();
-    }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+    else if (e.key === "Escape" && state.replyTo != null) clearReply();
   });
-
-  messagesEl.addEventListener("scroll", function () {
-    state.stickBottom = isNearBottom();
-  }, { passive: true });
-
+  messagesEl.addEventListener("scroll", function () { state.stickBottom = isNearBottom(); }, { passive: true });
   messagesEl.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("[data-reply]") : null;
-    if (!btn) return;
-    startReply(btn.getAttribute("data-reply"));
+    if (btn) startReply(btn.getAttribute("data-reply"));
   });
-
   replyCancel.addEventListener("click", clearReply);
 
-  if (noticeEl) {
-    noticeEl.addEventListener("click", function (e) {
-      var btn = e.target.closest ? e.target.closest("[data-action]") : null;
-      if (!btn) return;
-      var action = btn.getAttribute("data-action");
-      if (action === "retry") {
-        state.loadError = null;
-        loadMessages();
-      } else if (action === "reload-invites") {
-        refreshActiveInvites();
-      } else if (action === "admin") {
-        openGuestAdmin();
-      }
-    });
-  }
-
-  memberList.addEventListener("click", function (e) {
+  memberGroupsEl.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest(".member") : null;
     if (!btn) return;
     var key = btn.getAttribute("data-member");
-    senderEl.value = key;
+    var mb = memberOf(key);
     var mt = document.getElementById("membersToggle");
-    if (mt) mt.checked = false; /* 모바일 시트는 멤버를 고르면 닫기 */
-    inputEl.focus();
-    toast(memberOf(key).name + " 이름으로 보내요");
+    if (mt) mt.checked = false;
+    if (mb.group === "muse") {
+      toast(mb.emoji + " " + mb.name + "님은 전용 게스트 링크(guest.html)로 참여합니다");
+      return;
+    }
+    senderEl.value = key;
+    if (state.room !== INVITES_TAB) inputEl.focus();
+    toast(mb.name + " 이름으로 보내요");
   });
 
   if (refreshBtn) {
     refreshBtn.addEventListener("click", function () {
       if (!isUnlocked()) return;
       loadMessages({ quiet: true, incremental: true });
-      if (state.room === COLLAB_TAB) refreshActiveInvites({ silent: true });
+      if (state.room === INVITES_TAB && getAdminSecret()) refreshActiveInvites({ silent: true });
     });
   }
-
-  guideBtn.addEventListener("click", openGuide);
-  guideClose.addEventListener("click", closeGuide);
+  guideBtn.addEventListener("click", function () {
+    guideOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+  });
+  guideClose.addEventListener("click", function () {
+    guideOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+  });
   guideOverlay.addEventListener("click", function (e) {
-    if (e.target === guideOverlay) closeGuide();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    if (guestAdminOverlay && guestAdminOverlay.classList.contains("open")) {
-      closeGuestAdmin();
-      return;
+    if (e.target === guideOverlay) {
+      guideOverlay.classList.remove("open");
+      document.body.style.overflow = "";
     }
-    if (guideOverlay.classList.contains("open")) closeGuide();
-    var mt = document.getElementById("membersToggle");
-    if (mt && mt.checked) mt.checked = false; /* 모바일 참여 멤버 시트 닫기 */
   });
-
   document.getElementById("ownerBtn").addEventListener("click", function () {
     toast("👑 황도연 대표님 계정으로 접속 중입니다");
   });
 
-  /* ── 시작 ────────────────────────────────────────────── */
   function init() {
     renderMembers();
     renderGuide();
+    if (invAdminSecret && getAdminSecret()) {
+      invAdminSecret.value = getAdminSecret();
+      setAdminState("저장된 관리자 키를 이 탭에서 사용합니다.", "");
+    }
     state.loading = isUnlocked();
     renderRoom(state.room);
     updateNotice();
     updateStatus();
-
-    if (isUnlocked()) openOffice(); /* 저장된 토큰이 있으면 바로 조회 + 폴링 */
+    if (isUnlocked()) openOffice();
   }
 
-  /* 테스트·디버깅용 최소 공개 */
   window.aiOffice = {
     loadMessages: loadMessages,
     sendMessage: sendMessage,
-    startPolling: startPolling,
-    stopPolling: stopPolling,
-    refresh: function () {
-      return loadMessages({ quiet: true, incremental: true });
-    },
-    lock: lockFromServer,
     refreshInvites: refreshActiveInvites,
-    issueInvite: onIssueInviteClick,
-    revokeActiveRoom: onRevokeRoomClick,
-    collabRooms: function () {
-      return state.collabRooms.slice();
-    },
-    activeRoom: function () {
-      return activeRoomKey();
-    },
-    setActiveCollabRoom: function (roomId) {
-      state.activeCollabRoom = isCollabRoom(roomId) ? roomId : "";
-      renderRoom(COLLAB_TAB, { scroll: "bottom" });
-    },
+    lock: lockFromServer
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 </body>

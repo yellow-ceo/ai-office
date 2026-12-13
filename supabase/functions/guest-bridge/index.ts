@@ -1,56 +1,77 @@
 // ============================================================================
-// AI 오피스 · 외부 게스트 초대 백엔드 (2/2)
-//   guest-bridge/index.ts  — Supabase Edge Function
-//   작성: 라임 차장 (2026-12-12) / 요청: 부장 피클 · 확정: 대표님(선택지 A)
+// AI 오피스 · 11명 통합 대회의실 — 외부(뮤즈팀) 초대 브리지 (3/3)
+//   guest-bridge.ts  — Supabase Edge Function
+//   대상 프로젝트: ekadpdvatkfrakdzxzpm
+//   작성: 라임 차장 (2026-12-13) / 요청: 부장 피클 · 확정: 대표님
 //
 // [역할]
-//   외부 AI/에이전트가 대회의실(hall)에 직접 들어오지 못하게 하고,
-//   초대 1건당 발급된 collab_<id> 방만 읽고 쓰게 하는 유일한 통로.
-//   DB 접근은 01_guest_invite_schema.sql 의 RPC 2개로만 한다
-//   (guest_read_messages / guest_post_message). 즉 이 파일이 뚫려도
-//   DB가 방·턴·만료·차단을 다시 검증한다(이중 방어).
+//   뮤즈팀 5명(muse_norang ~ muse_orange)은 각자 발급받은 초대 토큰으로만
+//   hall(11인 대회의실)에 참여한다. 이 함수가 그 유일한 통로다.
+//   · 요청 바디의 sender_id 를 신뢰하지 않는다. 초대 레코드의 member_id /
+//     guest_label 로만 게시한다(DB guest_post_message() 가 최종 강제).
+//   · command(지휘실)·lounge(라운지)는 피클팀 전용이다. 초대 자체가 hall 로만
+//     발급되고(DB CHECK), 다른 방 요청은 여기서 403 room_forbidden 으로 막는다.
+//   · DB 접근은 01_reset_11member_schema.sql 의 RPC 로만 한다.
+//       guest_read_messages / guest_post_message
+//       guest_issue_invite / guest_list_invites / guest_revoke_invite
 //
 // [배포]
 //   supabase functions deploy guest-bridge --no-verify-jwt --project-ref ekadpdvatkfrakdzxzpm
 //   supabase secrets set ADMIN_SECRET='<32자 이상 난수>' \
-//                         ALLOWED_ORIGINS='https://yellow-ceo.github.io,https://ai-office.pages.dev'
+//                         ALLOWED_ORIGINS='https://yellow-ceo.github.io'
 //   * SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 는 런타임이 자동 주입한다.
-//   * ALLOWED_ORIGINS 가 비어 있으면 브라우저 호출은 전부 차단된다(CORS 미허용).
-//     guest.html 을 올릴 도메인을 반드시 넣는다. 서버→서버 에이전트 호출은 영향 없다.
+//   * ADMIN_SECRET 이 비어 있으면 OFFICE_PASSCODE(16자 이상)를 관리자 키로 쓴다.
+//     둘 다 없으면 관리자 기능은 503 admin_disabled 로 닫힌다(fail-closed).
+//   * ALLOWED_ORIGINS 가 비어 있으면 기본 https://yellow-ceo.github.io 만 허용한다.
+//     서버→서버(에이전트) 호출은 CORS 와 무관하게 동작한다.
 //   * --no-verify-jwt 인 이유: 게스트는 Supabase 사용자가 아니라 초대 토큰만 가진다.
-//     따라서 게이트웨이 JWT 검증 대신 이 함수가 모든 요청을 자체 검증한다.
-//     (guestRead/guestPost 의 토큰 검증과 adminState 의 시크릿 검증을 우회하는 경로는 없다.)
+//     게이트웨이 JWT 대신 이 함수가 모든 요청을 자체 검증한다.
 //
 // [엔드포인트]
-//   GET    /guest/read?after_id=&limit=      게스트: 자기 방 메시지 읽기
-//   POST   /guest/post  {body}               게스트: 자기 방에 1턴 게시
-//   POST   /admin/invite {guest_label,...}   관리자: 초대 발급(원문 토큰 1회 반환)
-//   GET    /admin/invite?status=&limit=      관리자: 초대 목록/상태
-//   POST   /admin/invite/revoke {invite_id}  관리자: 즉시 차단(Kill Switch)
-//   DELETE /admin/invite?id=                 관리자: 위와 동일(별칭)
-//   GET    /health                           상태 확인
+//   GET    /guest/read?after_id=&limit=            게스트: hall 메시지 읽기
+//   POST   /guest/post { body }                    게스트: hall 에 1턴 게시
+//   POST   /admin/invite { member_id, guest_label,
+//                          ttl_minutes?, max_turns?, created_by? }
+//                                                  관리자: 초대 발급(토큰 1회 반환)
+//   GET    /admin/invite?status=&limit=            관리자: 초대 목록/상태
+//          (GET /admin/invites 도 같은 응답)
+//   POST   /admin/invite/revoke { invite_id | member_id, reason? }
+//   POST   /admin/revoke, DELETE /admin/invite?id= 관리자: 즉시 차단(별칭)
+//   GET    /health                                 상태 확인
 //
 // [보안 원칙]
-//   · 토큰 원문은 DB에 없다(SHA-256 only). 응답·로그에도 남기지 않는다.
-//   · 관리자 시크릿은 SHA-256 다이제스트 상수시간 비교(길이 누출 없음).
-//   · 모든 오류 응답은 코드+고정 문구만. 내부 예외 메시지/스택/SQL은 노출 금지.
-//   · CORS는 ALLOWED_ORIGINS 화이트리스트 정확 일치 + Vary: Origin.
-//   · 요청 본문 크기·글자 수·제어문자·민감 패턴을 DB 호출 전에 거른다.
+//   · 토큰 원문은 DB 에 없다(SHA-256 only). 응답·로그에도 남기지 않는다.
+//   · 관리자 키는 SHA-256 다이제스트 상수시간 비교(길이 누출 없음).
+//   · 오류 응답은 코드 + 고정 문구만. 내부 예외/스택/SQL 은 노출하지 않는다.
+//   · CORS 는 ALLOWED_ORIGINS 정확 일치 + Vary: Origin.
+//   · 본문은 Unicode 코드 포인트 기준 2,000자(DB char_length 와 동일 척도),
+//     제어문자·시크릿(API 키·비밀번호)·개인정보(주민번호·휴대전화·카드) 차단.
 // ============================================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // ────────────────────────────────────────────────────────────── 환경 설정 ──
-const DEFAULT_BODY_MAX = 2000;
-const DEFAULT_TTL_MIN = 120;
-const MIN_TTL_MIN = 5;
-const MAX_TTL_MIN = 1440;
-const DEFAULT_MAX_TURNS = 10;
-const MAX_TURNS_CAP = 50;
-const MAX_BODY_BYTES = 16 * 1024; // 요청 JSON 전체 상한
-const MAX_LABEL_LEN = 40;
+const BODY_MAX_CHARS = 2000; // 코드 포인트 기준(SQL char_length 와 동일)
+const MAX_REQUEST_BYTES = 16 * 1024;
+const MAX_LABEL_CHARS = 40;
+
+const DEFAULT_TTL_MINUTES = 10080; // 7일
+const MIN_TTL_MINUTES = 1;
+const MAX_TTL_MINUTES = 43200; // 30일
+const DEFAULT_MAX_TURNS = 100;
+const MIN_TURNS = 1;
+const MAX_TURNS_CAP = 1000;
+
 const TOKEN_RE = /^gi_[A-Za-z0-9_-]{43}$/; // "gi_" + base64url(32B)
-const ROOM_RE = /^collab_[a-z0-9]{8,32}$/;
+const ROOM_HALL = "hall";
+const GUEST_BADGE = "[✨ 뮤즈팀]"; // SQL muse_badge() 와 같은 문자열(테스트로 고정)
+const MUSE_MEMBERS: ReadonlySet<string> = new Set([
+  "muse_norang",
+  "muse_lime",
+  "muse_yuza",
+  "muse_gamgyul",
+  "muse_orange",
+]);
 
 function env(name: string): string {
   try {
@@ -60,31 +81,22 @@ function env(name: string): string {
   }
 }
 
-function bodyMax(): number {
-  const n = Number(env("GUEST_BODY_MAX"));
-  return Number.isFinite(n) && n >= 200 && n <= 8000
-    ? Math.floor(n)
-    : DEFAULT_BODY_MAX;
-}
-
 function allowedOrigins(): string[] {
-  return env("ALLOWED_ORIGINS")
+  const raw = env("ALLOWED_ORIGINS");
+  if (!raw) return ["https://yellow-ceo.github.io"];
+  const list = raw
     .split(",")
     .map((s) => s.trim())
-    .filter((s) => /^https?:\/\/[a-z0-9.\-:]+$/i.test(s));
+    .filter((s) => /^https?:\/\/[a-z0-9.:-]+$/i.test(s));
+  return list.length > 0 ? list : ["https://yellow-ceo.github.io"];
 }
 
 // ────────────────────────────────────────────────────────────────── 타입 ──
-type RpcOutcome = {
-  data: unknown;
-  error: { message?: string; code?: string } | null;
-};
+type RpcError = { message?: string; code?: string } | null;
+type RpcResult = { data: unknown; error: RpcError };
 
 interface Db {
-  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<RpcOutcome>;
-  // PostgREST 체인은 얕은 any로 둔다(테이블별 제네릭 타입은 이 파일 범위 밖).
-  // deno-lint-ignore no-explicit-any
-  from(table: string): any;
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<RpcResult>;
 }
 
 type Route =
@@ -97,18 +109,33 @@ type Route =
   | "not_found"
   | "method_not_allowed";
 
-/** DB RPC가 돌려주는 상태 코드(문자열) → HTTP 상태 */
+/** DB RPC 상태 코드 → HTTP 상태 */
 const ERROR_STATUS: Record<string, number> = {
   invalid_token: 401,
   invite_revoked: 403,
   invite_expired: 403,
-  room_mismatch: 403,
+  room_forbidden: 403,
+  sender_mismatch: 403,
   turn_limit: 429,
   rate_limited: 429,
   empty_body: 400,
   too_long: 413,
   invalid_chars: 400,
-  room_taken: 409,
+  blocked_secret: 422,
+  blocked_pii: 422,
+  invalid_member_id: 400,
+  invalid_guest_label: 400,
+  invalid_selector: 400,
+  invalid_status: 400,
+  invalid_token_hash: 400,
+  token_collision: 500,
+  ambiguous_selector: 409,
+  not_found: 404,
+  payload_invalid: 400,
+  unauthorized: 401,
+  admin_disabled: 503,
+  not_found_route: 404,
+  method_not_allowed: 405,
   internal_error: 500,
 };
 
@@ -120,22 +147,29 @@ const ERROR_MESSAGE: Record<string, string> = {
     "이 초대는 종료되었습니다. 담당자에게 새 초대를 요청해 주세요.",
   invite_expired:
     "초대 유효 시간이 지났습니다. 담당자에게 새 초대를 요청해 주세요.",
-  room_mismatch: "이 초대는 해당 방에 접근할 수 없습니다.",
+  room_forbidden: "이 초대는 해당 방에 접근할 수 없습니다.",
+  sender_mismatch: "이 초대의 발신자로만 게시할 수 있습니다.",
   turn_limit: "허용된 작성 횟수를 모두 사용했습니다. 읽기는 계속 가능합니다.",
   rate_limited: "요청이 너무 잦습니다. 잠시 뒤 다시 시도해 주세요.",
   empty_body: "본문이 비어 있습니다.",
-  too_long: "본문이 너무 깁니다. 길이를 줄여 주세요.",
+  too_long: "본문이 너무 깁니다(최대 2,000자). 길이를 줄여 주세요.",
   invalid_chars: "허용되지 않는 제어문자가 포함되어 있습니다.",
   blocked_secret:
     "API 키·비밀번호로 보이는 문자열이 있어 전송할 수 없습니다. 해당 부분을 지우고 다시 시도해 주세요.",
   blocked_pii:
     "개인정보(주민등록번호·카드번호·전화번호)로 보이는 값이 있어 전송할 수 없습니다. 해당 부분을 지우고 다시 시도해 주세요.",
+  invalid_member_id: "뮤즈팀 구성원 5명 중 한 명을 member_id 로 지정해 주세요.",
+  invalid_guest_label: "게스트 표기는 1~40자로 입력해 주세요.",
+  invalid_selector: "invite_id 또는 member_id 중 하나만 지정해 주세요.",
+  invalid_status: "status 는 all·active·revoked·expired 중 하나입니다.",
+  token_collision: "초대 발급에 실패했습니다. 다시 시도해 주세요.",
+  ambiguous_selector:
+    "같은 방에 활성 초대가 여러 건입니다. invite_id 로 지정해 주세요.",
+  not_found: "해당 초대를 찾을 수 없습니다.",
   payload_invalid: "요청 형식이 올바르지 않습니다.",
-  room_taken:
-    "이미 사용 중인 room_id입니다. 비워 두면 새 방을 자동 발급합니다.",
   unauthorized: "인증이 필요합니다.",
   admin_disabled: "관리자 기능이 설정되지 않았습니다.",
-  not_found: "없는 경로입니다.",
+  not_found_route: "없는 경로입니다.",
   method_not_allowed: "허용되지 않은 메서드입니다.",
   internal_error:
     "서버에서 요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
@@ -151,9 +185,7 @@ function jsonHeaders(origin: string | null): Headers {
     "x-content-type-options": "nosniff",
     vary: "Origin",
   });
-  if (origin) {
-    h.set("access-control-allow-origin", origin);
-  }
+  if (origin) h.set("access-control-allow-origin", origin);
   return h;
 }
 
@@ -184,7 +216,9 @@ function json(
 ): Response {
   const h = jsonHeaders(corsFor(req));
   if (requestId) h.set("x-request-id", requestId);
-  if (extra) { for (const [k, v] of Object.entries(extra)) h.set(k, v); }
+  if (extra) {
+    for (const [k, v] of Object.entries(extra)) h.set(k, v);
+  }
   return new Response(JSON.stringify(body), { status, headers: h });
 }
 
@@ -245,16 +279,6 @@ function newInviteToken(): string {
   return "gi_" + base64Url(bytes);
 }
 
-/** collab_ + 12자(혼동되는 0/o/1/l 제외). ROOM_RE를 만족한다. */
-function newRoomId(): string {
-  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
-  const bytes = new Uint8Array(12);
-  crypto.getRandomValues(bytes);
-  let s = "";
-  for (const b of bytes) s += alphabet[b % alphabet.length];
-  return "collab_" + s;
-}
-
 function bearer(req: Request): string {
   const raw = req.headers.get("authorization") ?? "";
   const m = /^Bearer\s+(.+)$/i.exec(raw.trim());
@@ -263,9 +287,9 @@ function bearer(req: Request): string {
 
 /**
  * 클라이언트 IP 추정.
- * X-Forwarded-For의 "첫 값"은 클라이언트가 임의로 넣을 수 있으므로 신뢰하지 않는다.
+ * X-Forwarded-For 의 첫 값은 클라이언트가 임의로 넣을 수 있으므로 신뢰하지 않는다.
  * 플랫폼이 붙여 주는 헤더(cf-connecting-ip, x-real-ip)를 먼저 보고,
- * XFF는 마지막(가장 가까운 프록시가 추가한) 값만 쓴다.
+ * XFF 는 마지막(가장 가까운 프록시가 추가한) 값만 쓴다.
  */
 function clientIp(req: Request): string {
   const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
@@ -279,18 +303,29 @@ function clientIp(req: Request): string {
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
 
-/** 줄바꿈/탭/CR만 허용. 나머지 제어문자가 있으면 true */
+/** 줄바꿈/탭/CR 만 허용. 다른 제어문자가 있으면 true */
 function hasBadControls(s: string): boolean {
   // deno-lint-ignore no-control-regex
   return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(s);
 }
 
+/** 코드 포인트 길이 (= PostgreSQL char_length) */
+function charLength(s: string): number {
+  return Array.from(s).length;
+}
+
+/** 한 줄 텍스트 정리: 제어문자 제거, 앞뒤 공백 제거, 코드 포인트 기준 자르기 */
+function cleanText(v: unknown, max: number): string {
+  if (typeof v !== "string") return "";
+  // deno-lint-ignore no-control-regex
+  const flat = v.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+  return Array.from(flat).slice(0, max).join("").trim();
+}
+
 // ───────────────────────────────────────────────────── 간이 Rate Limit ──
 /**
- * 슬라이딩 윈도우. Edge Function 인스턴스 메모리에만 존재하므로
- * "인스턴스별" 제한이다. 인스턴스가 여러 개면 총량은 늘어난다.
- * 그래서 최종 방어선은 DB의 min_post_interval_seconds(§5)와 턴 상한이다.
- * (다중 인스턴스 정밀 제한이 필요하면 Upstash Redis 등 외부 저장소로 교체)
+ * 슬라이딩 윈도우. Edge Function 인스턴스 메모리에만 존재하므로 "인스턴스별" 제한이다.
+ * 최종 방어선은 DB 의 min_post_interval_seconds 와 턴 상한이다.
  */
 class SlidingWindow {
   private hits = new Map<string, number[]>();
@@ -328,7 +363,7 @@ class SlidingWindow {
 
 const limiterAll = new SlidingWindow(180, 60_000); // 모든 요청/IP/분
 const limiterRead = new SlidingWindow(60, 60_000); // 게스트 읽기/토큰/분
-const limiterPost = new SlidingWindow(12, 60_000); // 게스트 게시/토큰/분
+const limiterPost = new SlidingWindow(30, 60_000); // 게스트 게시 시도/토큰·IP/분
 const limiterAuthFail = new SlidingWindow(20, 300_000); // 인증 실패/IP/5분
 
 // ──────────────────────────────────────────────── 민감 문자열 점검 ──
@@ -386,6 +421,7 @@ let testDb: Db | null = null;
 /** 검증 전용 주입 지점(프로덕션 경로에서는 호출되지 않는다) */
 export function __setDbForTest(db: Db | null): void {
   testDb = db;
+  cachedDb = null;
 }
 
 function db(): Db {
@@ -396,7 +432,7 @@ function db(): Db {
   if (!url || !key) throw new Error("supabase_env_missing");
   cachedDb = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { "x-application-name": "ai-office-guest-bridge" } },
+    global: { headers: { "x-application-name": "ai-office-guest-bridge-11" } },
   }) as unknown as Db;
   return cachedDb;
 }
@@ -404,6 +440,7 @@ function db(): Db {
 // ───────────────────────────────────────────────────────────── 라우팅 ──
 export function resolveRoute(method: string, pathname: string): Route {
   const p = pathname.replace(/\/+$/, "") || "/";
+
   const gi = p.lastIndexOf("/guest/");
   if (gi >= 0) {
     const tail = p.slice(gi + "/guest/".length);
@@ -415,20 +452,25 @@ export function resolveRoute(method: string, pathname: string): Route {
     }
     return "not_found";
   }
+
   const ai = p.lastIndexOf("/admin/");
   if (ai >= 0) {
     const tail = p.slice(ai + "/admin/".length);
-    if (tail === "invite") {
-      if (method === "POST") return "admin_create";
+    if (tail === "invite" || tail === "invites") {
+      if (method === "POST" && tail === "invite") return "admin_create";
       if (method === "GET") return "admin_list";
-      if (method === "DELETE") return "admin_revoke";
+      if (method === "DELETE" && tail === "invite") return "admin_revoke";
       return "method_not_allowed";
     }
     if (tail === "invite/revoke") {
       return method === "POST" ? "admin_revoke" : "method_not_allowed";
     }
+    if (tail === "revoke") {
+      return method === "POST" ? "admin_revoke" : "method_not_allowed";
+    }
     return "not_found";
   }
+
   if (p === "/health" || p.endsWith("/health")) {
     return method === "GET" ? "health" : "method_not_allowed";
   }
@@ -438,9 +480,9 @@ export function resolveRoute(method: string, pathname: string): Route {
 // ──────────────────────────────────────────────────────── 공통 검증 ──
 async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   const len = Number(req.headers.get("content-length") ?? "0");
-  if (Number.isFinite(len) && len > MAX_BODY_BYTES) return null;
+  if (Number.isFinite(len) && len > MAX_REQUEST_BYTES) return null;
   const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) return null;
+  if (text.length > MAX_REQUEST_BYTES) return null;
   if (!text.trim()) return null;
   try {
     const v = JSON.parse(text);
@@ -459,18 +501,41 @@ function asInt(v: unknown, min: number, max: number, dflt: number): number {
   return i < min ? min : i > max ? max : i;
 }
 
-function safeStr(v: unknown, max: number): string {
-  if (typeof v !== "string") return "";
-  // 제어문자 제거 후 길이 제한(라벨·사유 등 사람이 읽는 값)
-  // deno-lint-ignore no-control-regex
-  return v.replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, max);
+/** 범위를 벗어난 설정값을 상한/하한으로 조정하고, 조정 여부를 함께 돌려준다. */
+function clampSetting(
+  v: unknown,
+  min: number,
+  max: number,
+  dflt: number,
+): { value: number; clamped: boolean } {
+  if (v === null || v === undefined || v === "") {
+    return { value: dflt, clamped: false };
+  }
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isFinite(n)) return { value: dflt, clamped: false };
+  const floor = Math.floor(n);
+  const value = Math.min(Math.max(floor, min), max);
+  return { value, clamped: floor !== value };
 }
 
 type AdminState = "ok" | "disabled" | "unauthorized";
 
+/**
+ * 관리자 인증.
+ *   우선순위: ADMIN_SECRET → OFFICE_PASSCODE(대체 키).
+ *   16자 미만이거나 둘 다 없으면 disabled(503) — 추측 가능한 키를 허용하지 않는다.
+ */
+function adminSecret(): string {
+  const s = env("ADMIN_SECRET");
+  if (s.length >= 16) return s;
+  const p = env("OFFICE_PASSCODE");
+  if (p.length >= 16) return p;
+  return "";
+}
+
 async function adminState(req: Request): Promise<AdminState> {
-  const secret = env("ADMIN_SECRET");
-  if (!secret || secret.length < 16) return "disabled";
+  const secret = adminSecret();
+  if (!secret) return "disabled";
   const provided = bearer(req) ||
     (req.headers.get("x-admin-secret") ?? "").trim();
   if (!provided) return "unauthorized";
@@ -482,6 +547,13 @@ type InviteError = { ok: false; error: string };
 function isInviteError(v: unknown): v is InviteError {
   return !!v && typeof v === "object" && (v as { ok?: unknown }).ok === false &&
     typeof (v as { error?: unknown }).error === "string";
+}
+
+/** 요청에 room 이 와 있으면 hall 만 허용(아니면 즉시 403) */
+function requestedRoom(url: URL): string | null {
+  const raw = url.searchParams.get("room_id") ?? url.searchParams.get("room");
+  if (raw === null || raw.trim() === "") return null;
+  return raw.trim();
 }
 
 export async function guestRead(
@@ -515,18 +587,19 @@ export async function guestRead(
   }
   const limit = asInt(url.searchParams.get("limit"), 1, 100, 50);
 
-  // room_id/room 파라미터는 "검증용"으로만 DB에 넘긴다. 토큰의 방과 다르면
-  // DB가 room_mismatch를 돌려주고, 이 함수는 403으로 응답한다(방 강제 고정).
-  const requestedRoom = url.searchParams.get("room_id") ??
-    url.searchParams.get("room") ?? null;
+  // 방 강제: command/lounge 요청은 DB 에 닿기 전에 403.
+  const room = requestedRoom(url);
+  if (room !== null && room !== ROOM_HALL) {
+    return fail(req, requestId, "room_forbidden", 403);
+  }
 
-  let outcome: RpcOutcome;
+  let outcome: RpcResult;
   try {
     outcome = await db().rpc("guest_read_messages", {
       p_token_hash: tokenHash,
       p_after_id: afterId,
       p_limit: limit,
-      p_room_id: requestedRoom,
+      p_room_id: room,
     });
   } catch (err) {
     logError(requestId, "guest_read", err);
@@ -549,10 +622,6 @@ export async function guestRead(
 
   const invite = (data.invite ?? {}) as Record<string, unknown>;
   const roomId = String(invite.room_id ?? "");
-  if (requestedRoom && requestedRoom !== roomId) {
-    return fail(req, requestId, "room_mismatch");
-  }
-
   const max = Number(invite.max_turns ?? 0);
   const used = Number(invite.used_turns ?? 0);
   const remaining = Number(invite.remaining_turns ?? Math.max(0, max - used));
@@ -561,7 +630,12 @@ export async function guestRead(
     req,
     {
       ok: true,
-      room: { id: roomId, guest_label: String(invite.guest_label ?? "") },
+      room: {
+        id: roomId,
+        member_id: String(invite.member_id ?? ""),
+        guest_label: String(invite.guest_label ?? ""),
+        guest_badge: GUEST_BADGE,
+      },
       turns: {
         used,
         max,
@@ -611,22 +685,32 @@ export async function guestPost(
 
   const text = raw.trim();
   if (!text) return fail(req, requestId, "empty_body");
-  if (text.length > bodyMax()) return fail(req, requestId, "too_long");
+  if (charLength(text) > BODY_MAX_CHARS) {
+    return fail(req, requestId, "too_long", 413, undefined);
+  }
   if (hasBadControls(text)) return fail(req, requestId, "invalid_chars");
 
   const hit = scanSensitive(text);
   if (hit === "secret") return fail(req, requestId, "blocked_secret", 422);
   if (hit === "pii") return fail(req, requestId, "blocked_pii", 422);
 
-  const requestedRoom = url.searchParams.get("room_id") ??
-    url.searchParams.get("room") ?? null;
+  const room = requestedRoom(url);
+  if (room !== null && room !== ROOM_HALL) {
+    return fail(req, requestId, "room_forbidden", 403);
+  }
 
-  let outcome: RpcOutcome;
+  // 바디의 sender_id 는 참고값일 뿐이다. 초대의 member_id 와 다르면 DB 가 거부한다.
+  const claimedSender = typeof payload.sender_id === "string"
+    ? payload.sender_id.trim()
+    : null;
+
+  let outcome: RpcResult;
   try {
     outcome = await db().rpc("guest_post_message", {
       p_token_hash: tokenHash,
       p_body: text,
-      p_room_id: requestedRoom,
+      p_room_id: room,
+      p_sender_id: claimedSender,
     });
   } catch (err) {
     logError(requestId, "guest_post", err);
@@ -665,31 +749,6 @@ export async function guestPost(
 }
 
 // ─────────────────────────────────────────────────────── 관리자 핸들 ──
-const ADMIN_SELECT =
-  "id, token_prefix, room_id, guest_label, max_turns, used_turns, expires_at, revoked, revoked_at, revoked_reason, created_at, last_post_at, last_read_at, created_by";
-
-function shapeInvite(row: Record<string, unknown>): Record<string, unknown> {
-  const max = Number(row.max_turns ?? 0);
-  const used = Number(row.used_turns ?? 0);
-  return {
-    id: row.id,
-    token_prefix: row.token_prefix,
-    room_id: row.room_id,
-    guest_label: row.guest_label,
-    max_turns: max,
-    used_turns: used,
-    remaining_turns: Math.max(0, max - used),
-    expires_at: row.expires_at,
-    revoked: row.revoked === true,
-    revoked_at: row.revoked_at ?? null,
-    revoked_reason: row.revoked_reason ?? null,
-    created_at: row.created_at,
-    created_by: row.created_by ?? null,
-    last_post_at: row.last_post_at ?? null,
-    last_read_at: row.last_read_at ?? null,
-  };
-}
-
 export async function adminCreate(
   req: Request,
   _url: URL,
@@ -705,60 +764,72 @@ export async function adminCreate(
   const payload = await readJson(req);
   if (!payload) return fail(req, requestId, "payload_invalid", 400);
 
-  const label = safeStr(payload.guest_label ?? payload.label, MAX_LABEL_LEN);
-  if (!label) return fail(req, requestId, "payload_invalid", 400);
+  const memberId = typeof payload.member_id === "string"
+    ? payload.member_id.trim()
+    : "";
+  if (!MUSE_MEMBERS.has(memberId)) {
+    return fail(req, requestId, "invalid_member_id", 400);
+  }
 
-  const maxTurns = asInt(
+  const label = cleanText(
+    payload.guest_label ?? payload.label,
+    MAX_LABEL_CHARS,
+  );
+  if (!label) return fail(req, requestId, "invalid_guest_label", 400);
+
+  const ttl = clampSetting(
+    payload.ttl_minutes,
+    MIN_TTL_MINUTES,
+    MAX_TTL_MINUTES,
+    DEFAULT_TTL_MINUTES,
+  );
+  const turns = clampSetting(
     payload.max_turns,
-    1,
+    MIN_TURNS,
     MAX_TURNS_CAP,
     DEFAULT_MAX_TURNS,
   );
-  const ttlMin = asInt(
-    payload.ttl_minutes,
-    MIN_TTL_MIN,
-    MAX_TTL_MIN,
-    DEFAULT_TTL_MIN,
-  );
+  const ttlMinutes = ttl.value;
+  const maxTurns = turns.value;
   const interval = asInt(payload.min_post_interval_seconds, 0, 60, 3);
-  const createdBy = safeStr(payload.created_by, 40) || "admin";
+  const createdBy = cleanText(payload.created_by, 40) || "admin";
 
-  const room = safeStr(payload.room_id, 40);
-  if (room && !ROOM_RE.test(room)) {
-    return fail(req, requestId, "payload_invalid", 400);
-  }
+  const clamped = ttl.clamped || turns.clamped;
 
-  const expiresAt = new Date(Date.now() + ttlMin * 60_000).toISOString();
   const client = db();
 
+  // 토큰 해시 충돌(사실상 불가능) 시 한 번만 재시도한다.
   for (let attempt = 0; attempt < 2; attempt++) {
     const token = newInviteToken();
     const tokenHash = await sha256Hex(token);
-    const roomId = room || newRoomId();
 
-    const { data, error } = await client
-      .from("guest_invites")
-      .insert({
-        token_hash: tokenHash,
-        token_prefix: tokenHash.slice(0, 8),
-        room_id: roomId,
-        guest_label: label,
-        max_turns: maxTurns,
-        min_post_interval_seconds: interval,
-        expires_at: expiresAt,
-        created_by: createdBy,
-      })
-      .select(ADMIN_SELECT)
-      .single();
+    let outcome: RpcResult;
+    try {
+      outcome = await client.rpc("guest_issue_invite", {
+        p_token_hash: tokenHash,
+        p_member_id: memberId,
+        p_guest_label: label,
+        p_ttl_minutes: ttlMinutes,
+        p_max_turns: maxTurns,
+        p_min_post_interval_seconds: interval,
+        p_created_by: createdBy,
+      });
+    } catch (err) {
+      logError(requestId, "admin_create", err);
+      return fail(req, requestId, "internal_error", 500);
+    }
+    if (outcome.error) {
+      logError(requestId, "admin_create_rpc", outcome.error);
+      return fail(req, requestId, "internal_error", 500);
+    }
 
-    if (error) {
-      // 방이 이미 쓰였으면 한 번만 새 방으로 재시도
-      const code = String((error as { code?: string }).code ?? "");
-      if (code === "23505" && !room && attempt === 0) continue;
-      if (code === "23505" && room) {
-        return fail(req, requestId, "payload_invalid", 409);
-      }
-      logError(requestId, "admin_create", error);
+    const data = outcome.data as Record<string, unknown> | null;
+    if (isInviteError(data)) {
+      if (data.error === "token_collision" && attempt === 0) continue;
+      return fail(req, requestId, data.error);
+    }
+    if (!data || data.ok !== true) {
+      logError(requestId, "admin_create_shape", "unexpected_payload");
       return fail(req, requestId, "internal_error", 500);
     }
 
@@ -766,9 +837,20 @@ export async function adminCreate(
       req,
       {
         ok: true,
-        // 토큰 원문은 이 응답에서만 1회 노출한다. DB에는 해시만 남는다.
+        // 토큰 원문은 이 응답에서만 1회 노출한다. DB 에는 해시만 남는다.
         token,
-        invite: shapeInvite((data ?? {}) as Record<string, unknown>),
+        invite: data.invite ?? null,
+        applied: {
+          member_id: memberId,
+          guest_label: label,
+          ttl_minutes: ttlMinutes,
+          max_turns: maxTurns,
+          clamped,
+          limits: {
+            ttl_minutes_max: MAX_TTL_MINUTES,
+            max_turns_max: MAX_TURNS_CAP,
+          },
+        },
         note: "이 토큰은 다시 조회할 수 없습니다. 지금 안전한 곳에 전달하세요.",
       },
       201,
@@ -776,7 +858,7 @@ export async function adminCreate(
     );
   }
 
-  return fail(req, requestId, "internal_error", 500);
+  return fail(req, requestId, "token_collision", 500);
 }
 
 export async function adminList(
@@ -793,37 +875,47 @@ export async function adminList(
 
   const status = (url.searchParams.get("status") ?? "all").toLowerCase();
   if (!["all", "active", "revoked", "expired"].includes(status)) {
-    return fail(req, requestId, "payload_invalid", 400);
+    return fail(req, requestId, "invalid_status", 400);
   }
   const limit = asInt(url.searchParams.get("limit"), 1, 200, 50);
-  const nowIso = new Date().toISOString();
 
-  let q = db().from("guest_invites").select(ADMIN_SELECT);
-  if (status === "active") q = q.eq("revoked", false).gt("expires_at", nowIso);
-  else if (status === "revoked") q = q.eq("revoked", true);
-  else if (status === "expired") {
-    q = q.eq("revoked", false).lte("expires_at", nowIso);
+  let outcome: RpcResult;
+  try {
+    outcome = await db().rpc("guest_list_invites", {
+      p_status: status,
+      p_limit: limit,
+    });
+  } catch (err) {
+    logError(requestId, "admin_list", err);
+    return fail(req, requestId, "internal_error", 500);
   }
-
-  const { data, error } = await q.order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) {
-    logError(requestId, "admin_list", error);
+  if (outcome.error) {
+    logError(requestId, "admin_list_rpc", outcome.error);
     return fail(req, requestId, "internal_error", 500);
   }
 
-  const rows = Array.isArray(data) ? data : [];
+  const data = outcome.data as Record<string, unknown> | null;
+  if (isInviteError(data)) return fail(req, requestId, data.error);
+  if (!data || data.ok !== true) {
+    logError(requestId, "admin_list_shape", "unexpected_payload");
+    return fail(req, requestId, "internal_error", 500);
+  }
+
   return json(
     req,
     {
       ok: true,
-      count: rows.length,
-      invites: rows.map((r: Record<string, unknown>) => shapeInvite(r)),
+      status,
+      count: Number(data.count ?? 0),
+      invites: Array.isArray(data.invites) ? data.invites : [],
     },
     200,
     requestId,
   );
 }
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function adminRevoke(
   req: Request,
@@ -840,61 +932,61 @@ export async function adminRevoke(
   let inviteId =
     (url.searchParams.get("id") ?? url.searchParams.get("invite_id") ?? "")
       .trim();
+  let memberId = (url.searchParams.get("member_id") ?? "").trim();
   let roomId = (url.searchParams.get("room_id") ?? "").trim();
-  let reason = safeStr(url.searchParams.get("reason"), 200);
+  let reason = cleanText(url.searchParams.get("reason"), 200);
 
-  if (!inviteId && !roomId) {
+  if (!inviteId && !memberId && !roomId) {
     const payload = await readJson(req);
     if (payload) {
-      inviteId = safeStr(payload.invite_id, 64);
-      roomId = safeStr(payload.room_id, 40);
-      reason = safeStr(payload.reason, 200) || reason;
+      inviteId = typeof payload.invite_id === "string"
+        ? payload.invite_id.trim()
+        : "";
+      memberId = typeof payload.member_id === "string"
+        ? payload.member_id.trim()
+        : "";
+      roomId = typeof payload.room_id === "string"
+        ? payload.room_id.trim()
+        : "";
+      reason = cleanText(payload.reason, 200) || reason;
     }
   }
-  const uuidRe =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (inviteId && !uuidRe.test(inviteId)) {
+
+  const selectors = [inviteId, memberId, roomId].filter((v) => v !== "");
+  if (selectors.length !== 1) {
+    return fail(req, requestId, "invalid_selector", 400);
+  }
+  if (inviteId && !UUID_RE.test(inviteId)) {
     return fail(req, requestId, "payload_invalid", 400);
   }
-  if (!inviteId && roomId && !ROOM_RE.test(roomId)) {
-    return fail(req, requestId, "payload_invalid", 400);
+  if (memberId && !MUSE_MEMBERS.has(memberId)) {
+    return fail(req, requestId, "invalid_member_id", 400);
   }
-  if (!inviteId && !roomId) return fail(req, requestId, "payload_invalid", 400);
+  if (roomId && roomId !== ROOM_HALL) {
+    return fail(req, requestId, "room_forbidden", 403);
+  }
 
-  const client = db();
-  let findQ = client.from("guest_invites").select(ADMIN_SELECT);
-  findQ = inviteId ? findQ.eq("id", inviteId) : findQ.eq("room_id", roomId);
-  const found = await findQ.maybeSingle();
-
-  if (found.error) {
-    logError(requestId, "admin_revoke_lookup", found.error);
+  let outcome: RpcResult;
+  try {
+    outcome = await db().rpc("guest_revoke_invite", {
+      p_invite_id: inviteId || null,
+      p_member_id: memberId || null,
+      p_room_id: roomId || null,
+      p_reason: reason || null,
+    });
+  } catch (err) {
+    logError(requestId, "admin_revoke", err);
     return fail(req, requestId, "internal_error", 500);
   }
-  if (!found.data) return fail(req, requestId, "not_found", 404);
-
-  const row = found.data as Record<string, unknown>;
-  if (row.revoked === true) {
-    return json(
-      req,
-      { ok: true, already_revoked: true, invite: shapeInvite(row) },
-      200,
-      requestId,
-    );
+  if (outcome.error) {
+    logError(requestId, "admin_revoke_rpc", outcome.error);
+    return fail(req, requestId, "internal_error", 500);
   }
 
-  const { data, error } = await client
-    .from("guest_invites")
-    .update({
-      revoked: true,
-      revoked_at: new Date().toISOString(),
-      revoked_reason: reason || "revoked_by_admin",
-    })
-    .eq("id", row.id)
-    .select(ADMIN_SELECT)
-    .single();
-
-  if (error) {
-    logError(requestId, "admin_revoke", error);
+  const data = outcome.data as Record<string, unknown> | null;
+  if (isInviteError(data)) return fail(req, requestId, data.error);
+  if (!data || data.ok !== true) {
+    logError(requestId, "admin_revoke_shape", "unexpected_payload");
     return fail(req, requestId, "internal_error", 500);
   }
 
@@ -902,8 +994,8 @@ export async function adminRevoke(
     req,
     {
       ok: true,
-      already_revoked: false,
-      invite: shapeInvite((data ?? {}) as Record<string, unknown>),
+      revoked_count: Number(data.revoked_count ?? 0),
+      already_revoked: data.already_revoked === true,
     },
     200,
     requestId,
@@ -949,6 +1041,13 @@ export async function handle(req: Request): Promise<Response> {
           {
             ok: true,
             service: "ai-office-guest-bridge",
+            room: ROOM_HALL,
+            members: [...MUSE_MEMBERS],
+            body_max_chars: BODY_MAX_CHARS,
+            limits: {
+              ttl_minutes_max: MAX_TTL_MINUTES,
+              max_turns_max: MAX_TURNS_CAP,
+            },
             time: new Date().toISOString(),
           },
           200,
@@ -969,7 +1068,7 @@ export async function handle(req: Request): Promise<Response> {
           allow: "GET, POST, DELETE, OPTIONS",
         });
       default:
-        return fail(req, requestId, "not_found", 404);
+        return fail(req, requestId, "not_found_route", 404);
     }
   } catch (err) {
     logError(requestId, "unhandled", err);
