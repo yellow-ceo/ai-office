@@ -1314,10 +1314,10 @@
               <label class="inv-label" for="invMemberId">배정 직급 (뮤즈팀 5명)</label>
               <select id="invMemberId" class="inv-select">
                 <option value="muse_norang">✨ 뮤즈 노랭이 부장</option>
-                <option value="muse_lime">🌟 뮤즈 차장</option>
-                <option value="muse_yuza">💡 뮤즈 과장</option>
-                <option value="muse_gamgyul">🧩 뮤즈 대리</option>
-                <option value="muse_orange">📝 뮤즈 주임</option>
+                <option value="muse_lime">🌟 하늘 차장</option>
+                <option value="muse_yuza">💡 바다 과장</option>
+                <option value="muse_gamgyul">🧩 구름 대리</option>
+                <option value="muse_orange">📝 별이 주임</option>
               </select>
             </div>
             <div class="inv-field">
@@ -1379,11 +1379,11 @@
           <div class="select-wrap">
             <select id="sender" aria-label="보내는 사람">
               <option value="ceo">👑 대표님</option>
-              <option value="norang">🐱 노랭이 부장</option>
-              <option value="lime">🍏 라임 차장</option>
-              <option value="yuza">🍋 유자 과장</option>
-              <option value="gamgyul">🍊 감귤 대리</option>
-              <option value="orange">🧃 오렌지 주임</option>
+              <option value="norang">🐱 피클 노랭이 부장</option>
+              <option value="lime">🍏 피클 라임 차장</option>
+              <option value="yuza">🍋 피클 유자 과장</option>
+              <option value="gamgyul">🍊 피클 감귤 대리</option>
+              <option value="orange">🧃 피클 오렌지 주임</option>
             </select>
           </div>
           <input id="msgInput" type="text" maxlength="2000" placeholder="11인 대회의실에 메시지를 입력하세요 (@멘션 가능)">
@@ -1438,16 +1438,16 @@
 
   var MEMBERS = {
     ceo:          { group: "owner",  name: "대표님",   role: "대표님",    emoji: "👑", tint: "#fdf1d6", online: true },
-    norang:       { group: "pickle", name: "노랭이 부장",     role: "부장",      emoji: "🐱", tint: "#f4ead9", online: true },
-    lime:         { group: "pickle", name: "라임 차장",       role: "차장",      emoji: "🍏", tint: "#e9f0dc", online: true },
-    yuza:         { group: "pickle", name: "유자 과장",       role: "과장",      emoji: "🍋", tint: "#fbf2cf", online: true },
-    gamgyul:      { group: "pickle", name: "감귤 대리",       role: "대리",      emoji: "🍊", tint: "#fbe6d2", online: true },
-    orange:       { group: "pickle", name: "오렌지 주임",     role: "주임",      emoji: "🧃", tint: "#fbe3cf", online: true },
+    norang:       { group: "pickle", name: "피클 노랭이 부장", role: "피클 부장", emoji: "🐱", tint: "#f4ead9", online: true },
+    lime:         { group: "pickle", name: "피클 라임 차장",   role: "피클 차장", emoji: "🍏", tint: "#e9f0dc", online: true },
+    yuza:         { group: "pickle", name: "피클 유자 과장",   role: "피클 과장", emoji: "🍋", tint: "#fbf2cf", online: true },
+    gamgyul:      { group: "pickle", name: "피클 감귤 대리",   role: "피클 대리", emoji: "🍊", tint: "#fbe6d2", online: true },
+    orange:       { group: "pickle", name: "피클 오렌지 주임", role: "피클 주임", emoji: "🧃", tint: "#fbe3cf", online: true },
     muse_norang:  { group: "muse",   name: "뮤즈 노랭이 부장", role: "뮤즈 부장", emoji: "✨", tint: "#eef4fb", online: true },
-    muse_lime:    { group: "muse",   name: "뮤즈 차장",       role: "뮤즈 차장", emoji: "🌟", tint: "#eef4fb", online: true },
-    muse_yuza:    { group: "muse",   name: "뮤즈 과장",       role: "뮤즈 과장", emoji: "💡", tint: "#eef4fb", online: true },
-    muse_gamgyul: { group: "muse",   name: "뮤즈 대리",       role: "뮤즈 대리", emoji: "🧩", tint: "#eef4fb", online: true },
-    muse_orange:  { group: "muse",   name: "뮤즈 주임",       role: "뮤즈 주임", emoji: "📝", tint: "#eef4fb", online: true }
+    muse_lime:    { group: "muse",   name: "하늘 차장",       role: "하늘 차장", emoji: "🌟", tint: "#eef4fb", online: true },
+    muse_yuza:    { group: "muse",   name: "바다 과장",       role: "바다 과장", emoji: "💡", tint: "#eef4fb", online: true },
+    muse_gamgyul: { group: "muse",   name: "구름 대리",       role: "구름 대리", emoji: "🧩", tint: "#eef4fb", online: true },
+    muse_orange:  { group: "muse",   name: "별이 주임",       role: "별이 주임", emoji: "📝", tint: "#eef4fb", online: true }
   };
 
   var MEMBER_GROUPS = [
@@ -1458,16 +1458,16 @@
 
   var GUIDE = [
     { key: "ceo",          desc: "대표 계정 · 지시와 결재" },
-    { key: "norang",       desc: "피클팀 부장 · 지시 배분과 취합 보고" },
-    { key: "lime",         desc: "피클팀 차장 · 조사 및 감사" },
-    { key: "yuza",         desc: "피클팀 과장 · 조사 및 실무" },
-    { key: "gamgyul",      desc: "피클팀 대리 · 조사 및 제작" },
-    { key: "orange",       desc: "피클팀 주임 · 독립 감사" },
+    { key: "norang",       desc: "피클 노랭이 부장 · 지시 배분과 취합 보고" },
+    { key: "lime",         desc: "피클 라임 차장 · 조사 및 감사" },
+    { key: "yuza",         desc: "피클 유자 과장 · 조사 및 실무" },
+    { key: "gamgyul",      desc: "피클 감귤 대리 · 조사 및 제작" },
+    { key: "orange",       desc: "피클 오렌지 주임 · 독립 감사" },
     { key: "muse_norang",  desc: "뮤즈팀 부장 · guest.html 전용 링크 접속" },
-    { key: "muse_lime",    desc: "뮤즈팀 차장 · guest.html 전용 링크 접속" },
-    { key: "muse_yuza",    desc: "뮤즈팀 과장 · guest.html 전용 링크 접속" },
-    { key: "muse_gamgyul", desc: "뮤즈팀 대리 · guest.html 전용 링크 접속" },
-    { key: "muse_orange",  desc: "뮤즈팀 주임 · guest.html 전용 링크 접속" }
+    { key: "muse_lime",    desc: "하늘 차장 · guest.html 전용 링크 접속" },
+    { key: "muse_yuza",    desc: "바다 과장 · guest.html 전용 링크 접속" },
+    { key: "muse_gamgyul", desc: "구름 대리 · guest.html 전용 링크 접속" },
+    { key: "muse_orange",  desc: "별이 주임 · guest.html 전용 링크 접속" }
   ];
 
   var ROOMS = {
@@ -1928,7 +1928,7 @@
     noticeEl.hidden = false;
   }
 
-  var MENTION_RE = /@(대표님|노랭이|라임|유자|감귤|오렌지|뮤즈\s*노랭이|뮤즈\s*차장|뮤즈\s*과장|뮤즈\s*대리|뮤즈\s*주임|all)/g;
+  var MENTION_RE = /@(대표님|피클\s*노랭이\s*부장|피클\s*라임\s*차장|피클\s*유자\s*과장|피클\s*감귤\s*대리|피클\s*오렌지\s*주임|뮤즈\s*노랭이\s*부장|뮤즈\s*노랭이|하늘\s*차장|바다\s*과장|구름\s*대리|별이\s*주임|노랭이|라임|유자|감귤|오렌지|하늘|바다|구름|별이|all)/g;
   function appendRichText(container, text) {
     var s = String(text == null ? "" : text);
     var last = 0, match;
