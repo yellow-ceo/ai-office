@@ -484,6 +484,9 @@
   const API_BASE = 'https://ekadpdvatkfrakdzxzpm.supabase.co/functions/v1/guest-bridge';
   const TOKEN_KEY = 'muse_guest_token_v1';
   const MAX_BODY_LEN = 2000;
+  const ROOM_PAGE_LIMIT = 50;   // 초기 로드·증분 조회 페이지 크기
+  const POLL_BASE_MS = 20000;   // 폴링 기본 주기(20초) + 0~3초 지터
+  const POLL_JITTER_MS = 3000;
 
   const MEMBER_META = {
     ceo:          { emoji: '👑', name: '대표님',          role: '대표님',    muse: false },
@@ -506,6 +509,9 @@
   let lockedError = '';
   let currentRoom = 'hall';
   let readSeq = 0;
+  // 방별 증분 폴링 커서: 방별 마지막으로 수신한 메시지 id(없으면 미로드)와 캐시된 목록.
+  const lastIdByRoom = Object.create(null);
+  const messagesByRoom = Object.create(null);
   const ROOM_META = {
     hall:    { icon: '🏛️', label: '대회의실', full: '🏛️ 대회의실' },
     command: { icon: '💙', label: '지휘실',   full: '💙 지휘실' },
@@ -716,7 +722,63 @@
     return false;
   }
 
+  function getRoomCache(roomId) {
+    if (!Array.isArray(messagesByRoom[roomId])) messagesByRoom[roomId] = [];
+    return messagesByRoom[roomId];
+  }
+
+  function resetRoomCaches() {
+    for (const k of Object.keys(lastIdByRoom)) delete lastIdByRoom[k];
+    for (const k of Object.keys(messagesByRoom)) delete messagesByRoom[k];
+  }
+
+  function lastMessageId(list) {
+    let max = 0;
+    for (const m of list) {
+      const id = Number(m && m.id);
+      if (Number.isFinite(id) && id > max) max = id;
+    }
+    return max;
+  }
+
   // XSS 방어: createElement + textContent 전용 (자동 링크 파싱 금지)
+  function buildMessageItem(m) {
+    const meta = MEMBER_META[m.sender_id] || null;
+    const muse = isMuseSender(m);
+    const self = isSelfMessage(m);
+
+    const item = document.createElement('article');
+    item.className = 'msg-item' + (muse ? ' is-muse' : '') + (self ? ' is-self' : '');
+
+    const head = document.createElement('div');
+    head.className = 'msg-head';
+
+    const senderEl = document.createElement('span');
+    senderEl.className = 'msg-sender';
+    const emojiPrefix = meta ? meta.emoji + ' ' : (muse ? '✨ ' : '');
+    const senderName = m.sender_name || (meta ? meta.name : m.sender_id) || '참여자';
+    senderEl.textContent = emojiPrefix + senderName;
+    head.appendChild(senderEl);
+
+    const badge = document.createElement('span');
+    badge.className = muse ? 'badge-muse' : 'badge-team';
+    badge.textContent = m.sender_badge || (meta ? meta.role : (muse ? '뮤즈팀' : '피클팀'));
+    head.appendChild(badge);
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'msg-time';
+    timeEl.textContent = fmtTime(m.created_at);
+    head.appendChild(timeEl);
+
+    const bodyEl = document.createElement('p');
+    bodyEl.className = 'msg-body';
+    bodyEl.textContent = m.body == null ? '' : String(m.body);
+
+    item.appendChild(head);
+    item.appendChild(bodyEl);
+    return item;
+  }
+
   function renderMessages(list) {
     const box = $('messages');
     const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 100;
@@ -732,42 +794,24 @@
     }
 
     for (const m of list) {
-      const meta = MEMBER_META[m.sender_id] || null;
-      const muse = isMuseSender(m);
-      const self = isSelfMessage(m);
-
-      const item = document.createElement('article');
-      item.className = 'msg-item' + (muse ? ' is-muse' : '') + (self ? ' is-self' : '');
-
-      const head = document.createElement('div');
-      head.className = 'msg-head';
-
-      const senderEl = document.createElement('span');
-      senderEl.className = 'msg-sender';
-      const emojiPrefix = meta ? meta.emoji + ' ' : (muse ? '✨ ' : '');
-      const senderName = m.sender_name || (meta ? meta.name : m.sender_id) || '참여자';
-      senderEl.textContent = emojiPrefix + senderName;
-      head.appendChild(senderEl);
-
-      const badge = document.createElement('span');
-      badge.className = muse ? 'badge-muse' : 'badge-team';
-      badge.textContent = m.sender_badge || (meta ? meta.role : (muse ? '뮤즈팀' : '피클팀'));
-      head.appendChild(badge);
-
-      const timeEl = document.createElement('span');
-      timeEl.className = 'msg-time';
-      timeEl.textContent = fmtTime(m.created_at);
-      head.appendChild(timeEl);
-
-      const bodyEl = document.createElement('p');
-      bodyEl.className = 'msg-body';
-      bodyEl.textContent = m.body == null ? '' : String(m.body);
-
-      item.appendChild(head);
-      item.appendChild(bodyEl);
-      box.appendChild(item);
+      box.appendChild(buildMessageItem(m));
     }
 
+    if (nearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  // 증분 조회로 받은 새 메시지만 기존 목록 뒤에 append (빈 배열이면 아무것도 하지 않음)
+  function appendMessages(list) {
+    if (!list.length) return;
+    const box = $('messages');
+    const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 100;
+    const emptyEl = box.querySelector ? box.querySelector('.empty-state') : null;
+    if (emptyEl) box.removeChild(emptyEl);
+    for (const m of list) {
+      box.appendChild(buildMessageItem(m));
+    }
     if (nearBottom) {
       box.scrollTop = box.scrollHeight;
     }
@@ -800,12 +844,18 @@
     const includeTok = $('chkIncludeToken').checked;
     const tokText = includeTok ? getToken() : '<INVITE_TOKEN>';
     const roomParam = encodeURIComponent(currentRoom);
+    const roomLabel = ROOM_META[currentRoom] ? ROOM_META[currentRoom].label : '대회의실';
     return [
-      '# 1) ' + (ROOM_META[currentRoom] ? ROOM_META[currentRoom].label : '대회의실') + ' 읽기 (GET /guest/read?room=' + currentRoom + '&limit=100)',
-      'curl -sS -X GET "' + API_BASE + '/guest/read?room=' + roomParam + '&limit=100" \\',
+      '# 1) ' + roomLabel + ' 첫 조회 — 최근 ' + ROOM_PAGE_LIMIT + '건 (초기 로드에만 사용)',
+      'curl -sS -X GET "' + API_BASE + '/guest/read?room=' + roomParam + '&limit=' + ROOM_PAGE_LIMIT + '" \\',
       '  -H "Authorization: Bearer ' + tokText + '"',
       '',
-      '# 2) 의견 게시하기 (POST /guest/post, 최대 2,000자)',
+      '# 2) ' + roomLabel + ' 증분 조회 — after_id 이후 새 메시지만 (반복 조회는 이 방식으로)',
+      '#    after_id 에는 직전 응답에서 받은 마지막 메시지의 id를 넣고, 받은 메시지가 없으면(빈 배열) 호출 간격을 20초 이상으로 두세요.',
+      'curl -sS -X GET "' + API_BASE + '/guest/read?room=' + roomParam + '&after_id=<마지막_메시지_ID>&limit=' + ROOM_PAGE_LIMIT + '" \\',
+      '  -H "Authorization: Bearer ' + tokText + '"',
+      '',
+      '# 3) 의견 게시하기 (POST /guest/post, 최대 2,000자)',
       'curl -sS -X POST "' + API_BASE + '/guest/post" \\',
       '  -H "Authorization: Bearer ' + tokText + '" \\',
       '  -H "Content-Type: application/json" \\',
@@ -818,18 +868,46 @@
     $('apiPreview').textContent = buildApiSnippet();
   }
 
-  async function loadGuestRoom() {
+  async function loadGuestRoom(opts) {
     if (lockedError) return;
+    const forceFull = !!(opts && opts.full);
     const targetRoom = currentRoom;
     const seq = ++readSeq;
+    const prevLastId = lastIdByRoom[targetRoom];
+    // 방 첫 진입·수동 전체 새로고침만 limit=50 전체 조회, 이후는 after_id 증분 조회.
+    const incremental = !forceFull && typeof prevLastId === 'number';
+    const path = '/guest/read?room=' + encodeURIComponent(targetRoom) +
+      (incremental ? '&after_id=' + prevLastId : '') +
+      '&limit=' + ROOM_PAGE_LIMIT;
     try {
-      const data = await api('GET', '/guest/read?room=' + encodeURIComponent(targetRoom) + '&limit=100');
+      const data = await api('GET', path);
       if (targetRoom !== currentRoom || seq !== readSeq) return;
       const r = data.room || {};
       const inv = data.invite || {};
       const t = data.turns || {};
       const memberId = r.member_id || inv.member_id || data.member_id || '';
       const meta = MEMBER_META[memberId];
+      const incoming = Array.isArray(data.messages) ? data.messages : [];
+
+      let fresh = incoming;
+      if (incremental) {
+        const cached = getRoomCache(targetRoom);
+        const seen = new Set(cached.map((m) => String(m && m.id)));
+        fresh = incoming.filter((m) => {
+          const id = Number(m && m.id);
+          return Number.isFinite(id) && id > prevLastId && !seen.has(String(m && m.id));
+        });
+        if (fresh.length) {
+          cached.push(...fresh);
+          const lastNewId = lastMessageId(fresh);
+          if (lastNewId > prevLastId) lastIdByRoom[targetRoom] = lastNewId;
+        }
+      } else {
+        messagesByRoom[targetRoom] = incoming.slice();
+        lastIdByRoom[targetRoom] = incoming.length ? lastMessageId(incoming) : 0;
+      }
+      const list = messagesByRoom[targetRoom] || [];
+
       roomMeta = {
         roomId: targetRoom,
         memberId: memberId,
@@ -839,15 +917,23 @@
         remainingTurns: Number(t.remaining ?? 0),
         canPost: t.can_post !== false,
         expiresAt: t.expires_at || inv.expires_at || null,
-        messages: Array.isArray(data.messages) ? data.messages : [],
+        messages: list,
       };
       pollFailures = 0;
       renderStatus();
-      renderMessages(roomMeta.messages);
+      if (incremental) {
+        // 빈 응답(messages: [])이면 기존 DOM 을 지우거나 덮어쓰지 않는다.
+        if (fresh.length) appendMessages(fresh);
+      } else {
+        renderMessages(list);
+      }
       refreshHelperPreviews();
 
       if (lockedError || isExpired(roomMeta.expiresAt)) {
         stopPolling();
+      } else if (incremental && incoming.length >= ROOM_PAGE_LIMIT) {
+        // 한 페이지를 가득 채우면 남은 증분이 있을 수 있으니 곧바로 이어 읽는다.
+        schedulePoll(500);
       } else {
         schedulePoll();
       }
@@ -856,7 +942,7 @@
       pollFailures += 1;
       showBanner(err.message || '대화 데이터를 불러오지 못했습니다.');
       if (err.status !== 401 && err.status !== 403 && !lockedError) {
-        schedulePoll(Math.min(30000, 4500 * (2 ** Math.min(pollFailures, 3))));
+        schedulePoll(Math.min(60000, POLL_BASE_MS * (2 ** Math.min(pollFailures - 1, 2))));
       }
     }
   }
@@ -871,8 +957,8 @@
   function schedulePoll(ms) {
     stopPolling();
     if (document.hidden || lockedError || isExpired(roomMeta.expiresAt) || !getToken()) return;
-    const jitter = Math.floor(Math.random() * 1200);
-    pollTimer = setTimeout(loadGuestRoom, ms || (4500 + jitter));
+    const jitter = Math.floor(Math.random() * POLL_JITTER_MS);
+    pollTimer = setTimeout(loadGuestRoom, ms || (POLL_BASE_MS + jitter));
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -891,6 +977,7 @@
     }
     lockedError = '';
     setToken(tok);
+    resetRoomCaches();
     $('gateMsg').textContent = '';
     showApp();
     await loadGuestRoom();
@@ -934,18 +1021,20 @@
     currentRoom = nextRoom;
     stopPolling();
     roomMeta.roomId = nextRoom;
-    roomMeta.messages = [];
+    // 이미 캐시된 방은 기존 목록을 그대로 보여주고 after_id로 이어받는다(최초 진입은 limit=50).
+    roomMeta.messages = getRoomCache(nextRoom);
     renderStatus();
-    renderMessages([]);
+    renderMessages(roomMeta.messages);
     refreshHelperPreviews();
     loadGuestRoom();
   });
 
-  $('btnRefresh').addEventListener('click', loadGuestRoom);
+  $('btnRefresh').addEventListener('click', () => { loadGuestRoom({ full: true }); });
 
   $('btnExit').addEventListener('click', () => {
     lockedError = '';
     setToken('');
+    resetRoomCaches();
     showGate('');
   });
 

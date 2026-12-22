@@ -509,6 +509,9 @@ async function readJson(req: Request): Promise<Record<string, unknown> | null> {
 }
 
 function asInt(v: unknown, min: number, max: number, dflt: number): number {
+  // 생략(null/undefined)·빈 값은 Number() 가 0 으로 만들어 min 으로 깎이므로,
+  // 숫자 변환 전에 기본값을 돌려준다(바로 아래 clampSetting 과 같은 가드).
+  if (v === null || v === undefined || v === "") return dflt;
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isFinite(n)) return dflt;
   const i = Math.floor(n);
