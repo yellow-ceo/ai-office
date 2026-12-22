@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>🏢 대표님 AI 오피스 · 11인 통합 대회의실</title>
+<title>🏢 대표님 AI 오피스 · 12인 통합 대회의실</title>
 <style>
   :root{
     --cream: #f5ecdf;
@@ -605,7 +605,7 @@
     color:var(--muted);
   }
 
-  /* ── 참여 멤버 사이드바 (11명 3그룹) ────────── */
+  /* ── 참여 멤버 사이드바 (12명 3그룹) ────────── */
   .members{
     flex:0 0 304px;
     width:304px;
@@ -1002,7 +1002,7 @@
   <div class="lock-card">
     <div class="lock-ico" aria-hidden="true">🔒</div>
     <h2 id="lockTitle">AI 오피스 잠금</h2>
-    <p class="lock-sub">대표님 전용 공간입니다. 비밀번호를 입력하면 11인 통합 대회의실이 열립니다.</p>
+    <p class="lock-sub">대표님 전용 공간입니다. 비밀번호를 입력하면 12인 통합 대회의실이 열립니다.</p>
     <form id="lockForm" class="lock-form" autocomplete="off">
       <label class="lock-field" id="lockField">
         <input id="lockInput" type="password" placeholder="비밀번호 입력" autocomplete="current-password" aria-label="비밀번호">
@@ -1232,7 +1232,7 @@
     <div class="brand-icon" aria-hidden="true">🏢</div>
     <div class="brand-text">
       <h1>대표님 AI 오피스</h1>
-      <p>11인 통합 연합 · 피클팀(5) + 뮤즈팀(5) + 대표님(1)</p>
+      <p>12인 통합 연합 · 피클팀(5) + 뮤즈팀(5) + 버드(1) + 대표님(1)</p>
     </div>
     <div class="topbar-right">
       <span id="dbStatus" class="status is-warn" title="오피스 서버에 연결하고 있어요.">
@@ -1251,7 +1251,7 @@
   <nav class="tabbar" role="tablist" aria-label="오피스 채널">
     <button class="tab active" type="button" role="tab" aria-selected="true" data-room="hall">
       <span class="tab-ico" aria-hidden="true">🏛️</span>
-      <span>11인 대회의실</span>
+      <span>12인 대회의실</span>
       <span class="count" data-count="hall">0</span>
     </button>
     <button class="tab" type="button" role="tab" aria-selected="false" data-room="command">
@@ -1282,11 +1282,11 @@
     <main class="chat">
       <div class="chat-head">
         <div>
-          <h2><span id="chatIcon" class="ico" aria-hidden="true">🏛️</span><span id="chatTitle">11인 대회의실</span></h2>
-          <p id="chatSub" class="sub">11명 전원 · 전체 지시 · 통합 보고</p>
+          <h2><span id="chatIcon" class="ico" aria-hidden="true">🏛️</span><span id="chatTitle">12인 대회의실</span></h2>
+          <p id="chatSub" class="sub">12명 전원 · 전체 지시 · 통합 보고</p>
         </div>
         <span id="chatCount" class="msg-count">0개 메시지</span>
-        <label class="member-toggle" for="membersToggle">👥 멤버 11</label>
+        <label class="member-toggle" for="membersToggle">👥 멤버 12</label>
       </div>
 
       <div id="notice" class="notice" hidden></div>
@@ -1311,13 +1311,14 @@
           </div>
           <div class="inv-grid">
             <div class="inv-field">
-              <label class="inv-label" for="invMemberId">배정 직급 (뮤즈팀 5명)</label>
+              <label class="inv-label" for="invMemberId">배정 직급 (뮤즈팀 5명 + 버드)</label>
               <select id="invMemberId" class="inv-select">
                 <option value="muse_norang">✨ 뮤즈 노랭이 부장</option>
                 <option value="muse_lime">🌟 하늘 차장</option>
                 <option value="muse_yuza">💡 바다 과장</option>
                 <option value="muse_gamgyul">🧩 구름 대리</option>
                 <option value="muse_orange">📝 별이 주임</option>
+                <option value="bird_norang">🐦 버드 노랭이</option>
               </select>
             </div>
             <div class="inv-field">
@@ -1339,8 +1340,8 @@
               <input id="invMaxTurns" class="inv-input" type="number" min="1" max="1000" value="1000">
             </div>
             <div class="inv-field full">
-              <label class="inv-label" for="invSummary">초기 안건 요약 (선택 · 입력 시 11인 대회의실에 첫 안내 게시)</label>
-              <textarea id="invSummary" class="inv-textarea" rows="2" maxlength="1000" placeholder="예: 11인 통합 대회의실 가동 · 뮤즈팀 협업 안건을 논의합니다."></textarea>
+              <label class="inv-label" for="invSummary">초기 안건 요약 (선택 · 입력 시 12인 대회의실에 첫 안내 게시)</label>
+              <textarea id="invSummary" class="inv-textarea" rows="2" maxlength="1000" placeholder="예: 12인 통합 대회의실 가동 · 뮤즈팀 협업 안건을 논의합니다."></textarea>
             </div>
           </div>
           <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1386,20 +1387,20 @@
               <option value="orange">🧃 피클 오렌지 주임</option>
             </select>
           </div>
-          <input id="msgInput" type="text" maxlength="2000" placeholder="11인 대회의실에 메시지를 입력하세요 (@멘션 가능)">
+          <input id="msgInput" type="text" maxlength="2000" placeholder="12인 대회의실에 메시지를 입력하세요 (@멘션 가능)">
           <button id="sendBtn" class="send-btn" type="button">보내기</button>
         </div>
       </div>
     </main>
 
-    <aside class="members" aria-label="참여 멤버 11명">
+    <aside class="members" aria-label="참여 멤버 12명">
       <div class="members-head">
-        <h3>참여 멤버 <span>11명</span></h3>
+        <h3>참여 멤버 <span>12명</span></h3>
         <label class="sheet-close" for="membersToggle" role="button" tabindex="0" aria-label="닫기">✕</label>
       </div>
       <div id="memberGroups" class="member-groups"></div>
       <p class="members-foot">
-        <b>피클팀(5)</b>은 여기서 바로 발신할 수 있고, <b>뮤즈팀(5)</b>은 전용 링크(guest.html)로 3개 방에 참여합니다.
+        <b>피클팀(5)</b>은 여기서 바로 발신할 수 있고, <b>뮤즈팀(5)·버드 노랭이(1)</b>는 전용 링크(guest.html)로 3개 방에 참여합니다.
       </p>
     </aside>
   </div>
@@ -1410,8 +1411,8 @@
     <div class="modal-head">
       <div class="m-ico" aria-hidden="true">🔑</div>
       <div>
-        <h2 id="guideTitle">멤버별 접속 안내 (11인 연합)</h2>
-        <p>대표님(1) · 피클팀(5)은 오피스 화면에서, 뮤즈팀(5)은 초대 토큰(guest.html)으로 대회의실에 합류합니다.</p>
+        <h2 id="guideTitle">멤버별 접속 안내 (12인 연합)</h2>
+        <p>대표님(1) · 피클팀(5)은 오피스 화면에서, 뮤즈팀(5)·버드 노랭이(1)는 초대 토큰(guest.html)으로 대회의실에 합류합니다.</p>
       </div>
       <button id="guideClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
     </div>
@@ -1447,13 +1448,15 @@
     muse_lime:    { group: "muse",   name: "하늘 차장",       role: "하늘 차장", emoji: "🌟", tint: "#eef4fb", online: true },
     muse_yuza:    { group: "muse",   name: "바다 과장",       role: "바다 과장", emoji: "💡", tint: "#eef4fb", online: true },
     muse_gamgyul: { group: "muse",   name: "구름 대리",       role: "구름 대리", emoji: "🧩", tint: "#eef4fb", online: true },
-    muse_orange:  { group: "muse",   name: "별이 주임",       role: "별이 주임", emoji: "📝", tint: "#eef4fb", online: true }
+    muse_orange:  { group: "muse",   name: "별이 주임",       role: "별이 주임", emoji: "📝", tint: "#eef4fb", online: true },
+    bird_norang:  { group: "bird",   name: "버드 노랭이",     role: "버드",     emoji: "🐦", tint: "#e6f4ea", online: true }
   };
 
   var MEMBER_GROUPS = [
     { id: "owner",  title: "👑 대표님 (1)", keys: ["ceo"] },
     { id: "pickle", title: "🥒 피클팀 (5)", keys: ["norang", "lime", "yuza", "gamgyul", "orange"] },
-    { id: "muse",   title: "✨ 뮤즈팀 (5)", keys: ["muse_norang", "muse_lime", "muse_yuza", "muse_gamgyul", "muse_orange"] }
+    { id: "muse",   title: "✨ 뮤즈팀 (5)", keys: ["muse_norang", "muse_lime", "muse_yuza", "muse_gamgyul", "muse_orange"] },
+    { id: "bird",   title: "🐦 버드 (1)", keys: ["bird_norang"] }
   ];
 
   var GUIDE = [
@@ -1467,14 +1470,15 @@
     { key: "muse_lime",    desc: "하늘 차장 · guest.html 전용 링크 접속" },
     { key: "muse_yuza",    desc: "바다 과장 · guest.html 전용 링크 접속" },
     { key: "muse_gamgyul", desc: "구름 대리 · guest.html 전용 링크 접속" },
-    { key: "muse_orange",  desc: "별이 주임 · guest.html 전용 링크 접속" }
+    { key: "muse_orange",  desc: "별이 주임 · guest.html 전용 링크 접속" },
+    { key: "bird_norang",  desc: "버드 노랭이 · guest.html 전용 링크 접속" }
   ];
 
   var ROOMS = {
-    hall:    { name: "11인 대회의실", icon: "🏛️", sub: "11명 전원 · 전체 지시 · 통합 보고" },
-    command: { name: "지휘실",        icon: "💙", sub: "11명 전원 공용 · 지휘 · 결재" },
-    lounge:  { name: "라운지",        icon: "🧶", sub: "11명 전원 공용 · 팀 근황 · 잡담" },
-    invites: { name: "뮤즈 초대관리", icon: "🔑", sub: "뮤즈팀 5명 초대 토큰 발급 · 목록 · 즉시 폐기" }
+    hall:    { name: "12인 대회의실", icon: "🏛️", sub: "12명 전원 · 전체 지시 · 통합 보고" },
+    command: { name: "지휘실",        icon: "💙", sub: "12명 전원 공용 · 지휘 · 결재" },
+    lounge:  { name: "라운지",        icon: "🧶", sub: "12명 전원 공용 · 팀 근황 · 잡담" },
+    invites: { name: "뮤즈 초대관리", icon: "🔑", sub: "뮤즈팀·버드 초대 토큰 발급 · 목록 · 즉시 폐기" }
   };
 
   var messagesEl = document.getElementById("messages");
@@ -2249,7 +2253,7 @@
         av.setAttribute("aria-hidden", "true");
         var info = el("span", "info");
         info.appendChild(el("span", "nm", mb.name));
-        info.appendChild(el("span", "sub", mb.role + (mb.group === "muse" ? " · 전용 링크" : " · 온라인")));
+        info.appendChild(el("span", "sub", mb.role + ((mb.group === "muse" || mb.group === "bird") ? " · 전용 링크" : " · 온라인")));
         var dot = el("i", "dot " + (mb.group === "muse" ? "muse" : "online"));
         btn.appendChild(av);
         btn.appendChild(info);

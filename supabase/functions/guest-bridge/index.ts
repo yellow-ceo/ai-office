@@ -72,12 +72,17 @@ const TOKEN_RE = /^gi_[A-Za-z0-9_-]{43}$/; // "gi_" + base64url(32B)
 const ROOM_DEFAULT = "hall"; // room 미지정 시 기본 방(기존 계약과 동일)
 const ROOMS: ReadonlySet<string> = new Set(["hall", "command", "lounge"]);
 const GUEST_BADGE = "[✨ 뮤즈팀]"; // SQL muse_badge() 와 같은 문자열(테스트로 고정)
+const BIRD_BADGE = "[🐦 버드]"; // SQL guest_badge('bird_norang') 와 같은 문자열
+function guestBadge(memberId: string): string {
+  return memberId === "bird_norang" ? BIRD_BADGE : GUEST_BADGE;
+}
 const MUSE_MEMBERS: ReadonlySet<string> = new Set([
   "muse_norang",
   "muse_lime",
   "muse_yuza",
   "muse_gamgyul",
   "muse_orange",
+  "bird_norang",
 ]);
 
 function env(name: string): string {
@@ -166,7 +171,7 @@ const ERROR_MESSAGE: Record<string, string> = {
     "API 키·비밀번호로 보이는 문자열이 있어 전송할 수 없습니다. 해당 부분을 지우고 다시 시도해 주세요.",
   blocked_pii:
     "개인정보(주민등록번호·카드번호·전화번호)로 보이는 값이 있어 전송할 수 없습니다. 해당 부분을 지우고 다시 시도해 주세요.",
-  invalid_member_id: "뮤즈팀 구성원 5명 중 한 명을 member_id 로 지정해 주세요.",
+  invalid_member_id: "뮤즈팀 5명 또는 버드 노랭이 중 한 명을 member_id 로 지정해 주세요.",
   invalid_guest_label: "게스트 표기는 1~40자로 입력해 주세요.",
   invalid_room: "방 이름이 올바르지 않습니다(hall·command·lounge 중 하나).",
   invalid_selector: "invite_id 또는 member_id 중 하나만 지정해 주세요.",
@@ -658,7 +663,7 @@ export async function guestRead(
         id: roomId,
         member_id: String(invite.member_id ?? ""),
         guest_label: String(invite.guest_label ?? ""),
-        guest_badge: GUEST_BADGE,
+        guest_badge: guestBadge(String(invite.member_id ?? "")),
       },
       turns: {
         used,

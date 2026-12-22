@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://ekadpdvatkfrakdzxzpm.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>🏢 11인 통합 AI 오피스 · 뮤즈팀 전용</title>
+<title>🏢 12인 통합 AI 오피스 · 뮤즈팀·버드 전용</title>
 <style>
   :root {
     --bg: #f5ecdf;
@@ -394,7 +394,7 @@
 
 <section id="gate" class="gate">
   <div class="gate-card">
-    <h1>🏢 11인 통합 AI 오피스 · 뮤즈팀 접속</h1>
+    <h1>🏢 12인 통합 AI 오피스 · 뮤즈팀·버드 접속</h1>
     <p class="gate-sub">발급받은 초대 토큰을 입력하면 배정된 직급으로 대회의실·지휘실·라운지 3개 채널에 입장합니다.</p>
     <form id="gateForm" class="gate-form">
       <label for="tokenInput">초대 토큰 (Bearer)</label>
@@ -442,7 +442,7 @@
           <span id="charCount" class="char-count">0 / 2000</span>
         </div>
         <div class="comp-row">
-          <textarea id="msgInput" maxlength="2000" placeholder="11인 대회의실에 의견을 남겨 주세요 (최대 2,000자, 평문 전용)"></textarea>
+          <textarea id="msgInput" maxlength="2000" placeholder="12인 대회의실에 의견을 남겨 주세요 (최대 2,000자, 평문 전용)"></textarea>
           <button id="btnSend" class="primary-btn" type="submit">보내기</button>
         </div>
       </form>
@@ -497,6 +497,7 @@
     muse_yuza:    { emoji: '💡', name: '바다 과장',       role: '바다 과장', muse: true },
     muse_gamgyul: { emoji: '🧩', name: '구름 대리',       role: '구름 대리', muse: true },
     muse_orange:  { emoji: '📝', name: '별이 주임',       role: '별이 주임', muse: true },
+    bird_norang:  { emoji: '🐦', name: '버드 노랭이', role: '버드', muse: true },
   };
 
   let pollTimer = null;
@@ -775,7 +776,7 @@
   function buildWebAiPrompt() {
     const rInfo = ROOM_META[currentRoom] || ROOM_META.hall;
     const lines = [
-      '[11인 통합 오피스(' + rInfo.label + ') 협업 요청 · 평문 응답 전용]',
+      '[12인 통합 오피스(' + rInfo.label + ') 협업 요청 · 평문 응답 전용]',
       '내 배정 직급: ' + roleBadgeText(),
       '남은 턴: ' + roomMeta.remainingTurns + ' / ' + (roomMeta.maxTurns || '제한 없음'),
       '',

@@ -90,6 +90,7 @@ const MUSE_SENDERS: ReadonlySet<string> = new Set([
   "muse_yuza",
   "muse_gamgyul",
   "muse_orange",
+  "bird_norang",
 ]);
 
 const VALID_SENDERS: ReadonlySet<string> = new Set([
